@@ -1,0 +1,362 @@
+[
+    {
+        "id": 1,
+        "word": "schedule",
+        "pos": "n/v",
+        "ipa": "/ˈskedʒ.uːl/",
+        "meaning": "lịch trình, lên lịch",
+        "example": "The meeting is scheduled for Monday morning.",
+        "level": "500-600"
+    },
+    {
+        "id": 2,
+        "word": "employee",
+        "pos": "n",
+        "ipa": "/ɪmˈplɔɪ.iː/",
+        "meaning": "nhân viên",
+        "example": "All employees must wear ID badges.",
+        "level": "500-600"
+    },
+    {
+        "id": 3,
+        "word": "department",
+        "pos": "n",
+        "ipa": "/dɪˈpɑːrt.mənt/",
+        "meaning": "phòng ban, bộ phận",
+        "example": "She works in the marketing department.",
+        "level": "500-600"
+    },
+    {
+        "id": 4,
+        "word": "confirm",
+        "pos": "v",
+        "ipa": "/kənˈfɜːrm/",
+        "meaning": "xác nhận",
+        "example": "Please confirm your flight reservation.",
+        "level": "500-600"
+    },
+    {
+        "id": 5,
+        "word": "available",
+        "pos": "adj",
+        "ipa": "/əˈveɪ.lə.bəl/",
+        "meaning": "có sẵn, rảnh rỗi",
+        "example": "The conference room is available at 2 PM.",
+        "level": "500-600"
+    },
+    {
+        "id": 6,
+        "word": "submit",
+        "pos": "v",
+        "ipa": "/səbˈmɪt/",
+        "meaning": "nộp, đệ trình",
+        "example": "Submit your expense report by Friday.",
+        "level": "500-600"
+    },
+    {
+        "id": 7,
+        "word": "client",
+        "pos": "n",
+        "ipa": "/ˈklaɪ.ənt/",
+        "meaning": "khách hàng (dịch vụ)",
+        "example": "We are meeting a major client today.",
+        "level": "500-600"
+    },
+    {
+        "id": 8,
+        "word": "discount",
+        "pos": "n",
+        "ipa": "/ˈdɪs.kaʊnt/",
+        "meaning": "giảm giá, chiết khấu",
+        "example": "Members receive a 20% discount.",
+        "level": "500-600"
+    },
+    {
+        "id": 9,
+        "word": "invoice",
+        "pos": "n",
+        "ipa": "/ˈɪn.vɔɪs/",
+        "meaning": "hóa đơn thanh toán",
+        "example": "The invoice must be paid within 30 days.",
+        "level": "500-600"
+    },
+    {
+        "id": 10,
+        "word": "deliver",
+        "pos": "v",
+        "ipa": "/dɪˈlɪv.ər/",
+        "meaning": "giao hàng, phát biểu",
+        "example": "The supplier will deliver the goods tomorrow.",
+        "level": "500-600"
+    },
+    {
+        "id": 11,
+        "word": "negotiate",
+        "pos": "v",
+        "ipa": "/nəˈɡoʊ.ʃi.eɪt/",
+        "meaning": "đàm phán, thương lượng",
+        "example": "They are negotiating a new contract.",
+        "level": "600-700"
+    },
+    {
+        "id": 12,
+        "word": "agenda",
+        "pos": "n",
+        "ipa": "/əˈdʒen.də/",
+        "meaning": "chương trình nghị sự",
+        "example": "Budget cuts are first on the agenda.",
+        "level": "600-700"
+    },
+    {
+        "id": 13,
+        "word": "postpone",
+        "pos": "v",
+        "ipa": "/poʊstˈpoʊn/",
+        "meaning": "trì hoãn",
+        "example": "The launch was postponed due to rain.",
+        "level": "600-700"
+    },
+    {
+        "id": 14,
+        "word": "revenue",
+        "pos": "n",
+        "ipa": "/ˈrev.ə.nuː/",
+        "meaning": "doanh thu",
+        "example": "Annual revenue increased by 15 percent.",
+        "level": "600-700"
+    },
+    {
+        "id": 15,
+        "word": "warranty",
+        "pos": "n",
+        "ipa": "/ˈwɔːr.ən.ti/",
+        "meaning": "giấy bảo hành",
+        "example": "The laptop comes with a two-year warranty.",
+        "level": "600-700"
+    },
+    {
+        "id": 16,
+        "word": "headquarters",
+        "pos": "n",
+        "ipa": "/ˈhed.kwɔːr.tərz/",
+        "meaning": "trụ sở chính",
+        "example": "Our headquarters is located in Tokyo.",
+        "level": "600-700"
+    },
+    {
+        "id": 17,
+        "word": "inventory",
+        "pos": "n",
+        "ipa": "/ˈɪn.vən.tɔːr.i/",
+        "meaning": "hàng tồn kho, kiểm kê",
+        "example": "We conduct an inventory check every month.",
+        "level": "600-700"
+    },
+    {
+        "id": 18,
+        "word": "recruit",
+        "pos": "v",
+        "ipa": "/rɪˈkruːt/",
+        "meaning": "tuyển dụng",
+        "example": "The firm plans to recruit 20 engineers.",
+        "level": "600-700"
+    },
+    {
+        "id": 19,
+        "word": "evaluate",
+        "pos": "v",
+        "ipa": "/ɪˈvæl.ju.eɪt/",
+        "meaning": "đánh giá",
+        "example": "Managers evaluate staff performance annually.",
+        "level": "600-700"
+    },
+    {
+        "id": 20,
+        "word": "complimentary",
+        "pos": "adj",
+        "ipa": "/ˌkɑːm.pləˈmen.t̬ər.i/",
+        "meaning": "miễn phí, tặng kèm",
+        "example": "Guests enjoy complimentary breakfast.",
+        "level": "600-700"
+    },
+    {
+        "id": 21,
+        "word": "reimburse",
+        "pos": "v",
+        "ipa": "/ˌriː.ɪmˈbɜːrs/",
+        "meaning": "hoàn lại tiền (công tác phí)",
+        "example": "The company will reimburse your travel costs.",
+        "level": "700-800"
+    },
+    {
+        "id": 22,
+        "word": "mandatory",
+        "pos": "adj",
+        "ipa": "/ˈmæn.də.tɔːr.i/",
+        "meaning": "bắt buộc",
+        "example": "Safety training is mandatory for all workers.",
+        "level": "700-800"
+    },
+    {
+        "id": 23,
+        "word": "fluctuate",
+        "pos": "v",
+        "ipa": "/ˈflʌk.tʃu.eɪt/",
+        "meaning": "biến động, dao động",
+        "example": "Fuel prices fluctuate throughout the year.",
+        "level": "700-800"
+    },
+    {
+        "id": 24,
+        "word": "allocate",
+        "pos": "v",
+        "ipa": "/ˈæl.ə.keɪt/",
+        "meaning": "phân bổ (ngân sách, nguồn lực)",
+        "example": "More funds were allocated to research.",
+        "level": "700-800"
+    },
+    {
+        "id": 25,
+        "word": "discrepancy",
+        "pos": "n",
+        "ipa": "/dɪˈskrep.ən.si/",
+        "meaning": "sự khác biệt, sai lệch",
+        "example": "There is a discrepancy in the financial report.",
+        "level": "700-800"
+    },
+    {
+        "id": 26,
+        "word": "implement",
+        "pos": "v",
+        "ipa": "/ˈɪm.plə.ment/",
+        "meaning": "triển khai, thực hiện",
+        "example": "We will implement the new policy next week.",
+        "level": "700-800"
+    },
+    {
+        "id": 27,
+        "word": "itinerary",
+        "pos": "n",
+        "ipa": "/aɪˈtɪn.ə.rer.i/",
+        "meaning": "lịch trình chuyến đi",
+        "example": "I emailed you the updated travel itinerary.",
+        "level": "700-800"
+    },
+    {
+        "id": 28,
+        "word": "lucrative",
+        "pos": "adj",
+        "ipa": "/ˈluː.krə.t̬ɪv/",
+        "meaning": "sinh lời cao, béo bở",
+        "example": "They signed a lucrative distribution deal.",
+        "level": "700-800"
+    },
+    {
+        "id": 29,
+        "word": "streamline",
+        "pos": "v",
+        "ipa": "/ˈstriːm.laɪn/",
+        "meaning": "tinh giản, tối ưu hóa quy trình",
+        "example": "The software streamlines order processing.",
+        "level": "700-800"
+    },
+    {
+        "id": 30,
+        "word": "preliminary",
+        "pos": "adj",
+        "ipa": "/prɪˈlɪm.ə.ner.i/",
+        "meaning": "sơ bộ, ban đầu",
+        "example": "Preliminary results look very promising.",
+        "level": "700-800"
+    },
+    {
+        "id": 31,
+        "word": "unanimous",
+        "pos": "adj",
+        "ipa": "/juːˈnæn.ə.məs/",
+        "meaning": "nhất trí hoàn toàn",
+        "example": "The board reached a unanimous decision.",
+        "level": "800-900"
+    },
+    {
+        "id": 32,
+        "word": "stringent",
+        "pos": "adj",
+        "ipa": "/ˈstrɪn.dʒənt/",
+        "meaning": "nghiêm ngặt, khắt khe",
+        "example": "The factory meets stringent quality standards.",
+        "level": "800-900"
+    },
+    {
+        "id": 33,
+        "word": "mitigate",
+        "pos": "v",
+        "ipa": "/ˈmɪt̬.ə.ɡeɪt/",
+        "meaning": "giảm nhẹ, làm dịu (rủi ro)",
+        "example": "New measures were taken to mitigate risks.",
+        "level": "800-900"
+    },
+    {
+        "id": 34,
+        "word": "contingent",
+        "pos": "adj",
+        "ipa": "/kənˈtɪn.dʒənt/",
+        "meaning": "phụ thuộc vào (điều kiện)",
+        "example": "The offer is contingent upon a background check.",
+        "level": "800-900"
+    },
+    {
+        "id": 35,
+        "word": "obsolete",
+        "pos": "adj",
+        "ipa": "/ˌɑːb.səlˈiːt/",
+        "meaning": "lỗi thời, cũ kỹ",
+        "example": "Rapid innovation made the old model obsolete.",
+        "level": "800-900"
+    },
+    {
+        "id": 36,
+        "word": "stipulate",
+        "pos": "v",
+        "ipa": "/ˈstɪp.jə.leɪt/",
+        "meaning": "quy định rõ (trong hợp đồng)",
+        "example": "The contract stipulates a strict deadline.",
+        "level": "800-900"
+    },
+    {
+        "id": 37,
+        "word": "exacerbate",
+        "pos": "v",
+        "ipa": "/ɪɡˈzæs.ɚ.beɪt/",
+        "meaning": "làm trầm trọng thêm",
+        "example": "Supply shortages exacerbated the delay.",
+        "level": "800-900"
+    },
+    {
+        "id": 38,
+        "word": "prohibitive",
+        "pos": "adj",
+        "ipa": "/proʊˈhɪb.ə.t̬ɪv/",
+        "meaning": "quá đắt đỏ (đến mức không mua nổi)",
+        "example": "The cost of upgrading was prohibitive.",
+        "level": "800-900"
+    },
+    {
+        "id": 39,
+        "word": "scrutinize",
+        "pos": "v",
+        "ipa": "/ˈskruː.t̬ən.aɪz/",
+        "meaning": "xem xét kỹ lưỡng, soi xét",
+        "example": "Auditors will scrutinize every transaction.",
+        "level": "800-900"
+    },
+    {
+        "id": 40,
+        "word": "viable",
+        "pos": "adj",
+        "ipa": "/ˈvaɪ.ə.bəl/",
+        "meaning": "khả thi, có thể thực hiện được",
+        "example": "Solar power is now a viable alternative.",
+        "level": "800-900"
+    }
+]

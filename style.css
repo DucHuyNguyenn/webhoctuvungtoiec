@@ -1,0 +1,281 @@
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    -webkit-tap-highlight-color: transparent;
+}
+
+body {
+    background: #f1f5f9;
+    color: #0f172a;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+header {
+    background: #2563eb;
+    color: #fff;
+    padding: 16px 14px 12px;
+    text-align: center;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+header h1 {
+    font-size: 1.25rem;
+    margin-bottom: 12px;
+}
+
+.band-selector {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+    margin-bottom: 10px;
+}
+
+.band-btn {
+    background: rgba(255, 255, 255, 0.2);
+    color: #fff;
+    border: none;
+    padding: 8px 4px;
+    border-radius: 8px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.band-btn.active {
+    background: #fff;
+    color: #2563eb;
+}
+
+.mode-tabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+}
+
+.tab-btn {
+    background: transparent;
+    color: rgba(255, 255, 255, 0.85);
+    border: 1px solid rgba(255, 255, 255, 0.4);
+    padding: 8px;
+    border-radius: 8px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.tab-btn.active {
+    background: #1e40af;
+    color: #fff;
+    border-color: #1e40af;
+}
+
+main {
+    flex: 1;
+    padding: 16px;
+    max-width: 500px;
+    width: 100%;
+    margin: 0 auto;
+}
+
+.hidden {
+    display: none !important;
+}
+
+.progress-bar,
+.test-header {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: #475569;
+    margin-bottom: 14px;
+}
+
+/* Flashcard 3D */
+.card-container {
+    perspective: 1000px;
+    height: 300px;
+    margin-bottom: 20px;
+    cursor: pointer;
+}
+
+.card {
+    width: 100%;
+    height: 100%;
+    position: relative;
+    transition: transform 0.45s;
+    transform-style: preserve-3d;
+}
+
+.card.flipped {
+    transform: rotateY(180deg);
+}
+
+.card-face {
+    position: absolute;
+    inset: 0;
+    backface-visibility: hidden;
+    background: #fff;
+    border-radius: 16px;
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    box-shadow: 0 4px 16px rgba(15, 23, 42, 0.08);
+}
+
+.card-back {
+    transform: rotateY(180deg);
+    background: #eff6ff;
+}
+
+.pos-tag {
+    background: #dbeafe;
+    color: #1d4ed8;
+    padding: 4px 12px;
+    border-radius: 99px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    margin-bottom: 12px;
+}
+
+#cardWord,
+#quizWord {
+    font-size: 1.9rem;
+    margin-bottom: 6px;
+    color: #0f172a;
+}
+
+.ipa {
+    color: #64748b;
+    font-size: 1rem;
+    margin-bottom: 16px;
+}
+
+.audio-btn {
+    background: #e2e8f0;
+    border: none;
+    padding: 8px 16px;
+    border-radius: 99px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.audio-btn.small {
+    padding: 6px 14px;
+    font-size: 0.85rem;
+    margin-bottom: 18px;
+}
+
+.hint {
+    position: absolute;
+    bottom: 16px;
+    font-size: 0.8rem;
+    color: #94a3b8;
+}
+
+#cardMeaning {
+    font-size: 1.35rem;
+    color: #1e3a8a;
+    margin-bottom: 16px;
+}
+
+.example {
+    font-size: 0.98rem;
+    color: #334155;
+    line-height: 1.5;
+    font-style: italic;
+}
+
+/* Nút SRS */
+.srs-actions {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+}
+
+.btn-srs {
+    border: none;
+    padding: 14px 8px;
+    border-radius: 12px;
+    color: #fff;
+    font-weight: 700;
+    font-size: 0.95rem;
+    cursor: pointer;
+}
+
+.btn-srs.forget {
+    background: #ef4444;
+}
+
+.btn-srs.hard {
+    background: #f59e0b;
+}
+
+.btn-srs.easy {
+    background: #10b981;
+}
+
+/* Chế độ Test */
+.quiz-box,
+.quiz-result {
+    background: #fff;
+    border-radius: 16px;
+    padding: 22px;
+    text-align: center;
+    box-shadow: 0 4px 16px rgba(15, 23, 42, 0.08);
+}
+
+.options {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.option-btn {
+    background: #f8fafc;
+    border: 2px solid #e2e8f0;
+    padding: 14px;
+    border-radius: 12px;
+    font-size: 0.95rem;
+    text-align: left;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.option-btn.correct {
+    background: #dcfce7;
+    border-color: #16a34a;
+    color: #14532d;
+    font-weight: 600;
+}
+
+.option-btn.wrong {
+    background: #fee2e2;
+    border-color: #dc2626;
+    color: #7f1d1d;
+}
+
+.final-score {
+    font-size: 1.2rem;
+    margin: 16px 0 22px;
+    color: #2563eb;
+    font-weight: 700;
+}
+
+.btn-primary {
+    background: #2563eb;
+    color: #fff;
+    border: none;
+    padding: 12px 24px;
+    border-radius: 10px;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+}

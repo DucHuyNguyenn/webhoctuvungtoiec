@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <meta name="theme-color" content="#2563eb" />
+    <title>TOEIC Flashcard</title>
+    <link rel="manifest" href="manifest.json" />
+    <link rel="stylesheet" href="style.css" />
+</head>
+
+<body>
+    <header>
+        <h1>TOEIC 500–900</h1>
+        <div class="band-selector" id="bandSelector">
+            <button class="band-btn active" data-band="500-600">500–600</button>
+            <button class="band-btn" data-band="600-700">600–700</button>
+            <button class="band-btn" data-band="700-800">700–800</button>
+            <button class="band-btn" data-band="800-900">800–900</button>
+        </div>
+        <div class="mode-tabs">
+            <button class="tab-btn active" id="tabStudy">Học Flashcard</button>
+            <button class="tab-btn" id="tabTest">Làm bài Test</button>
+        </div>
+    </header>
+
+    <main>
+        <!-- CHẾ ĐỘ HỌC FLASHCARD -->
+        <section id="studyView">
+            <div class="progress-bar">
+                <span id="studyCounter">Thẻ 1 / 10</span>
+                <span id="masteredCount">Đã thuộc: 0</span>
+            </div>
+
+            <div class="card-container" id="cardContainer">
+                <div class="card" id="flashcard">
+                    <div class="card-face card-front">
+                        <span class="pos-tag" id="cardPos">v</span>
+                        <h2 id="cardWord">Loading...</h2>
+                        <p class="ipa" id="cardIpa">/...</p>
+                        <button class="audio-btn" id="audioBtn" type="button">🔊 Nghe phát âm</button>
+                        <p class="hint">Chạm vào thẻ để xem nghĩa</p>
+                    </div>
+                    <div class="card-face card-back">
+                        <h3 id="cardMeaning">Nghĩa tiếng Việt</h3>
+                        <p class="example" id="cardExample">Câu ví dụ...</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="srs-actions" id="srsActions">
+                <button class="btn-srs forget" data-rate="forget">Quên</button>
+                <button class="btn-srs hard" data-rate="hard">Hơi nhớ</button>
+                <button class="btn-srs easy" data-rate="easy">Thuộc lòng</button>
+            </div>
+        </section>
+
+        <!-- CHẾ ĐỘ LÀM BÀI TEST -->
+        <section id="testView" class="hidden">
+            <div class="test-header">
+                <span id="testProgress">Câu 1 / 10</span>
+                <span id="testScore">Điểm: 0</span>
+            </div>
+
+            <div class="quiz-box" id="quizBox">
+                <h2 id="quizWord">Word</h2>
+                <p class="ipa" id="quizIpa">/ipa/</p>
+                <button class="audio-btn small" id="quizAudioBtn" type="button">🔊 Nghe</button>
+                <div class="options" id="quizOptions"></div>
+            </div>
+
+            <div class="quiz-result hidden" id="quizResult">
+                <h2>Hoàn thành bài Test!</h2>
+                <p class="final-score" id="finalScoreText">Bạn đúng 8 / 10 câu</p>
+                <button class="btn-primary" id="retryTestBtn">Làm lại bài Test</button>
+            </div>
+        </section>
+    </main>
+
+    <script src="app.js"></script>
+</body>
+
+</html>
