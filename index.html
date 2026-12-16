@@ -4,79 +4,265 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-    <meta name="theme-color" content="#2563eb" />
-    <title>TOEIC Flashcard</title>
+    <meta name="theme-color" content="#4f46e5" id="metaThemeColor" />
+    <title>TOEIC Master — Flashcard & Quiz 500–900</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
     <link rel="manifest" href="manifest.json" />
     <link rel="stylesheet" href="style.css" />
 </head>
 
 <body>
-    <header>
-        <h1>TOEIC 500–900</h1>
-        <div class="band-selector" id="bandSelector">
-            <button class="band-btn active" data-band="500-600">500–600</button>
-            <button class="band-btn" data-band="600-700">600–700</button>
-            <button class="band-btn" data-band="700-800">700–800</button>
-            <button class="band-btn" data-band="800-900">800–900</button>
-        </div>
-        <div class="mode-tabs">
-            <button class="tab-btn active" id="tabStudy">Học Flashcard</button>
-            <button class="tab-btn" id="tabTest">Làm bài Test</button>
-        </div>
-    </header>
+    <div class="bg-decoration" aria-hidden="true">
+        <div class="bg-blob blob-1"></div>
+        <div class="bg-blob blob-2"></div>
+    </div>
 
-    <main>
-        <!-- CHẾ ĐỘ HỌC FLASHCARD -->
-        <section id="studyView">
-            <div class="progress-bar">
-                <span id="studyCounter">Thẻ 1 / 10</span>
-                <span id="masteredCount">Đã thuộc: 0</span>
-            </div>
-
-            <div class="card-container" id="cardContainer">
-                <div class="card" id="flashcard">
-                    <div class="card-face card-front">
-                        <span class="pos-tag" id="cardPos">v</span>
-                        <h2 id="cardWord">Loading...</h2>
-                        <p class="ipa" id="cardIpa">/...</p>
-                        <button class="audio-btn" id="audioBtn" type="button">🔊 Nghe phát âm</button>
-                        <p class="hint">Chạm vào thẻ để xem nghĩa</p>
+    <div class="app-shell">
+        <header class="top-header">
+            <div class="header-inner">
+                <div class="brand-row">
+                    <div class="brand">
+                        <div class="brand-icon" aria-hidden="true">
+                            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20" />
+                                <path d="M8 7h8" />
+                                <path d="M8 11h5" />
+                            </svg>
+                        </div>
+                        <div class="brand-text">
+                            <h1>TOEIC Master</h1>
+                            <span class="brand-sub">Luyện từ vựng 500 – 900</span>
+                        </div>
                     </div>
-                    <div class="card-face card-back">
-                        <h3 id="cardMeaning">Nghĩa tiếng Việt</h3>
-                        <p class="example" id="cardExample">Câu ví dụ...</p>
+
+                    <div class="header-actions">
+                        <div class="total-badge" id="totalMasteredBadge" title="Tổng số từ đã thuộc">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                                <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
+                            </svg>
+                            <span id="totalMasteredText">0</span>
+                        </div>
+                        <button class="icon-btn" id="themeToggle" type="button" aria-label="Đổi giao diện sáng/tối" title="Chế độ sáng / tối">
+                            <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <circle cx="12" cy="12" r="4" />
+                                <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+                            </svg>
+                            <svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+                            </svg>
+                        </button>
                     </div>
                 </div>
-            </div>
 
-            <div class="srs-actions" id="srsActions">
-                <button class="btn-srs forget" data-rate="forget">Quên</button>
-                <button class="btn-srs hard" data-rate="hard">Hơi nhớ</button>
-                <button class="btn-srs easy" data-rate="easy">Thuộc lòng</button>
-            </div>
-        </section>
+                <div class="band-selector" id="bandSelector" role="tablist" aria-label="Chọn mốc điểm TOEIC">
+                    <button class="band-btn active" data-band="500-600" role="tab" aria-selected="true">
+                        <span class="band-range">500–600</span>
+                        <span class="band-meta" data-band-meta="500-600">0/0</span>
+                    </button>
+                    <button class="band-btn" data-band="600-700" role="tab" aria-selected="false">
+                        <span class="band-range">600–700</span>
+                        <span class="band-meta" data-band-meta="600-700">0/0</span>
+                    </button>
+                    <button class="band-btn" data-band="700-800" role="tab" aria-selected="false">
+                        <span class="band-range">700–800</span>
+                        <span class="band-meta" data-band-meta="700-800">0/0</span>
+                    </button>
+                    <button class="band-btn" data-band="800-900" role="tab" aria-selected="false">
+                        <span class="band-range">800–900</span>
+                        <span class="band-meta" data-band-meta="800-900">0/0</span>
+                    </button>
+                </div>
 
-        <!-- CHẾ ĐỘ LÀM BÀI TEST -->
-        <section id="testView" class="hidden">
-            <div class="test-header">
-                <span id="testProgress">Câu 1 / 10</span>
-                <span id="testScore">Điểm: 0</span>
+                <div class="mode-tabs" role="tablist" aria-label="Chế độ học">
+                    <button class="tab-btn active" id="tabStudy" role="tab" aria-selected="true">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <rect x="2" y="4" width="20" height="16" rx="3" />
+                            <path d="M7 10h10M7 14h6" />
+                        </svg>
+                        <span>Học Flashcard</span>
+                    </button>
+                    <button class="tab-btn" id="tabTest" role="tab" aria-selected="false">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M9 11l3 3L22 4" />
+                            <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" />
+                        </svg>
+                        <span>Làm bài Test</span>
+                    </button>
+                </div>
             </div>
+        </header>
 
-            <div class="quiz-box" id="quizBox">
-                <h2 id="quizWord">Word</h2>
-                <p class="ipa" id="quizIpa">/ipa/</p>
-                <button class="audio-btn small" id="quizAudioBtn" type="button">🔊 Nghe</button>
-                <div class="options" id="quizOptions"></div>
-            </div>
+        <main>
+            <!-- CHẾ ĐỘ HỌC FLASHCARD -->
+            <section id="studyView" class="view-section">
+                <div class="status-panel">
+                    <div class="progress-info">
+                        <span class="stat-pill" id="studyCounter">Thẻ 1 / 10</span>
+                        <span class="stat-pill mastered" id="masteredCount">Đã thuộc: 0 / 10</span>
+                    </div>
+                    <div class="progress-track" aria-hidden="true">
+                        <div class="progress-fill" id="studyProgressBar"></div>
+                    </div>
+                </div>
 
-            <div class="quiz-result hidden" id="quizResult">
-                <h2>Hoàn thành bài Test!</h2>
-                <p class="final-score" id="finalScoreText">Bạn đúng 8 / 10 câu</p>
-                <button class="btn-primary" id="retryTestBtn">Làm lại bài Test</button>
-            </div>
-        </section>
-    </main>
+                <div class="card-container" id="cardContainer" tabindex="0" role="button" aria-label="Lật thẻ từ vựng">
+                    <div class="card" id="flashcard">
+                        <!-- Mặt trước -->
+                        <div class="card-face card-front">
+                            <div class="card-top-row">
+                                <span class="pos-tag" id="cardPos">v</span>
+                                <span class="word-status" id="wordStatus">Chưa học</span>
+                            </div>
+
+                            <div class="card-center">
+                                <h2 id="cardWord">Loading...</h2>
+                                <p class="ipa" id="cardIpa">/...</p>
+                                <button class="audio-btn" id="audioBtn" type="button">
+                                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+                                        <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+                                        <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
+                                    </svg>
+                                    <span>Nghe phát âm</span>
+                                </button>
+                            </div>
+
+                            <div class="hint">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+                                    <path d="M3 3v5h5" />
+                                    <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16" />
+                                    <path d="M16 16h5v5" />
+                                </svg>
+                                <span>Chạm vào thẻ để xem nghĩa</span>
+                            </div>
+                        </div>
+
+                        <!-- Mặt sau -->
+                        <div class="card-face card-back">
+                            <div class="card-top-row">
+                                <span class="back-word-chip" id="cardBackWord">word</span>
+                                <button class="audio-btn icon-only" id="backAudioBtn" type="button" aria-label="Nghe lại từ vựng" title="Nghe lại từ vựng">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+                                        <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+                                    </svg>
+                                </button>
+                            </div>
+
+                            <div class="card-center back-content">
+                                <span class="meaning-label">Nghĩa tiếng Việt</span>
+                                <h3 id="cardMeaning">Nghĩa tiếng Việt</h3>
+
+                                <div class="example-box">
+                                    <div class="example-header">
+                                        <span>Ví dụ thực tế</span>
+                                        <button class="mini-audio-btn" id="exampleAudioBtn" type="button" aria-label="Nghe câu ví dụ" title="Nghe câu ví dụ">
+                                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+                                                <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+                                            </svg>
+                                            <span>Nghe câu</span>
+                                        </button>
+                                    </div>
+                                    <p class="example" id="cardExample">Câu ví dụ...</p>
+                                </div>
+                            </div>
+
+                            <div class="hint">
+                                <span>Chạm lại để quay về mặt trước</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="srs-actions" id="srsActions">
+                    <button class="btn-srs forget" data-rate="forget" type="button">
+                        <span class="srs-title">Quên</span>
+                        <span class="srs-sub">Ôn lại ngay</span>
+                        <kbd class="kbd-hint">1</kbd>
+                    </button>
+                    <button class="btn-srs hard" data-rate="hard" type="button">
+                        <span class="srs-title">Hơi nhớ</span>
+                        <span class="srs-sub">Cần xem thêm</span>
+                        <kbd class="kbd-hint">2</kbd>
+                    </button>
+                    <button class="btn-srs easy" data-rate="easy" type="button">
+                        <span class="srs-title">Thuộc lòng</span>
+                        <span class="srs-sub">Đã nắm vững</span>
+                        <kbd class="kbd-hint">3</kbd>
+                    </button>
+                </div>
+
+                <p class="shortcut-bar" aria-hidden="true">
+                    Phím tắt: <kbd>Space</kbd> lật thẻ · <kbd>S</kbd> phát âm · <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> đánh giá
+                </p>
+            </section>
+
+            <!-- CHẾ ĐỘ LÀM BÀI TEST -->
+            <section id="testView" class="view-section hidden">
+                <div class="status-panel">
+                    <div class="progress-info">
+                        <span class="stat-pill" id="testProgress">Câu 1 / 10</span>
+                        <span class="stat-pill score" id="testScore">Điểm: 0</span>
+                    </div>
+                    <div class="progress-track" aria-hidden="true">
+                        <div class="progress-fill quiz-fill" id="quizProgressBar"></div>
+                    </div>
+                </div>
+
+                <div class="quiz-box" id="quizBox">
+                    <div class="quiz-prompt">
+                        <span class="quiz-label">Chọn nghĩa đúng của từ sau</span>
+                        <h2 id="quizWord">Word</h2>
+                        <div class="quiz-phonetic-row">
+                            <p class="ipa" id="quizIpa">/ipa/</p>
+                            <button class="audio-btn small" id="quizAudioBtn" type="button">
+                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+                                    <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+                                </svg>
+                                <span>Nghe</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="options" id="quizOptions"></div>
+                </div>
+
+                <div class="quiz-result hidden" id="quizResult">
+                    <div class="result-ring-wrap">
+                        <svg class="result-ring" viewBox="0 0 120 120" aria-hidden="true">
+                            <circle class="ring-bg" cx="60" cy="60" r="50" />
+                            <circle class="ring-progress" id="resultRingCircle" cx="60" cy="60" r="50" />
+                        </svg>
+                        <div class="result-percent" id="resultPercent">0%</div>
+                    </div>
+
+                    <h2 id="resultTitle">Hoàn thành bài Test!</h2>
+                    <p class="final-score" id="finalScoreText">Bạn đúng 8 / 10 câu</p>
+
+                    <div class="result-stats">
+                        <div class="result-stat-card correct">
+                            <span class="stat-num" id="resultCorrectNum">0</span>
+                            <span class="stat-lbl">Câu đúng</span>
+                        </div>
+                        <div class="result-stat-card wrong">
+                            <span class="stat-num" id="resultWrongNum">0</span>
+                            <span class="stat-lbl">Câu sai</span>
+                        </div>
+                    </div>
+
+                    <div class="result-actions">
+                        <button class="btn-primary" id="retryTestBtn" type="button">Làm lại bài Test</button>
+                        <button class="btn-secondary" id="backToStudyBtn" type="button">Quay lại Flashcard</button>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
 
     <script src="app.js"></script>
 </body>
