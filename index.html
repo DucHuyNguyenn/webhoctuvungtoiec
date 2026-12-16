@@ -8,7 +8,8 @@
     <title>TOEIC Master — Flashcard & Quiz 500–900</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet" />
     <link rel="manifest" href="manifest.json" />
     <link rel="stylesheet" href="style.css" />
 </head>
@@ -25,7 +26,8 @@
                 <div class="brand-row">
                     <div class="brand">
                         <div class="brand-icon" aria-hidden="true">
-                            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                                 <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20" />
                                 <path d="M8 7h8" />
                                 <path d="M8 11h5" />
@@ -33,23 +35,28 @@
                         </div>
                         <div class="brand-text">
                             <h1>TOEIC Master</h1>
-                            <span class="brand-sub">Luyện từ vựng 500 – 900</span>
+                            <span class="brand-sub">1.100+ từ vựng 500 – 900</span>
                         </div>
                     </div>
 
                     <div class="header-actions">
                         <div class="total-badge" id="totalMasteredBadge" title="Tổng số từ đã thuộc">
                             <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                                <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
+                                <path
+                                    d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
                             </svg>
-                            <span id="totalMasteredText">0</span>
+                            <span id="totalMasteredText">0/0</span>
                         </div>
-                        <button class="icon-btn" id="themeToggle" type="button" aria-label="Đổi giao diện sáng/tối" title="Chế độ sáng / tối">
-                            <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <button class="icon-btn" id="themeToggle" type="button" aria-label="Đổi giao diện sáng/tối"
+                            title="Chế độ sáng / tối">
+                            <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none"
+                                stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                 <circle cx="12" cy="12" r="4" />
-                                <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+                                <path
+                                    d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
                             </svg>
-                            <svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none"
+                                stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                 <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
                             </svg>
                         </button>
@@ -77,30 +84,67 @@
 
                 <div class="mode-tabs" role="tablist" aria-label="Chế độ học">
                     <button class="tab-btn active" id="tabStudy" role="tab" aria-selected="true">
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                             <rect x="2" y="4" width="20" height="16" rx="3" />
                             <path d="M7 10h10M7 14h6" />
                         </svg>
-                        <span>Học Flashcard</span>
+                        <span>Flashcard</span>
                     </button>
                     <button class="tab-btn" id="tabTest" role="tab" aria-selected="false">
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                             <path d="M9 11l3 3L22 4" />
                             <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" />
                         </svg>
-                        <span>Làm bài Test</span>
+                        <span>Bài Test</span>
+                    </button>
+                    <button class="tab-btn" id="tabWrong" role="tab" aria-selected="false">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M12 9v4" />
+                            <path d="M12 17h.01" />
+                            <path
+                                d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0Z" />
+                        </svg>
+                        <span>Sổ từ sai</span>
+                        <span class="tab-badge hidden" id="wrongTabBadge">0</span>
                     </button>
                 </div>
             </div>
         </header>
 
         <main>
+            <!-- THANH ĐIỀU KHIỂN PHIÊN 40 TỪ ĐỒNG BỘ -->
+            <div class="session-bar" id="sessionBar">
+                <div class="session-info">
+                    <span class="session-dot" aria-hidden="true"></span>
+                    <span id="sessionLabel">Phiên 40 từ đồng bộ (mốc 500–600)</span>
+                </div>
+                <div class="session-controls">
+                    <button class="session-btn hidden" id="exitWrongPracticeBtn" type="button">
+                        Quay về phiên 40 từ
+                    </button>
+                    <button class="session-btn" id="newSessionBtn" type="button"
+                        title="Tạo bộ 40 từ ngẫu nhiên mới cho mốc này">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+                            <path d="M3 3v5h5" />
+                            <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16" />
+                            <path d="M16 16h5v5" />
+                        </svg>
+                        <span>Đổi bộ 40 từ</span>
+                    </button>
+                </div>
+            </div>
+
             <!-- CHẾ ĐỘ HỌC FLASHCARD -->
             <section id="studyView" class="view-section">
                 <div class="status-panel">
                     <div class="progress-info">
-                        <span class="stat-pill" id="studyCounter">Thẻ 1 / 10</span>
-                        <span class="stat-pill mastered" id="masteredCount">Đã thuộc: 0 / 10</span>
+                        <span class="stat-pill" id="studyCounter">Thẻ 1 / 40</span>
+                        <span class="stat-pill mastered" id="masteredCount">Đã thuộc phiên này: 0 / 40</span>
                     </div>
                     <div class="progress-track" aria-hidden="true">
                         <div class="progress-fill" id="studyProgressBar"></div>
@@ -112,15 +156,20 @@
                         <!-- Mặt trước -->
                         <div class="card-face card-front">
                             <div class="card-top-row">
-                                <span class="pos-tag" id="cardPos">v</span>
-                                <span class="word-status" id="wordStatus">Chưa học</span>
+                                <div class="tag-group">
+                                    <span class="pos-tag" id="cardPos">v</span>
+                                    <span class="level-tag" id="cardLevelTag">500-600</span>
+                                </div>
+                                <span class="word-status" id="wordStatus">Từ mới</span>
                             </div>
 
                             <div class="card-center">
-                                <h2 id="cardWord">Loading...</h2>
+                                <h2 id="cardWord">Đang tải...</h2>
                                 <p class="ipa" id="cardIpa">/...</p>
                                 <button class="audio-btn" id="audioBtn" type="button">
-                                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                        stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"
+                                        aria-hidden="true">
                                         <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
                                         <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
                                         <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
@@ -130,7 +179,8 @@
                             </div>
 
                             <div class="hint">
-                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                     <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
                                     <path d="M3 3v5h5" />
                                     <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16" />
@@ -144,8 +194,11 @@
                         <div class="card-face card-back">
                             <div class="card-top-row">
                                 <span class="back-word-chip" id="cardBackWord">word</span>
-                                <button class="audio-btn icon-only" id="backAudioBtn" type="button" aria-label="Nghe lại từ vựng" title="Nghe lại từ vựng">
-                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <button class="audio-btn icon-only" id="backAudioBtn" type="button"
+                                    aria-label="Nghe lại từ vựng" title="Nghe lại từ vựng">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                        stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"
+                                        aria-hidden="true">
                                         <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
                                         <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
                                     </svg>
@@ -159,8 +212,11 @@
                                 <div class="example-box">
                                     <div class="example-header">
                                         <span>Ví dụ thực tế</span>
-                                        <button class="mini-audio-btn" id="exampleAudioBtn" type="button" aria-label="Nghe câu ví dụ" title="Nghe câu ví dụ">
-                                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                        <button class="mini-audio-btn" id="exampleAudioBtn" type="button"
+                                            aria-label="Nghe câu ví dụ" title="Nghe câu ví dụ">
+                                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none"
+                                                stroke="currentColor" stroke-width="2.2" stroke-linecap="round"
+                                                stroke-linejoin="round" aria-hidden="true">
                                                 <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
                                                 <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
                                             </svg>
@@ -197,7 +253,8 @@
                 </div>
 
                 <p class="shortcut-bar" aria-hidden="true">
-                    Phím tắt: <kbd>Space</kbd> lật thẻ · <kbd>S</kbd> phát âm · <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> đánh giá
+                    Phím tắt: <kbd>Space</kbd> lật thẻ · <kbd>S</kbd> phát âm · <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd>
+                    đánh giá
                 </p>
             </section>
 
@@ -205,7 +262,7 @@
             <section id="testView" class="view-section hidden">
                 <div class="status-panel">
                     <div class="progress-info">
-                        <span class="stat-pill" id="testProgress">Câu 1 / 10</span>
+                        <span class="stat-pill" id="testProgress">Câu 1 / 40</span>
                         <span class="stat-pill score" id="testScore">Điểm: 0</span>
                     </div>
                     <div class="progress-track" aria-hidden="true">
@@ -215,12 +272,20 @@
 
                 <div class="quiz-box" id="quizBox">
                     <div class="quiz-prompt">
-                        <span class="quiz-label">Chọn nghĩa đúng của từ sau</span>
-                        <h2 id="quizWord">Word</h2>
+                        <div class="quiz-meta-row">
+                            <span class="quiz-label">Chọn nghĩa đúng của từ sau</span>
+                            <div class="tag-group">
+                                <span class="pos-tag" id="quizPos">v</span>
+                                <span class="level-tag" id="quizLevel">500-600</span>
+                            </div>
+                        </div>
+                        <h2 id="quizWord">Đang tải...</h2>
                         <div class="quiz-phonetic-row">
-                            <p class="ipa" id="quizIpa">/ipa/</p>
+                            <p class="ipa" id="quizIpa">/...</p>
                             <button class="audio-btn small" id="quizAudioBtn" type="button">
-                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"
+                                    aria-hidden="true">
                                     <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
                                     <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
                                 </svg>
@@ -230,6 +295,15 @@
                     </div>
 
                     <div class="options" id="quizOptions"></div>
+
+                    <div class="quiz-feedback hidden" id="quizFeedback">
+                        <div class="feedback-top">
+                            <span class="feedback-badge" id="feedbackBadge">Chính xác</span>
+                            <button class="next-q-btn" id="nextQuestionBtn" type="button">Câu tiếp theo →</button>
+                        </div>
+                        <p class="feedback-meaning" id="feedbackMeaning"></p>
+                        <p class="feedback-example" id="feedbackExample"></p>
+                    </div>
                 </div>
 
                 <div class="quiz-result hidden" id="quizResult">
@@ -242,7 +316,7 @@
                     </div>
 
                     <h2 id="resultTitle">Hoàn thành bài Test!</h2>
-                    <p class="final-score" id="finalScoreText">Bạn đúng 8 / 10 câu</p>
+                    <p class="final-score" id="finalScoreText">Bạn đúng 0 / 40 câu</p>
 
                     <div class="result-stats">
                         <div class="result-stat-card correct">
@@ -255,14 +329,74 @@
                         </div>
                     </div>
 
-                    <div class="result-actions">
-                        <button class="btn-primary" id="retryTestBtn" type="button">Làm lại bài Test</button>
-                        <button class="btn-secondary" id="backToStudyBtn" type="button">Quay lại Flashcard</button>
+                    <div class="result-missed hidden" id="resultMissedBox">
+                        <div class="result-missed-title">
+                            <span>Từ làm sai đã lưu vào Sổ từ sai:</span>
+                            <button class="link-btn" id="goToWrongListBtn" type="button">Mở Sổ từ sai →</button>
+                        </div>
+                        <div class="missed-chips" id="resultMissedList"></div>
                     </div>
+
+                    <div class="result-actions">
+                        <button class="btn-primary" id="retryTestBtn" type="button">Làm lại bộ này</button>
+                        <button class="btn-secondary" id="newSetFromResultBtn" type="button">Đổi bộ 40 từ mới</button>
+                        <button class="btn-secondary" id="backToStudyBtn" type="button">Ôn lại Flashcard</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SỔ TỪ LÀM SAI -->
+            <section id="wrongView" class="view-section hidden">
+                <div class="wrong-header-card">
+                    <div class="wrong-header-top">
+                        <div>
+                            <h2>Sổ từ làm sai</h2>
+                            <p class="wrong-sub" id="wrongSummaryText">Các từ bạn chọn sai trong bài Test sẽ tự động
+                                được lưu tại đây.</p>
+                        </div>
+                        <span class="wrong-count-pill" id="wrongCountPill">0 từ</span>
+                    </div>
+
+                    <div class="wrong-filters" id="wrongFilters">
+                        <button class="filter-chip active" data-filter="all" type="button">Tất cả</button>
+                        <button class="filter-chip" data-filter="500-600" type="button">500–600</button>
+                        <button class="filter-chip" data-filter="600-700" type="button">600–700</button>
+                        <button class="filter-chip" data-filter="700-800" type="button">700–800</button>
+                        <button class="filter-chip" data-filter="800-900" type="button">800–900</button>
+                    </div>
+
+                    <div class="wrong-toolbar" id="wrongToolbar">
+                        <button class="btn-primary btn-sm" id="studyWrongBtn" type="button">Ôn Flashcard từ sai</button>
+                        <button class="btn-secondary btn-sm" id="testWrongBtn" type="button">Làm Test từ sai</button>
+                        <button class="btn-danger-ghost btn-sm" id="clearWrongBtn" type="button">Xóa tất cả</button>
+                    </div>
+
+                    <label class="auto-remove-toggle">
+                        <input type="checkbox" id="autoRemoveWrongCheck" checked />
+                        <span>Tự động xóa khỏi sổ khi trả lời đúng trong bài Test từ sai</span>
+                    </label>
+                </div>
+
+                <div class="wrong-list" id="wrongList"></div>
+
+                <div class="wrong-empty hidden" id="wrongEmpty">
+                    <div class="empty-icon" aria-hidden="true">
+                        <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
+                            <polyline points="22 4 12 14.01 9 11.01" />
+                        </svg>
+                    </div>
+                    <h3>Chưa có từ làm sai nào!</h3>
+                    <p>Khi bạn chọn nhầm đáp án ở mục Bài Test, từ vựng đó sẽ tự động được thêm vào danh sách này để bạn
+                        ôn tập lại.</p>
+                    <button class="btn-primary" id="emptyGoTestBtn" type="button">Làm bài Test ngay</button>
                 </div>
             </section>
         </main>
     </div>
+
+    <div class="toast hidden" id="toast" role="status" aria-live="polite"></div>
 
     <script src="app.js"></script>
 </body>
