@@ -1,8 +1,13 @@
 {
-  "version": 2,
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "outputDirectory": ".",
   "cleanUrls": false,
   "functions": {
-    "api/*.js": {
+    "api/vocab.js": {
+      "includeFiles": "{database/schema.sql,data/vocab.json}"
+    },
+    "api/health.js": {
       "includeFiles": "{database/schema.sql,data/vocab.json}"
     }
   }
