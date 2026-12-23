@@ -3502,3 +3502,327 @@ main {
         font-size: 0.72rem;
     }
 }
+
+
+/* =========================================================
+   RESPONSIVE OPTIMIZATION v3 — PRECISION MOBILE POLISH
+   (Fixes fixed bottom-nav stacking, 360px-430px header,
+    short-phone fold fit, modal close button, text wrapping)
+   ========================================================= */
+
+/* Desktop placement for detached mode-tabs-shell */
+.mode-tabs-shell {
+    max-width: 720px;
+    width: 100%;
+    margin: 12px auto 0;
+    padding: 0 16px;
+}
+
+/* Fix modal close button squish & back-face top clip */
+.modal-header .icon-btn {
+    flex-shrink: 0;
+    width: 38px;
+    height: 38px;
+    min-width: 38px;
+    min-height: 38px;
+}
+
+.back-content {
+    justify-content: flex-start;
+    overflow-y: auto;
+}
+
+/* Overflow hardening for long TOEIC phrases */
+.dictation-hint,
+#cardMeaning,
+.example,
+.wrong-item-meaning,
+.wrong-item-example,
+.feedback-meaning,
+.feedback-example {
+    overflow-wrap: anywhere;
+    word-break: break-word;
+    max-width: 100%;
+}
+
+.wrong-word-head,
+.history-title-row {
+    min-width: 0;
+    flex: 1;
+}
+
+@media (max-width: 768px) {
+    .mode-tabs-shell {
+        margin: 0;
+        padding: 0;
+    }
+
+    /* True viewport-fixed bottom tab bar (detached from header backdrop-filter) */
+    .mode-tabs {
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 50;
+        width: 100%;
+        max-width: none;
+        margin: 0;
+        border-radius: 0;
+        border: none;
+        border-top: 1px solid var(--border-subtle);
+        background: var(--bg-glass);
+        backdrop-filter: blur(18px);
+        -webkit-backdrop-filter: blur(18px);
+        padding: 6px 8px calc(8px + env(safe-area-inset-bottom));
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 4px;
+        box-shadow: 0 -6px 24px rgba(15, 23, 42, 0.08);
+    }
+
+    [data-theme="dark"] .mode-tabs {
+        box-shadow: 0 -8px 28px rgba(0, 0, 0, 0.45);
+    }
+
+    .mode-tabs .tab-btn {
+        flex-direction: column;
+        gap: 3px;
+        padding: 6px 4px;
+        min-height: 46px;
+        font-size: 0.7rem;
+        border-radius: 10px;
+        position: relative;
+    }
+
+    .mode-tabs .tab-btn svg {
+        width: 18px;
+        height: 18px;
+    }
+
+    .mode-tabs .tab-badge {
+        position: absolute;
+        top: 3px;
+        right: 10px;
+        min-width: 17px;
+        height: 17px;
+        font-size: 0.64rem;
+    }
+
+    .header-inner {
+        padding: 10px 14px;
+        gap: 8px;
+    }
+
+    main {
+        padding: 12px 14px calc(88px + env(safe-area-inset-bottom));
+    }
+
+    /* Keep session bar compact on 1 row on mobile */
+    .session-bar {
+        flex-wrap: nowrap;
+        padding: 8px 11px;
+        margin-bottom: 10px;
+        gap: 8px;
+    }
+
+    .session-info {
+        font-size: 0.76rem;
+        min-width: 0;
+        flex: 1;
+    }
+
+    .session-info span:last-child {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .session-btn {
+        padding: 6px 9px;
+        font-size: 0.73rem;
+        white-space: nowrap;
+        flex-shrink: 0;
+    }
+
+    /* Keep 3 status pills neatly aligned on 1 row */
+    .status-panel {
+        margin-bottom: 12px;
+    }
+
+    .progress-info {
+        flex-wrap: nowrap;
+        gap: 6px;
+        margin-bottom: 8px;
+    }
+
+    .stat-pill {
+        font-size: 0.72rem;
+        padding: 4px 8px;
+        white-space: nowrap;
+    }
+
+    /* Above-the-fold flashcard sizing for mobile screens */
+    .card-container {
+        height: clamp(278px, 43dvh, 352px);
+        margin-bottom: 12px;
+    }
+
+    .card-face {
+        padding: 16px 16px 14px;
+    }
+
+    .ipa {
+        margin-bottom: 14px;
+        font-size: 0.94rem;
+    }
+
+    .srs-actions {
+        gap: 8px;
+    }
+
+    .srs-actions .btn-srs {
+        padding: 10px 6px;
+        min-height: 52px;
+    }
+}
+
+@media (max-width: 520px) {
+    /* Prevent header crowding & DB badge overlap at 360px-520px */
+    .brand {
+        gap: 8px;
+        min-width: 0;
+        flex: 1;
+    }
+
+    .brand-icon {
+        width: 34px;
+        height: 34px;
+        border-radius: 10px;
+    }
+
+    .brand-text {
+        min-width: 0;
+        overflow: hidden;
+    }
+
+    .brand-text h1 {
+        font-size: 0.95rem;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .brand-sub {
+        display: none;
+    }
+
+    .db-badge {
+        font-size: 0.62rem;
+        padding: 1px 6px;
+        white-space: nowrap;
+        max-width: 100%;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    /* Band buttons already display mastered count; hide redundant total-badge on narrow phones */
+    .total-badge {
+        display: none;
+    }
+
+    .header-actions {
+        gap: 6px;
+        flex-shrink: 0;
+    }
+
+    .add-word-btn,
+    .feedback-header-btn,
+    .auth-header-btn,
+    .header-actions .icon-btn {
+        width: 36px;
+        height: 36px;
+        min-width: 36px;
+        min-height: 36px;
+        padding: 0;
+        justify-content: center;
+    }
+
+    .add-word-btn span,
+    .feedback-header-btn span,
+    .auth-header-btn span {
+        display: none;
+    }
+
+    .user-role-tag {
+        display: none;
+    }
+
+    .admin-portal-link {
+        padding: 6px 8px;
+        font-size: 0.7rem;
+    }
+
+    /* Keep all 3 audio buttons on 1 sleek row at 360px */
+    .audio-controls-row {
+        flex-wrap: nowrap;
+        gap: 6px;
+    }
+
+    .audio-btn {
+        padding: 8px 12px;
+        font-size: 0.8rem;
+        gap: 5px;
+        min-height: 38px;
+    }
+
+    .accent-pill-btn,
+    .slow-audio-btn {
+        padding: 8px 10px;
+        font-size: 0.74rem;
+        min-height: 38px;
+        white-space: nowrap;
+    }
+
+    #cardWord {
+        font-size: clamp(1.65rem, 6.2vw, 2.1rem);
+    }
+
+    .band-range {
+        font-size: 0.74rem;
+    }
+
+    .band-meta {
+        font-size: 0.65rem;
+    }
+
+    .quiz-mode-btn {
+        font-size: 0.78rem;
+        padding: 8px 6px;
+        white-space: nowrap;
+    }
+
+    .card-image-wrap {
+        height: 74px;
+    }
+}
+
+/* Short-height phones (<= 750px viewport height) */
+@media (max-width: 768px) and (max-height: 750px) {
+    .card-container {
+        height: 266px;
+        margin-bottom: 10px;
+    }
+
+    .card-face {
+        padding: 14px 16px 12px;
+    }
+
+    .ipa {
+        margin-bottom: 10px;
+    }
+
+    .srs-actions .btn-srs {
+        padding: 8px 4px;
+        min-height: 46px;
+    }
+}

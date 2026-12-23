@@ -124,7 +124,7 @@
     gap: 20px;
     position: sticky;
     top: 0;
-    height: 100vh;
+    height: 100dvh;
 }
 
 .sidebar-brand {

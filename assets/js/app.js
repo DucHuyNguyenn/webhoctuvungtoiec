@@ -700,11 +700,11 @@ function renderCard(animate = true) {
         wordStatus.textContent = "Từ mới";
     }
 
-    studyCounter.textContent = `Thẻ ${currentIndex + 1} / ${studyQueue.length}`;
+    studyCounter.textContent = `Thẻ ${currentIndex + 1}/${studyQueue.length}`;
 
     const pool = getActiveWordsPool();
     const masteredInPool = pool.filter(w => progress[w.id] === "easy").length;
-    masteredCount.textContent = `Thuộc phiên này: ${masteredInPool} / ${pool.length}`;
+    masteredCount.textContent = `Thuộc: ${masteredInPool}/${pool.length}`;
 
     const percent = Math.round(((currentIndex + 1) / studyQueue.length) * 100);
     studyProgressBar.style.width = `${percent}%`;
