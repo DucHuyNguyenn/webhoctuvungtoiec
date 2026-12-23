@@ -2,11 +2,11 @@
   "name": "toeic-master-vocab",
   "version": "2.0.0",
   "description": "TOEIC Master 500-900 Flashcard & Quiz app with PostgreSQL API and Vercel support",
-  "main": "server.js",
+  "main": "server/index.js",
   "scripts": {
-    "start": "node server.js",
-    "dev": "node server.js",
-    "db:init": "node db/seed.js"
+    "start": "node server/index.js",
+    "dev": "node server/index.js",
+    "db:init": "node database/seed.js"
   },
   "dependencies": {
     "cors": "^2.8.5",

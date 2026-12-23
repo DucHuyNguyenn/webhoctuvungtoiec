@@ -1,12 +1,12 @@
-const CACHE_NAME = "toeic-pwa-v5";
+const CACHE_NAME = "toeic-pwa-v6";
 const ASSETS = [
     "./",
     "./index.html",
-    "./style.css",
-    "./app.js",
-    "./vocab.json",
-    "./manifest.json",
-    "./icon.svg"
+    "./assets/css/style.css",
+    "./assets/js/app.js",
+    "./assets/icons/icon.svg",
+    "./data/vocab.json",
+    "./manifest.json"
 ];
 
 self.addEventListener("install", (e) => {

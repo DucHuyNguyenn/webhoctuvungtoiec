@@ -49,7 +49,7 @@ async function ensureDatabaseReady() {
 
     if (!initPromise) {
         initPromise = (async () => {
-            const schemaPath = path.join(__dirname, "..", "db", "schema.sql");
+            const schemaPath = path.join(__dirname, "..", "database", "schema.sql");
             const schemaSql = fs.readFileSync(schemaPath, "utf8");
             await db.query(schemaSql);
 
@@ -68,7 +68,7 @@ async function ensureDatabaseReady() {
 }
 
 async function seedFromVocabJson(db) {
-    const vocabPath = path.join(__dirname, "..", "vocab.json");
+    const vocabPath = path.join(__dirname, "..", "data", "vocab.json");
     if (!fs.existsSync(vocabPath)) return 0;
 
     const raw = fs.readFileSync(vocabPath, "utf8");

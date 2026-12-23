@@ -216,7 +216,7 @@ async function init() {
             allVocab = apiWords;
             updateDbBadge("postgresql");
         } else {
-            const res = await fetch("vocab.json");
+            const res = await fetch("data/vocab.json");
             const baseWords = await res.json();
             const customWords = safeLoadJSON(CUSTOM_WORDS_KEY, []);
             allVocab = [...baseWords, ...customWords];

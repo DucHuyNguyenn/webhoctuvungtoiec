@@ -1,10 +1,12 @@
-require("dotenv").config();
 const path = require("path");
+const rootDir = path.join(__dirname, "..");
+require("dotenv").config({ path: path.join(rootDir, ".env") });
+
 const express = require("express");
 const cors = require("cors");
 
-const vocabHandler = require("./api/vocab");
-const healthHandler = require("./api/health");
+const vocabHandler = require("../api/vocab");
+const healthHandler = require("../api/health");
 
 const app = express();
 const PORT = Number(process.env.PORT) || 3000;
@@ -16,16 +18,16 @@ app.use(express.json({ limit: "1mb" }));
 app.all("/api/vocab", (req, res) => vocabHandler(req, res));
 app.get("/api/health", (req, res) => healthHandler(req, res));
 
-// Chặn truy cập trực tiếp file server/backend/env qua static
+// Chặn truy cập trực tiếp file server/backend/database/env qua static
 app.use((req, res, next) => {
-    if (/^\/(\.|api\/|db\/|node_modules\/|server\.js|package(-lock)?\.json|vercel\.json)/i.test(req.path)) {
+    if (/^\/(\.|api\/|database\/|server\/|node_modules\/|package(-lock)?\.json|vercel\.json)/i.test(req.path)) {
         return res.status(404).end();
     }
     next();
 });
 
-// Phục vụ file tĩnh frontend
-app.use(express.static(path.join(__dirname), {
+// Phục vụ file tĩnh frontend từ thư mục gốc
+app.use(express.static(rootDir, {
     index: "index.html",
     extensions: ["html"]
 }));
@@ -35,6 +37,6 @@ app.listen(PORT, () => {
     if (process.env.DATABASE_URL) {
         console.log("🗄️  Đã nhận DATABASE_URL (PostgreSQL mode)");
     } else {
-        console.log("⚠️  Chưa có DATABASE_URL trong .env — frontend sẽ dùng fallback vocab.json + localStorage");
+        console.log("⚠️  Chưa có DATABASE_URL trong .env — frontend sẽ dùng fallback data/vocab.json + localStorage");
     }
 });
