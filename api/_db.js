@@ -6,12 +6,20 @@ let pool = null;
 let initPromise = null;
 
 function getConnectionString() {
-    return (
+    const direct =
         process.env.DATABASE_URL ||
         process.env.POSTGRES_URL ||
         process.env.POSTGRES_PRISMA_URL ||
-        ""
-    ).trim();
+        process.env.POSTGRES_URL_NON_POOLING ||
+        process.env.NEON_DATABASE_URL ||
+        "";
+    if (direct.trim()) return direct.trim();
+
+    // Hỗ trợ biến môi trường có prefix tùy chỉnh từ Vercel Storage / Neon (vd: STORAGE_DATABASE_URL)
+    const fallbackKey = Object.keys(process.env).find(
+        (key) => /_(DATABASE_URL|POSTGRES_URL|POSTGRES_PRISMA_URL)$/i.test(key) && process.env[key]
+    );
+    return fallbackKey ? String(process.env[fallbackKey]).trim() : "";
 }
 
 function shouldUseSSL(connStr) {
