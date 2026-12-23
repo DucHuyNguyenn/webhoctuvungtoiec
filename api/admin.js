@@ -114,6 +114,8 @@ module.exports = async function handler(req, res) {
                         (SELECT COUNT(*)::int FROM users WHERE role = 'admin') AS total_admins,
                         (SELECT COUNT(*)::int FROM vocab) AS total_vocab,
                         (SELECT COUNT(*)::int FROM study_sessions) AS total_sessions,
+                        (SELECT COUNT(*)::int FROM feedback WHERE status = 'new') AS unread_feedback,
+                        (SELECT COUNT(*)::int FROM feedback) AS total_feedback,
                         (SELECT COUNT(*)::int FROM user_presence WHERE last_seen_at >= NOW() - INTERVAL '35 seconds') AS online_now
                 `),
                 db.query(`

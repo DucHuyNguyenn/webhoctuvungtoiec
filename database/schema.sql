@@ -72,3 +72,20 @@ CREATE TABLE IF NOT EXISTS user_presence (
 
 CREATE INDEX IF NOT EXISTS user_presence_last_seen_idx
     ON user_presence (last_seen_at DESC);
+
+
+-- Bảng góp ý / phản hồi từ người dùng gửi cho Admin
+CREATE TABLE IF NOT EXISTS feedback (
+    id SERIAL PRIMARY KEY,
+    user_id INTEGER REFERENCES users(id) ON DELETE SET NULL,
+    username VARCHAR(100) NOT NULL DEFAULT 'Khách',
+    display_name VARCHAR(120) NOT NULL DEFAULT '',
+    category VARCHAR(30) NOT NULL DEFAULT 'feature' CHECK (category IN ('bug', 'feature', 'vocab', 'other')),
+    rating SMALLINT NOT NULL DEFAULT 5 CHECK (rating >= 1 AND rating <= 5),
+    message TEXT NOT NULL,
+    status VARCHAR(20) NOT NULL DEFAULT 'new' CHECK (status IN ('new', 'resolved')),
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE INDEX IF NOT EXISTS feedback_status_created_idx
+    ON feedback (status, created_at DESC);

@@ -2,12 +2,13 @@ const THEME_KEY = "toeic_theme_v1";
 const AUTH_TOKEN_KEY = "toeic_auth_token_v1";
 
 let currentAdmin = null;
-let activeSection = "online"; // "online" | "users" | "vocab"
+let activeSection = "online"; // "online" | "users" | "vocab" | "feedback"
 let pollTimer = null;
 let presenceTimer = null;
 let vocabPage = 1;
 let vocabTotalPages = 1;
 let searchDebounce = null;
+let feedbackFilterStatus = ""; // "" | "new" | "resolved"
 
 const presenceSessionKey = (() => {
     try {
@@ -33,7 +34,15 @@ const VIEW_LABELS = {
 const SECTION_HEADINGS = {
     online: "Theo dõi trực tuyến Realtime",
     users: "Quản lý danh sách User",
-    vocab: "Quản lý kho từ vựng PostgreSQL"
+    vocab: "Quản lý kho từ vựng PostgreSQL",
+    feedback: "Hộp thư Góp ý từ người dùng"
+};
+
+const FEEDBACK_CATEGORIES = {
+    bug: "Báo lỗi",
+    feature: "Tính năng",
+    vocab: "Từ vựng",
+    other: "Khác"
 };
 
 // DOM
@@ -55,15 +64,19 @@ const kpiTotalSessions = document.getElementById("kpiTotalSessions");
 const navOnlineCount = document.getElementById("navOnlineCount");
 const navUsersCount = document.getElementById("navUsersCount");
 const navVocabCount = document.getElementById("navVocabCount");
+const navFeedbackCount = document.getElementById("navFeedbackCount");
 const onlineSummaryPill = document.getElementById("onlineSummaryPill");
 const usersSummaryPill = document.getElementById("usersSummaryPill");
 
 const sectionOnline = document.getElementById("sectionOnline");
 const sectionUsers = document.getElementById("sectionUsers");
 const sectionVocab = document.getElementById("sectionVocab");
+const sectionFeedback = document.getElementById("sectionFeedback");
 const adminOnlineList = document.getElementById("adminOnlineList");
 const adminUsersList = document.getElementById("adminUsersList");
 const adminVocabList = document.getElementById("adminVocabList");
+const adminFeedbackList = document.getElementById("adminFeedbackList");
+const feedbackFilterBtns = document.getElementById("feedbackFilterBtns");
 
 const adminVocabSearch = document.getElementById("adminVocabSearch");
 const adminVocabLevel = document.getElementById("adminVocabLevel");
@@ -129,9 +142,12 @@ function switchSection(name) {
     sectionOnline.classList.toggle("hidden", name !== "online");
     sectionUsers.classList.toggle("hidden", name !== "users");
     sectionVocab.classList.toggle("hidden", name !== "vocab");
+    sectionFeedback.classList.toggle("hidden", name !== "feedback");
 
     if (name === "vocab") {
         loadVocabList();
+    } else if (name === "feedback") {
+        loadFeedbackList();
     } else {
         loadOverview();
     }
@@ -284,6 +300,11 @@ async function loadOverview() {
         navUsersCount.textContent = (data.users || []).length;
         navVocabCount.textContent = st.total_vocab ?? 0;
 
+        const unreadFeedback = Number(st.unread_feedback ?? 0);
+        navFeedbackCount.textContent = unreadFeedback;
+        navFeedbackCount.classList.toggle("live", unreadFeedback > 0);
+        navFeedbackCount.style.background = unreadFeedback > 0 ? "var(--amber-600, #d97706)" : "";
+
         const nowStr = new Date().toLocaleTimeString("vi-VN", {
             hour: "2-digit",
             minute: "2-digit",
@@ -377,6 +398,164 @@ async function loadVocabList() {
     }
 }
 
+function formatFeedbackTime(isoStr) {
+    if (!isoStr) return "—";
+    const d = new Date(isoStr);
+    if (Number.isNaN(d.getTime())) return "—";
+    return d.toLocaleString("vi-VN", {
+        day: "2-digit",
+        month: "2-digit",
+        year: "numeric",
+        hour: "2-digit",
+        minute: "2-digit"
+    });
+}
+
+async function loadFeedbackList() {
+    try {
+        const params = new URLSearchParams();
+        if (feedbackFilterStatus === "new" || feedbackFilterStatus === "resolved") {
+            params.set("status", feedbackFilterStatus);
+        }
+        const query = params.toString();
+        const url = query ? `/api/feedback?${query}` : "/api/feedback";
+
+        const res = await fetch(url, {
+            headers: getAuthHeaders(),
+            cache: "no-store"
+        });
+        if (res.status === 401 || res.status === 403) {
+            clearInterval(pollTimer);
+            window.location.replace("login.html");
+            return;
+        }
+        if (!res.ok) {
+            adminFeedbackList.innerHTML = `<div class="admin-empty-box">Không thể tải danh sách góp ý.</div>`;
+            return;
+        }
+
+        const data = await res.json();
+        const items = data.items || [];
+        adminFeedbackList.innerHTML = "";
+
+        if (items.length === 0) {
+            adminFeedbackList.innerHTML = `<div class="admin-empty-box">Chưa có góp ý nào trong mục này.</div>`;
+            return;
+        }
+
+        items.forEach(item => {
+            const card = document.createElement("div");
+            card.className = "admin-row-card";
+
+            const isResolved = item.status === "resolved";
+            const ratingNum = Math.max(1, Math.min(5, Number(item.rating) || 5));
+            const starsStr = "★".repeat(ratingNum) + "☆".repeat(5 - ratingNum);
+            const catLabel = FEEDBACK_CATEGORIES[item.category] || "Khác";
+            const statusLabel = isResolved ? "Đã xử lý" : "Mới";
+            const statusPillClass = isResolved ? "is-mastered" : "is-score";
+
+            card.innerHTML = `
+                <div class="admin-row-main">
+                    <div>
+                        <div class="admin-row-title">
+                            <span class="row-name"></span>
+                            <span class="feedback-stars-inline"></span>
+                            <span class="history-pill feedback-cat-pill"></span>
+                            <span class="history-pill ${statusPillClass} feedback-status-pill"></span>
+                        </div>
+                        <div class="admin-row-sub feedback-time-sub"></div>
+                        <div class="feedback-msg-body"></div>
+                    </div>
+                </div>
+                <div class="admin-row-actions">
+                    <button class="btn-secondary btn-sm feedback-toggle-btn" type="button">
+                        ${isResolved ? "Mở lại" : "Đánh dấu đã xử lý"}
+                    </button>
+                    <button class="btn-danger-ghost btn-sm feedback-delete-btn" type="button">Xóa</button>
+                </div>
+            `;
+
+            const displayName = (item.display_name || "").trim();
+            const username = (item.username || "").trim();
+            const authorLabel = displayName && username && displayName !== username
+                ? `${displayName} (@${username})`
+                : (displayName || (username ? `@${username}` : "Khách"));
+
+            card.querySelector(".row-name").textContent = authorLabel;
+            card.querySelector(".feedback-stars-inline").textContent = starsStr;
+            card.querySelector(".feedback-cat-pill").textContent = catLabel;
+            card.querySelector(".feedback-status-pill").textContent = statusLabel;
+            card.querySelector(".feedback-time-sub").textContent = formatFeedbackTime(item.created_at);
+            card.querySelector(".feedback-msg-body").textContent = item.message || "";
+
+            const toggleBtn = card.querySelector(".feedback-toggle-btn");
+            toggleBtn.addEventListener("click", async () => {
+                toggleBtn.disabled = true;
+                try {
+                    const nextStatus = isResolved ? "new" : "resolved";
+                    const patchRes = await fetch(`/api/feedback?id=${item.id}`, {
+                        method: "PATCH",
+                        headers: { "Content-Type": "application/json", ...getAuthHeaders() },
+                        body: JSON.stringify({ status: nextStatus })
+                    });
+                    const patchData = await patchRes.json().catch(() => ({}));
+                    showToast(patchRes.ok
+                        ? (patchData.message || "Đã cập nhật trạng thái góp ý")
+                        : (patchData.error || "Không cập nhật được trạng thái"));
+                    if (patchRes.ok) {
+                        loadFeedbackList();
+                        loadOverview();
+                    }
+                } catch {
+                    showToast("Lỗi mạng khi cập nhật góp ý");
+                } finally {
+                    toggleBtn.disabled = false;
+                }
+            });
+
+            const delBtn = card.querySelector(".feedback-delete-btn");
+            delBtn.addEventListener("click", async () => {
+                if (!confirm("Xóa góp ý này?")) return;
+                delBtn.disabled = true;
+                try {
+                    const delRes = await fetch(`/api/feedback?id=${item.id}`, {
+                        method: "DELETE",
+                        headers: getAuthHeaders()
+                    });
+                    const delData = await delRes.json().catch(() => ({}));
+                    showToast(delRes.ok
+                        ? (delData.message || "Đã xóa góp ý")
+                        : (delData.error || "Không xóa được góp ý"));
+                    if (delRes.ok) {
+                        loadFeedbackList();
+                        loadOverview();
+                    }
+                } catch {
+                    showToast("Lỗi mạng khi xóa góp ý");
+                } finally {
+                    delBtn.disabled = false;
+                }
+            });
+
+            adminFeedbackList.appendChild(card);
+        });
+    } catch {
+        showToast("Lỗi kết nối khi tải góp ý");
+    }
+}
+
+if (feedbackFilterBtns) {
+    feedbackFilterBtns.querySelectorAll(".filter-chip").forEach(btn => {
+        btn.addEventListener("click", () => {
+            feedbackFilterStatus = btn.dataset.status || "";
+            feedbackFilterBtns.querySelectorAll(".filter-chip").forEach(chip => {
+                chip.classList.toggle("active", chip === btn);
+            });
+            loadFeedbackList();
+        });
+    });
+}
+
 // Add word modal
 function openAddModal() {
     addWordForm.reset();
@@ -464,6 +643,7 @@ adminVocabNextBtn.addEventListener("click", () => {
 refreshAdminBtn.addEventListener("click", () => {
     loadOverview();
     if (activeSection === "vocab") loadVocabList();
+    if (activeSection === "feedback") loadFeedbackList();
     showToast("Đã làm mới dữ liệu");
 });
 

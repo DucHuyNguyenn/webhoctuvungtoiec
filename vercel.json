@@ -19,6 +19,9 @@
     "api/admin.js": {
       "includeFiles": "{database/schema.sql,data/vocab.json}"
     },
+    "api/feedback.js": {
+      "includeFiles": "{database/schema.sql,data/vocab.json}"
+    },
     "api/health.js": {
       "includeFiles": "{database/schema.sql,data/vocab.json}"
     }

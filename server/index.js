@@ -12,6 +12,8 @@ const sessionsHandler = require("../api/sessions");
 const authHandler = require("../api/auth");
 const presenceHandler = require("../api/presence");
 const adminHandler = require("../api/admin");
+const feedbackHandler = require("../api/feedback");
+const ttsHandler = require("../api/tts");
 
 const PORT = Number(process.env.PORT) || 3000;
 
@@ -71,6 +73,12 @@ const server = http.createServer(async (req, res) => {
     }
     if (pathname === "/api/admin") {
         return adminHandler(req, res);
+    }
+    if (pathname === "/api/feedback") {
+        return feedbackHandler(req, res);
+    }
+    if (pathname === "/api/tts") {
+        return ttsHandler(req, res);
     }
     if (pathname === "/api/health") {
         return healthHandler(req, res);

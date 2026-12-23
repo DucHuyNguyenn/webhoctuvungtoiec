@@ -8,6 +8,8 @@ const WRONG_KEY = "toeic_wrong_words_v1";
 const CUSTOM_WORDS_KEY = "toeic_custom_words_v1";
 const HISTORY_KEY = "toeic_session_history_v1";
 const AUTH_TOKEN_KEY = "toeic_auth_token_v1";
+const ACCENT_KEY = "toeic_accent_v1";
+const STREAK_KEY = "toeic_streak_v1";
 
 let allVocab = [];
 let vocabById = new Map();
@@ -55,6 +57,12 @@ let quizScore = 0;
 let isAnswering = false;
 let quizAutoTimer = null;
 let sessionMissedWords = [];
+let quizMode = "mcq"; // "mcq" | "dictation"
+let dictationRevealCount = 1;
+
+// Phát âm & chuỗi ngày học
+let currentAccent = localStorage.getItem(ACCENT_KEY) === "uk" ? "uk" : "us";
+let streakData = loadStreakData();
 
 // DOM Elements
 const bandBtns = document.querySelectorAll(".band-btn");
@@ -106,6 +114,9 @@ const cardImage = document.getElementById("cardImage");
 const studyCounter = document.getElementById("studyCounter");
 const masteredCount = document.getElementById("masteredCount");
 const studyProgressBar = document.getElementById("studyProgressBar");
+const streakBadge = document.getElementById("streakBadge");
+const accentToggleBtn = document.getElementById("accentToggleBtn");
+const slowAudioBtn = document.getElementById("slowAudioBtn");
 const totalMasteredText = document.getElementById("totalMasteredText");
 const dbStatusBadge = document.getElementById("dbStatusBadge");
 
@@ -133,16 +144,38 @@ const submitAddWordBtn = document.getElementById("submitAddWordBtn");
 let uploadedImageDataUrl = "";
 
 const quizProgressBar = document.getElementById("quizProgressBar");
+const quizModeMcq = document.getElementById("quizModeMcq");
+const quizModeDictation = document.getElementById("quizModeDictation");
+const quizPromptLabel = document.getElementById("quizPromptLabel");
 const quizPos = document.getElementById("quizPos");
 const quizLevel = document.getElementById("quizLevel");
 const quizWord = document.getElementById("quizWord");
 const quizIpa = document.getElementById("quizIpa");
+const quizSlowAudioBtn = document.getElementById("quizSlowAudioBtn");
 const quizOptions = document.getElementById("quizOptions");
+const dictationForm = document.getElementById("dictationForm");
+const dictationHint = document.getElementById("dictationHint");
+const dictationInput = document.getElementById("dictationInput");
+const dictationSubmitBtn = document.getElementById("dictationSubmitBtn");
+const dictationRevealBtn = document.getElementById("dictationRevealBtn");
 const quizFeedback = document.getElementById("quizFeedback");
 const feedbackBadge = document.getElementById("feedbackBadge");
 const feedbackMeaning = document.getElementById("feedbackMeaning");
 const feedbackExample = document.getElementById("feedbackExample");
 const nextQuestionBtn = document.getElementById("nextQuestionBtn");
+
+// Feedback Modal DOM
+const openFeedbackBtn = document.getElementById("openFeedbackBtn");
+const feedbackModal = document.getElementById("feedbackModal");
+const closeFeedbackBtn = document.getElementById("closeFeedbackBtn");
+const cancelFeedbackBtn = document.getElementById("cancelFeedbackBtn");
+const feedbackStars = document.getElementById("feedbackStars");
+const feedbackCategory = document.getElementById("feedbackCategory");
+const feedbackMessage = document.getElementById("feedbackMessage");
+const feedbackError = document.getElementById("feedbackError");
+const feedbackForm = document.getElementById("feedbackForm");
+const submitFeedbackBtn = document.getElementById("submitFeedbackBtn");
+let feedbackRating = 5;
 
 const wrongListEl = document.getElementById("wrongList");
 const wrongEmptyEl = document.getElementById("wrongEmpty");
@@ -278,6 +311,8 @@ async function init() {
 
         updateAllBandStats();
         updateWrongBadges();
+        updateStreakBadge();
+        updateAccentButtonUI();
         const shouldContinue = await loadCurrentUser();
         if (!shouldContinue) return;
         await loadSessionHistory();
@@ -630,7 +665,7 @@ function renderCard(animate = true) {
     cardBackWord.textContent = `${wordObj.word} (${wordObj.pos})`;
     cardIpa.textContent = wordObj.ipa || "";
     cardMeaning.textContent = wordObj.meaning;
-    cardExample.textContent = wordObj.example || "Chưa có câu ví dụ.";
+    renderHighlightedExample(cardExample, wordObj.example || "Chưa có câu ví dụ.", wordObj.example ? wordObj.word : "");
 
     const imgUrl = wordObj.image_url || wordObj.imageUrl || "";
     if (cardImageWrap && cardImage) {
@@ -682,7 +717,13 @@ function toggleFlip() {
 }
 
 cardContainer.addEventListener("click", (e) => {
-    if (e.target.closest(".audio-btn") || e.target.closest(".mini-audio-btn")) return;
+    if (
+        e.target.closest(".audio-btn") ||
+        e.target.closest(".mini-audio-btn") ||
+        e.target.closest(".audio-controls-row") ||
+        e.target.closest(".accent-pill-btn") ||
+        e.target.closest(".slow-audio-btn")
+    ) return;
     toggleFlip();
 });
 
@@ -692,6 +733,25 @@ document.getElementById("audioBtn").addEventListener("click", (e) => {
         speakWord(studyQueue[currentIndex].word, e.currentTarget);
     }
 });
+
+if (accentToggleBtn) {
+    accentToggleBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        currentAccent = currentAccent === "us" ? "uk" : "us";
+        localStorage.setItem(ACCENT_KEY, currentAccent);
+        updateAccentButtonUI();
+        showToast(currentAccent === "uk" ? "Đã chọn giọng Anh-Anh (UK)" : "Đã chọn giọng Anh-Mỹ (US)");
+    });
+}
+
+if (slowAudioBtn) {
+    slowAudioBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        if (studyQueue[currentIndex]) {
+            speakWord(studyQueue[currentIndex].word, e.currentTarget, { slow: true });
+        }
+    });
+}
 
 document.getElementById("backAudioBtn").addEventListener("click", (e) => {
     e.stopPropagation();
@@ -712,6 +772,7 @@ function rateCurrentCard(rate) {
     const currentWord = studyQueue[currentIndex];
     progress[currentWord.id] = rate;
     localStorage.setItem(STORAGE_KEY, JSON.stringify(progress));
+    recordDailyActivity();
 
     if (rate === "forget") {
         studyQueue.push(currentWord);
@@ -728,11 +789,16 @@ document.querySelectorAll(".btn-srs").forEach(btn => {
 });
 
 document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && feedbackModal && !feedbackModal.classList.contains("hidden")) {
+        closeFeedbackModal();
+        return;
+    }
     if (e.key === "Escape" && addWordModal && !addWordModal.classList.contains("hidden")) {
         closeAddWordModal();
         return;
     }
     if (activeTab !== "study") return;
+    if (feedbackModal && !feedbackModal.classList.contains("hidden")) return;
     if (addWordModal && !addWordModal.classList.contains("hidden")) return;
     if (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA" || e.target.tagName === "SELECT") return;
 
@@ -795,6 +861,20 @@ function buildDistractors(current) {
     return distractors;
 }
 
+function formatDictationHint(word, revealedCount) {
+    const clean = String(word || "").trim();
+    if (!clean) return "";
+    let letterIndex = 0;
+    const parts = Array.from(clean).map(ch => {
+        if (/\s/.test(ch)) return "/";
+        if (!/[a-zA-Z0-9]/.test(ch)) return ch;
+        const out = letterIndex < revealedCount ? ch : "_";
+        letterIndex++;
+        return out;
+    });
+    return `${parts.join(" ")} (${letterIndex} chữ)`;
+}
+
 function renderQuestion() {
     if (quizList.length === 0) return;
     clearTimeout(quizAutoTimer);
@@ -806,13 +886,45 @@ function renderQuestion() {
 
     quizPos.textContent = current.pos || "n";
     quizLevel.textContent = current.level || currentBand;
-    quizWord.textContent = current.word;
-    quizIpa.textContent = current.ipa || "";
     quizFeedback.classList.add("hidden");
     quizFeedback.classList.remove("is-correct", "is-wrong");
 
     const percent = Math.round(((quizIndex + 1) / quizList.length) * 100);
     quizProgressBar.style.width = `${percent}%`;
+
+    if (quizMode === "dictation") {
+        quizOptions.classList.add("hidden");
+        quizOptions.innerHTML = "";
+        if (dictationForm) dictationForm.classList.remove("hidden");
+        if (quizPromptLabel) quizPromptLabel.textContent = "Nghe phát âm và gõ lại từ tiếng Anh";
+
+        quizWord.textContent = current.meaning;
+        quizIpa.textContent = current.ipa || "";
+        quizIpa.classList.add("hidden");
+
+        dictationRevealCount = 1;
+        if (dictationHint) dictationHint.textContent = formatDictationHint(current.word, dictationRevealCount);
+        if (dictationInput) {
+            dictationInput.value = "";
+            dictationInput.disabled = false;
+            dictationInput.classList.remove("is-correct", "is-wrong");
+            setTimeout(() => dictationInput.focus(), 40);
+        }
+        if (dictationSubmitBtn) dictationSubmitBtn.disabled = false;
+        if (dictationRevealBtn) {
+            const letterTotal = String(current.word || "").replace(/[^a-zA-Z0-9]/g, "").length;
+            dictationRevealBtn.disabled = dictationRevealCount >= letterTotal;
+        }
+        return;
+    }
+
+    quizOptions.classList.remove("hidden");
+    if (dictationForm) dictationForm.classList.add("hidden");
+    if (quizPromptLabel) quizPromptLabel.textContent = "Chọn nghĩa đúng của từ sau";
+
+    quizWord.textContent = current.word;
+    quizIpa.textContent = current.ipa || "";
+    quizIpa.classList.remove("hidden");
 
     const distractors = buildDistractors(current);
     const options = shuffleArray([current, ...distractors]);
@@ -842,17 +954,11 @@ function renderQuestion() {
     });
 }
 
-function handleAnswer(clickedBtn, isCorrect, currentWord) {
-    if (!isAnswering) return;
-    isAnswering = false;
-
-    const allOptionBtns = document.querySelectorAll("#quizOptions .option-btn");
-    allOptionBtns.forEach(b => (b.disabled = true));
-
+function finalizeQuizAnswer(isCorrect, currentWord) {
+    recordDailyActivity();
     quizFeedback.classList.remove("hidden", "is-correct", "is-wrong");
 
     if (isCorrect) {
-        clickedBtn.classList.add("correct");
         quizScore++;
         document.getElementById("testScore").textContent = `Điểm: ${quizScore}`;
         quizFeedback.classList.add("is-correct");
@@ -864,14 +970,6 @@ function handleAnswer(clickedBtn, isCorrect, currentWord) {
             feedbackBadge.textContent = "Chính xác!";
         }
     } else {
-        clickedBtn.classList.add("wrong");
-        allOptionBtns.forEach(b => {
-            if (b.dataset.correct === "true") {
-                b.classList.add("correct");
-            }
-        });
-
-        // Tự động thêm từ sai vào Sổ từ sai
         addWrongWord(currentWord.id);
         if (!sessionMissedWords.some(w => w.id === currentWord.id)) {
             sessionMissedWords.push(currentWord);
@@ -882,10 +980,94 @@ function handleAnswer(clickedBtn, isCorrect, currentWord) {
     }
 
     feedbackMeaning.textContent = `${currentWord.word} (${currentWord.pos}): ${currentWord.meaning}`;
-    feedbackExample.textContent = currentWord.example;
+    renderHighlightedExample(feedbackExample, currentWord.example || "", currentWord.word);
 
     const delay = isCorrect ? 1050 : 2100;
     quizAutoTimer = setTimeout(advanceQuiz, delay);
+}
+
+function handleAnswer(clickedBtn, isCorrect, currentWord) {
+    if (!isAnswering) return;
+    isAnswering = false;
+
+    const allOptionBtns = document.querySelectorAll("#quizOptions .option-btn");
+    allOptionBtns.forEach(b => (b.disabled = true));
+
+    if (isCorrect) {
+        clickedBtn.classList.add("correct");
+    } else {
+        clickedBtn.classList.add("wrong");
+        allOptionBtns.forEach(b => {
+            if (b.dataset.correct === "true") {
+                b.classList.add("correct");
+            }
+        });
+    }
+
+    finalizeQuizAnswer(isCorrect, currentWord);
+}
+
+if (quizModeMcq) {
+    quizModeMcq.addEventListener("click", () => {
+        if (quizMode === "mcq") return;
+        quizMode = "mcq";
+        quizModeMcq.classList.add("active");
+        if (quizModeDictation) quizModeDictation.classList.remove("active");
+        startQuiz();
+    });
+}
+
+if (quizModeDictation) {
+    quizModeDictation.addEventListener("click", () => {
+        if (quizMode === "dictation") return;
+        quizMode = "dictation";
+        quizModeDictation.classList.add("active");
+        if (quizModeMcq) quizModeMcq.classList.remove("active");
+        startQuiz();
+    });
+}
+
+if (dictationRevealBtn) {
+    dictationRevealBtn.addEventListener("click", () => {
+        if (!isAnswering || quizMode !== "dictation" || !quizList[quizIndex]) return;
+        const target = quizList[quizIndex].word || "";
+        const letterTotal = target.replace(/[^a-zA-Z0-9]/g, "").length;
+        if (dictationRevealCount < letterTotal) {
+            dictationRevealCount++;
+            if (dictationHint) dictationHint.textContent = formatDictationHint(target, dictationRevealCount);
+        }
+        dictationRevealBtn.disabled = dictationRevealCount >= letterTotal;
+        if (dictationInput) dictationInput.focus();
+    });
+}
+
+if (dictationForm) {
+    dictationForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        if (!isAnswering || quizMode !== "dictation" || !quizList[quizIndex]) return;
+
+        const currentWord = quizList[quizIndex];
+        const typed = dictationInput ? dictationInput.value.trim().toLowerCase() : "";
+        if (!typed) {
+            if (dictationInput) dictationInput.focus();
+            return;
+        }
+
+        isAnswering = false;
+        const isCorrect = typed === currentWord.word.trim().toLowerCase();
+
+        quizIpa.textContent = currentWord.ipa || "";
+        quizIpa.classList.remove("hidden");
+
+        if (dictationInput) {
+            dictationInput.disabled = true;
+            dictationInput.classList.add(isCorrect ? "is-correct" : "is-wrong");
+        }
+        if (dictationSubmitBtn) dictationSubmitBtn.disabled = true;
+        if (dictationRevealBtn) dictationRevealBtn.disabled = true;
+
+        finalizeQuizAnswer(isCorrect, currentWord);
+    });
 }
 
 function advanceQuiz() {
@@ -969,6 +1151,14 @@ document.getElementById("quizAudioBtn").addEventListener("click", (e) => {
         speakWord(quizList[quizIndex].word, e.currentTarget);
     }
 });
+
+if (quizSlowAudioBtn) {
+    quizSlowAudioBtn.addEventListener("click", (e) => {
+        if (quizList[quizIndex]) {
+            speakWord(quizList[quizIndex].word, e.currentTarget, { slow: true });
+        }
+    });
+}
 
 document.getElementById("retryTestBtn").addEventListener("click", startQuiz);
 
@@ -1451,22 +1641,324 @@ if (tabHistory) {
     tabHistory.addEventListener("click", () => switchTab("history"));
 }
 
-// --- PHÁT ÂM WEB SPEECH API ---
-function speakWord(text, btnEl) {
-    if (!("speechSynthesis" in window)) return;
-    window.speechSynthesis.cancel();
-    const utter = new SpeechSynthesisUtterance(text);
-    utter.lang = "en-US";
-    utter.rate = 0.95;
+// --- CHUỖI NGÀY HỌC LIÊN TIẾP (DAILY STREAK) ---
+function getLocalDateStr(date = new Date()) {
+    const y = date.getFullYear();
+    const m = String(date.getMonth() + 1).padStart(2, "0");
+    const d = String(date.getDate()).padStart(2, "0");
+    return `${y}-${m}-${d}`;
+}
 
-    if (btnEl) {
-        btnEl.classList.add("speaking");
-        const clear = () => btnEl.classList.remove("speaking");
-        utter.onend = clear;
-        utter.onerror = clear;
+function getYesterdayDateStr() {
+    const now = new Date();
+    return getLocalDateStr(new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1));
+}
+
+function loadStreakData() {
+    const raw = safeLoadJSON(STREAK_KEY, { streak: 0, lastDate: "", todayCount: 0 });
+    const today = getLocalDateStr();
+    const yesterday = getYesterdayDateStr();
+    const streak = Number(raw.streak) || 0;
+    const todayCount = Number(raw.todayCount) || 0;
+
+    if (raw.lastDate === today) {
+        return { streak, lastDate: today, todayCount };
+    }
+    if (raw.lastDate === yesterday) {
+        return { streak, lastDate: yesterday, todayCount: 0 };
+    }
+    return { streak: 0, lastDate: "", todayCount: 0 };
+}
+
+function updateStreakBadge() {
+    if (!streakBadge) return;
+    streakBadge.textContent = `🔥 ${streakData.streak} ngày · ${streakData.todayCount}/20`;
+}
+
+function recordDailyActivity() {
+    const today = getLocalDateStr();
+    const yesterday = getYesterdayDateStr();
+
+    if (streakData.lastDate === today) {
+        streakData.todayCount += 1;
+        if (streakData.streak < 1) streakData.streak = 1;
+    } else {
+        streakData.streak = streakData.lastDate === yesterday ? (streakData.streak || 0) + 1 : 1;
+        streakData.lastDate = today;
+        streakData.todayCount = 1;
     }
 
-    window.speechSynthesis.speak(utter);
+    try {
+        localStorage.setItem(STREAK_KEY, JSON.stringify(streakData));
+    } catch {}
+    updateStreakBadge();
+}
+
+// --- HIGHLIGHT TỪ VỰNG TRONG CÂU VÍ DỤ (CHỐNG XSS) ---
+function escapeRegExp(str) {
+    return str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+function renderHighlightedExample(el, sentence, targetWord) {
+    if (!el) return;
+    el.textContent = "";
+    const text = String(sentence || "");
+    const target = String(targetWord || "").trim();
+    if (!text) return;
+    if (!target) {
+        el.appendChild(document.createTextNode(text));
+        return;
+    }
+
+    const variants = [`${escapeRegExp(target)}(?:s|es|ed|ing)?`];
+    if (target.length > 2 && /e$/i.test(target)) {
+        variants.push(`${escapeRegExp(target.slice(0, -1))}(?:ed|ing|es|s)`);
+    } else if (target.length > 2 && /[^aeiou]y$/i.test(target)) {
+        variants.push(`${escapeRegExp(target.slice(0, -1))}(?:ies|ied|ying)`);
+    }
+    const regex = new RegExp(`\\b(${variants.join("|")})\\b`, "gi");
+
+    let lastIndex = 0;
+    let match;
+    while ((match = regex.exec(text)) !== null) {
+        if (match.index > lastIndex) {
+            el.appendChild(document.createTextNode(text.slice(lastIndex, match.index)));
+        }
+        const mark = document.createElement("mark");
+        mark.className = "vocab-highlight";
+        mark.textContent = match[0];
+        el.appendChild(mark);
+        lastIndex = regex.lastIndex;
+        if (match[0].length === 0) regex.lastIndex++;
+    }
+    if (lastIndex < text.length) {
+        el.appendChild(document.createTextNode(text.slice(lastIndex)));
+    }
+}
+
+// --- PHÁT ÂM DUAL-ENGINE (MOBILE-PROOF /API/TTS + WEB SPEECH FALLBACK) ---
+const ttsAudio = new Audio();
+let activeSpeakingBtn = null;
+let speechVoices = [];
+let ttsCallToken = 0;
+
+function updateAccentButtonUI() {
+    if (!accentToggleBtn) return;
+    accentToggleBtn.textContent = currentAccent === "uk" ? "🇬🇧 UK" : "🇺🇸 US";
+}
+
+function loadSpeechVoices() {
+    if (!("speechSynthesis" in window)) return;
+    speechVoices = window.speechSynthesis.getVoices() || [];
+}
+
+if ("speechSynthesis" in window) {
+    loadSpeechVoices();
+    if ("onvoiceschanged" in window.speechSynthesis) {
+        window.speechSynthesis.onvoiceschanged = loadSpeechVoices;
+    }
+}
+
+function setSpeakingBtn(btnEl, speaking) {
+    if (activeSpeakingBtn && activeSpeakingBtn !== btnEl) {
+        activeSpeakingBtn.classList.remove("speaking");
+        activeSpeakingBtn = null;
+    }
+    if (!btnEl) return;
+    if (speaking) {
+        btnEl.classList.add("speaking");
+        activeSpeakingBtn = btnEl;
+    } else {
+        btnEl.classList.remove("speaking");
+        if (activeSpeakingBtn === btnEl) activeSpeakingBtn = null;
+    }
+}
+
+function pickVoiceForAccent(accent) {
+    if (!speechVoices.length) loadSpeechVoices();
+    const targetLang = accent === "uk" ? "en-gb" : "en-us";
+    const exact = speechVoices.find(v => (v.lang || "").toLowerCase().replace("_", "-") === targetLang);
+    if (exact) return exact;
+    const prefix = speechVoices.find(v => (v.lang || "").toLowerCase().replace("_", "-").startsWith(targetLang));
+    if (prefix) return prefix;
+    return speechVoices.find(v => (v.lang || "").toLowerCase().startsWith("en")) || null;
+}
+
+function speakWithWebSpeech(text, btnEl, opts = {}) {
+    if (!("speechSynthesis" in window)) {
+        setSpeakingBtn(btnEl, false);
+        return;
+    }
+    const synth = window.speechSynthesis;
+    if (synth.speaking || synth.pending) {
+        synth.cancel();
+    }
+    if (synth.paused) {
+        synth.resume();
+    }
+
+    const utter = new SpeechSynthesisUtterance(text);
+    utter.lang = currentAccent === "uk" ? "en-GB" : "en-US";
+    const voice = pickVoiceForAccent(currentAccent);
+    if (voice) utter.voice = voice;
+    utter.rate = opts.slow ? 0.72 : 0.95;
+
+    setSpeakingBtn(btnEl, true);
+    const clear = () => setSpeakingBtn(btnEl, false);
+    utter.onend = clear;
+    utter.onerror = clear;
+
+    synth.speak(utter);
+}
+
+function speakWord(text, btnEl, opts = {}) {
+    const cleanText = String(text || "").trim();
+    if (!cleanText) return;
+
+    const token = ++ttsCallToken;
+    let fallbackTriggered = false;
+
+    const triggerFallback = () => {
+        if (token !== ttsCallToken || fallbackTriggered) return;
+        fallbackTriggered = true;
+        speakWithWebSpeech(cleanText, btnEl, opts);
+    };
+
+    ttsAudio.onended = null;
+    ttsAudio.onerror = null;
+    ttsAudio.pause();
+
+    const rate = opts.slow ? 0.75 : 1.0;
+    const url = `/api/tts?text=${encodeURIComponent(cleanText)}&accent=${currentAccent}`;
+
+    setSpeakingBtn(btnEl, true);
+    ttsAudio.src = url;
+    ttsAudio.playbackRate = rate;
+
+    ttsAudio.onended = () => {
+        if (token === ttsCallToken) setSpeakingBtn(btnEl, false);
+    };
+    ttsAudio.onerror = triggerFallback;
+
+    try {
+        const playPromise = ttsAudio.play();
+        if (playPromise && typeof playPromise.then === "function") {
+            playPromise
+                .then(() => {
+                    if (token === ttsCallToken) {
+                        ttsAudio.playbackRate = rate;
+                    }
+                })
+                .catch(triggerFallback);
+        }
+    } catch {
+        triggerFallback();
+    }
+}
+
+// --- MODAL GỬI GÓP Ý / FEEDBACK CHO ADMIN ---
+function setFeedbackRating(rating) {
+    feedbackRating = Math.min(5, Math.max(1, Number(rating) || 5));
+    if (!feedbackStars) return;
+    feedbackStars.querySelectorAll(".star-btn").forEach(btn => {
+        const starVal = Number(btn.dataset.star);
+        btn.classList.toggle("active", starVal <= feedbackRating);
+    });
+}
+
+function showFeedbackError(msg) {
+    if (!feedbackError) return;
+    if (msg) {
+        feedbackError.textContent = msg;
+        feedbackError.classList.remove("hidden");
+    } else {
+        feedbackError.textContent = "";
+        feedbackError.classList.add("hidden");
+    }
+}
+
+function openFeedbackModal() {
+    if (!feedbackModal) return;
+    if (feedbackForm) feedbackForm.reset();
+    setFeedbackRating(5);
+    showFeedbackError("");
+    feedbackModal.classList.remove("hidden");
+    if (feedbackMessage) setTimeout(() => feedbackMessage.focus(), 50);
+}
+
+function closeFeedbackModal() {
+    if (!feedbackModal) return;
+    feedbackModal.classList.add("hidden");
+}
+
+if (openFeedbackBtn) {
+    openFeedbackBtn.addEventListener("click", openFeedbackModal);
+}
+if (closeFeedbackBtn) {
+    closeFeedbackBtn.addEventListener("click", closeFeedbackModal);
+}
+if (cancelFeedbackBtn) {
+    cancelFeedbackBtn.addEventListener("click", closeFeedbackModal);
+}
+if (feedbackModal) {
+    feedbackModal.addEventListener("click", (e) => {
+        if (e.target === feedbackModal) closeFeedbackModal();
+    });
+}
+if (feedbackStars) {
+    feedbackStars.querySelectorAll(".star-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+            setFeedbackRating(btn.dataset.star);
+        });
+    });
+}
+if (feedbackForm) {
+    feedbackForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        showFeedbackError("");
+
+        const message = feedbackMessage ? feedbackMessage.value.trim() : "";
+        const category = feedbackCategory ? feedbackCategory.value : "other";
+        if (!message) {
+            showFeedbackError("Vui lòng nhập nội dung góp ý.");
+            if (feedbackMessage) feedbackMessage.focus();
+            return;
+        }
+
+        const prevText = submitFeedbackBtn ? submitFeedbackBtn.textContent : "Gửi góp ý";
+        if (submitFeedbackBtn) {
+            submitFeedbackBtn.disabled = true;
+            submitFeedbackBtn.textContent = "Đang gửi...";
+        }
+
+        try {
+            const res = await fetch("/api/feedback", {
+                method: "POST",
+                headers: { "Content-Type": "application/json", ...getAuthHeaders() },
+                body: JSON.stringify({
+                    rating: feedbackRating,
+                    category,
+                    message
+                })
+            });
+
+            if (res.status === 201 || res.ok) {
+                closeFeedbackModal();
+                showToast("Cảm ơn bạn! Góp ý đã được gửi tới Admin.");
+                return;
+            }
+
+            const errData = await res.json().catch(() => ({}));
+            showFeedbackError(errData.error || `Không thể gửi góp ý (mã ${res.status}). Vui lòng thử lại.`);
+        } catch {
+            showFeedbackError("Không thể kết nối máy chủ để gửi góp ý. Vui lòng thử lại sau.");
+        } finally {
+            if (submitFeedbackBtn) {
+                submitFeedbackBtn.disabled = false;
+                submitFeedbackBtn.textContent = prevText;
+            }
+        }
+    });
 }
 
 // --- MODAL THÊM TỪ MỚI VÀO DATABASE ---
