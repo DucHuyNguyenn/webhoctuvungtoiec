@@ -16,6 +16,14 @@ app.use(express.json({ limit: "1mb" }));
 app.all("/api/vocab", (req, res) => vocabHandler(req, res));
 app.get("/api/health", (req, res) => healthHandler(req, res));
 
+// Chặn truy cập trực tiếp file server/backend/env qua static
+app.use((req, res, next) => {
+    if (/^\/(\.|api\/|db\/|node_modules\/|server\.js|package(-lock)?\.json|vercel\.json)/i.test(req.path)) {
+        return res.status(404).end();
+    }
+    next();
+});
+
 // Phục vụ file tĩnh frontend
 app.use(express.static(path.join(__dirname), {
     index: "index.html",

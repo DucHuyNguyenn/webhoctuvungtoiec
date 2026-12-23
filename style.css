@@ -71,6 +71,7 @@
 
     --amber-50: rgba(245, 158, 11, 0.16);
     --amber-100: rgba(245, 158, 11, 0.24);
+    --amber-600: #fbbf24;
 
     --rose-50: rgba(239, 68, 68, 0.16);
     --rose-100: rgba(239, 68, 68, 0.24);
@@ -1893,5 +1894,184 @@ main {
 
     .add-word-btn {
         padding: 8px 9px;
+    }
+}
+
+
+/* =========================================================
+   UI POLISH v2 — MODERN GLASSMORPHISM & TACTILE REFINEMENTS
+   ========================================================= */
+body {
+    background-image:
+        radial-gradient(circle at 12% 8%, rgba(99, 102, 241, 0.11), transparent 36%),
+        radial-gradient(circle at 88% 18%, rgba(14, 165, 233, 0.10), transparent 34%),
+        radial-gradient(circle at 50% 95%, rgba(16, 185, 129, 0.08), transparent 40%),
+        radial-gradient(rgba(99, 102, 241, 0.07) 1px, transparent 1px);
+    background-size: 100% 100%, 100% 100%, 100% 100%, 24px 24px;
+    background-attachment: fixed;
+}
+
+[data-theme="dark"] body {
+    background-image:
+        radial-gradient(circle at 15% 10%, rgba(99, 102, 241, 0.16), transparent 38%),
+        radial-gradient(circle at 85% 20%, rgba(14, 165, 233, 0.13), transparent 36%),
+        radial-gradient(circle at 50% 92%, rgba(16, 185, 129, 0.10), transparent 42%),
+        radial-gradient(rgba(148, 163, 184, 0.08) 1px, transparent 1px);
+}
+
+.top-header {
+    box-shadow: 0 4px 24px -8px rgba(15, 23, 42, 0.08), inset 0 -1px 0 var(--border-subtle);
+}
+
+[data-theme="dark"] .top-header {
+    box-shadow: 0 8px 28px -8px rgba(0, 0, 0, 0.55), inset 0 -1px 0 var(--border-subtle);
+}
+
+.brand-icon {
+    transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease;
+}
+
+.brand:hover .brand-icon {
+    transform: rotate(-4deg) scale(1.05);
+    box-shadow: 0 10px 22px rgba(79, 70, 229, 0.4);
+}
+
+.db-badge.is-pg::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--emerald-500);
+    box-shadow: 0 0 0 2px var(--emerald-100);
+    animation: dbPulse 2s infinite;
+}
+
+@keyframes dbPulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.65; transform: scale(1.25); }
+}
+
+/* Band selector & tabs */
+.band-btn {
+    position: relative;
+    overflow: hidden;
+}
+
+.band-btn:not(.active):hover {
+    transform: translateY(-1px);
+    box-shadow: var(--shadow-sm);
+    background: var(--bg-surface-tint);
+}
+
+.band-btn.active {
+    background: linear-gradient(135deg, #4f46e5 0%, #6366f1 55%, #0ea5e9 100%);
+    box-shadow: 0 8px 20px -5px rgba(79, 70, 229, 0.52);
+}
+
+/* Elevated 3D Flashcard */
+.card-container {
+    height: 374px;
+}
+
+.card-face {
+    border: 1px solid var(--border-strong);
+    box-shadow:
+        0 24px 50px -16px rgba(79, 70, 229, 0.16),
+        0 10px 24px -10px rgba(15, 23, 42, 0.08),
+        inset 0 1px 0 rgba(255, 255, 255, 0.65);
+    transition: box-shadow 0.25s ease, border-color 0.25s ease;
+}
+
+[data-theme="dark"] .card-face {
+    box-shadow:
+        0 28px 60px -16px rgba(0, 0, 0, 0.65),
+        inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+.card-container:hover .card-face {
+    border-color: rgba(99, 102, 241, 0.35);
+}
+
+#cardWord {
+    font-size: clamp(2rem, 5.8vw, 2.55rem);
+    background: linear-gradient(135deg, var(--text-primary) 20%, var(--brand-600) 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+[data-theme="dark"] #cardWord {
+    background: linear-gradient(135deg, #f8fafc 25%, #a5b4fc 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+.audio-btn {
+    box-shadow: 0 4px 12px -4px rgba(79, 70, 229, 0.22);
+}
+
+.audio-btn:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 8px 18px -4px rgba(79, 70, 229, 0.42);
+}
+
+.example-box {
+    border-left: 3px solid var(--brand-500);
+    box-shadow: var(--shadow-sm);
+}
+
+/* Tactile SRS Buttons */
+.btn-srs {
+    position: relative;
+    overflow: hidden;
+    box-shadow: var(--shadow-sm);
+    transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.18s ease, border-color 0.18s ease;
+}
+
+.btn-srs:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-md);
+}
+
+.btn-srs:active {
+    transform: translateY(0) scale(0.97);
+}
+
+/* Quiz Box & Options Polish */
+.quiz-box {
+    border: 1px solid var(--border-strong);
+    box-shadow: var(--shadow-lg);
+}
+
+.option-btn {
+    transition: transform 0.16s ease, border-color 0.16s ease, background-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.option-btn:not(:disabled):hover {
+    transform: translateX(3px);
+    box-shadow: 0 6px 16px -6px rgba(79, 70, 229, 0.22);
+}
+
+/* Add Word Modal Polish */
+.modal-card {
+    position: relative;
+    overflow-y: auto;
+    max-height: calc(100dvh - 32px);
+    border: 1px solid var(--border-strong);
+    border-top: 4px solid var(--brand-500);
+}
+
+.back-content {
+    overflow-y: auto;
+}
+
+[data-theme="dark"] .upload-img-btn {
+    color: var(--brand-700);
+}
+
+@media (max-width: 520px) {
+    .card-container {
+        height: 356px;
     }
 }

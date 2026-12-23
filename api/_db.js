@@ -18,7 +18,7 @@ function shouldUseSSL(connStr) {
     if (process.env.PGSSLMODE === "disable") return false;
     if (process.env.PGSSLMODE === "require") return { rejectUnauthorized: false };
     if (/localhost|127\.0\.0\.1/i.test(connStr)) return false;
-    if (/sslmode=require|neon\.tech|supabase\.co|vercel-storage\.com|render\.com/i.test(connStr)) {
+    if (/sslmode=(require|verify-full|verify-ca)|neon\.tech|supabase\.(co|com)|vercel-storage\.com|render\.com/i.test(connStr)) {
         return { rejectUnauthorized: false };
     }
     return false;
@@ -33,7 +33,7 @@ function getPool() {
         pool = new Pool({
             connectionString: connStr,
             ssl: shouldUseSSL(connStr),
-            max: 10,
+            max: 5,
             idleTimeoutMillis: 30000,
             connectionTimeoutMillis: 8000
         });

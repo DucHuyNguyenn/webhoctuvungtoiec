@@ -18,7 +18,7 @@ function isValidImageUrl(url) {
     if (trimmed.length > MAX_IMAGE_LENGTH) return false;
     return (
         /^https?:\/\/.+/i.test(trimmed) ||
-        /^data:image\/(png|jpeg|jpg|webp|gif|svg\+xml);base64,[A-Za-z0-9+/=]+$/i.test(trimmed)
+        /^data:image\/(png|jpeg|jpg|webp|gif);base64,[A-Za-z0-9+/=]+$/i.test(trimmed)
     );
 }
 
@@ -104,8 +104,8 @@ module.exports = async function handler(req, res) {
                 });
             }
 
-            if (word.length > 120) {
-                return res.status(400).json({ error: "Từ vựng quá dài (tối đa 120 ký tự)." });
+            if (word.length > 120 || pos.length > 30 || ipa.length > 120) {
+                return res.status(400).json({ error: "Độ dài từ, loại từ hoặc phiên âm vượt quá giới hạn cho phép." });
             }
 
             if (!VALID_LEVELS.has(level)) {
