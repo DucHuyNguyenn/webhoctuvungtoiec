@@ -1,11 +1,12 @@
-const CACHE_NAME = "toeic-pwa-v3";
+const CACHE_NAME = "toeic-pwa-v4";
 const ASSETS = [
     "./",
     "./index.html",
     "./style.css",
     "./app.js",
     "./vocab.json",
-    "./manifest.json"
+    "./manifest.json",
+    "./icon.svg"
 ];
 
 self.addEventListener("install", (e) => {
@@ -23,7 +24,22 @@ self.addEventListener("activate", (e) => {
 });
 
 self.addEventListener("fetch", (e) => {
+    const url = new URL(e.request.url);
+
+    // Không bao giờ cache các request API hoặc non-GET
+    if (e.request.method !== "GET" || url.pathname.startsWith("/api/")) {
+        return;
+    }
+
     e.respondWith(
-        caches.match(e.request).then(res => res || fetch(e.request))
+        fetch(e.request)
+            .then(res => {
+                if (res && res.status === 200 && url.origin === self.location.origin) {
+                    const clone = res.clone();
+                    caches.open(CACHE_NAME).then(cache => cache.put(e.request, clone));
+                }
+                return res;
+            })
+            .catch(() => caches.match(e.request))
     );
 });

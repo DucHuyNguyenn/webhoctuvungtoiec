@@ -5,9 +5,11 @@ const STORAGE_KEY = "toeic_progress_v1";
 const THEME_KEY = "toeic_theme_v1";
 const SESSIONS_KEY = "toeic_sessions_v2";
 const WRONG_KEY = "toeic_wrong_words_v1";
+const CUSTOM_WORDS_KEY = "toeic_custom_words_v1";
 
 let allVocab = [];
 let vocabById = new Map();
+let dbMode = "loading"; // "postgresql" | "local"
 let currentBand = "500-600";
 let activeTab = "study"; // "study" | "test" | "wrong"
 let practiceSource = "session"; // "session" | "wrong"
@@ -58,10 +60,36 @@ const cardBackWord = document.getElementById("cardBackWord");
 const cardIpa = document.getElementById("cardIpa");
 const cardMeaning = document.getElementById("cardMeaning");
 const cardExample = document.getElementById("cardExample");
+const cardImageWrap = document.getElementById("cardImageWrap");
+const cardImage = document.getElementById("cardImage");
 const studyCounter = document.getElementById("studyCounter");
 const masteredCount = document.getElementById("masteredCount");
 const studyProgressBar = document.getElementById("studyProgressBar");
 const totalMasteredText = document.getElementById("totalMasteredText");
+const dbStatusBadge = document.getElementById("dbStatusBadge");
+
+// Add Word Modal DOM
+const openAddWordBtn = document.getElementById("openAddWordBtn");
+const addWordModal = document.getElementById("addWordModal");
+const addWordModalSub = document.getElementById("addWordModalSub");
+const closeAddWordBtn = document.getElementById("closeAddWordBtn");
+const cancelAddWordBtn = document.getElementById("cancelAddWordBtn");
+const addWordForm = document.getElementById("addWordForm");
+const inputWord = document.getElementById("inputWord");
+const inputPos = document.getElementById("inputPos");
+const inputIpa = document.getElementById("inputIpa");
+const inputLevel = document.getElementById("inputLevel");
+const inputMeaning = document.getElementById("inputMeaning");
+const inputExample = document.getElementById("inputExample");
+const inputImageUrl = document.getElementById("inputImageUrl");
+const inputImageFile = document.getElementById("inputImageFile");
+const imagePreviewBox = document.getElementById("imagePreviewBox");
+const imagePreviewImg = document.getElementById("imagePreviewImg");
+const imagePreviewStatus = document.getElementById("imagePreviewStatus");
+const clearImageBtn = document.getElementById("clearImageBtn");
+const addWordError = document.getElementById("addWordError");
+const submitAddWordBtn = document.getElementById("submitAddWordBtn");
+let uploadedImageDataUrl = "";
 
 const quizProgressBar = document.getElementById("quizProgressBar");
 const quizPos = document.getElementById("quizPos");
@@ -136,10 +164,65 @@ themeToggle.addEventListener("click", () => {
 });
 
 // --- KHỞI TẠO ỨNG DỤNG ---
+function updateDbBadge(mode) {
+    dbMode = mode;
+    if (!dbStatusBadge) return;
+    dbStatusBadge.classList.remove("is-pg", "is-local");
+    if (mode === "postgresql") {
+        dbStatusBadge.textContent = "PostgreSQL";
+        dbStatusBadge.classList.add("is-pg");
+        dbStatusBadge.title = "Đang kết nối trực tiếp PostgreSQL API";
+        if (addWordModalSub) {
+            addWordModalSub.textContent = "Lưu trực tiếp vào cơ sở dữ liệu PostgreSQL";
+        }
+        if (submitAddWordBtn) {
+            submitAddWordBtn.textContent = "Lưu vào PostgreSQL";
+        }
+    } else {
+        dbStatusBadge.textContent = "Offline / Local";
+        dbStatusBadge.classList.add("is-local");
+        dbStatusBadge.title = "Không tìm thấy API PostgreSQL — đang dùng vocab.json + localStorage";
+        if (addWordModalSub) {
+            addWordModalSub.textContent = "Đang chạy chế độ tĩnh — từ mới sẽ lưu vào trình duyệt (kết nối API để lưu PostgreSQL)";
+        }
+        if (submitAddWordBtn) {
+            submitAddWordBtn.textContent = "Lưu từ mới";
+        }
+    }
+}
+
+async function fetchVocabFromApi() {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 3500);
+    try {
+        const res = await fetch("/api/vocab", { signal: controller.signal, cache: "no-store" });
+        if (!res.ok) return null;
+        const data = await res.json();
+        if (data && Array.isArray(data.words)) {
+            return data.words;
+        }
+        return null;
+    } catch {
+        return null;
+    } finally {
+        clearTimeout(timer);
+    }
+}
+
 async function init() {
     try {
-        const res = await fetch("vocab.json");
-        allVocab = await res.json();
+        const apiWords = await fetchVocabFromApi();
+        if (apiWords) {
+            allVocab = apiWords;
+            updateDbBadge("postgresql");
+        } else {
+            const res = await fetch("vocab.json");
+            const baseWords = await res.json();
+            const customWords = safeLoadJSON(CUSTOM_WORDS_KEY, []);
+            allVocab = [...baseWords, ...customWords];
+            updateDbBadge("local");
+        }
+
         vocabById = new Map(allVocab.map(item => [item.id, item]));
 
         // Dọn dẹp ID từ sai không còn tồn tại (nếu có)
@@ -297,9 +380,27 @@ function renderCard(animate = true) {
     cardLevelTag.textContent = wordObj.level;
     cardWord.textContent = wordObj.word;
     cardBackWord.textContent = `${wordObj.word} (${wordObj.pos})`;
-    cardIpa.textContent = wordObj.ipa;
+    cardIpa.textContent = wordObj.ipa || "";
     cardMeaning.textContent = wordObj.meaning;
-    cardExample.textContent = wordObj.example;
+    cardExample.textContent = wordObj.example || "Chưa có câu ví dụ.";
+
+    const imgUrl = wordObj.image_url || wordObj.imageUrl || "";
+    if (cardImageWrap && cardImage) {
+        if (imgUrl) {
+            cardImage.onerror = () => {
+                cardImageWrap.classList.add("hidden");
+            };
+            cardImage.onload = () => {
+                cardImageWrap.classList.remove("hidden");
+            };
+            cardImage.src = imgUrl;
+            cardImage.alt = `Minh họa cho ${wordObj.word}`;
+            cardImageWrap.classList.remove("hidden");
+        } else {
+            cardImage.removeAttribute("src");
+            cardImageWrap.classList.add("hidden");
+        }
+    }
 
     const rate = progress[wordObj.id];
     wordStatus.className = "word-status";
@@ -379,8 +480,13 @@ document.querySelectorAll(".btn-srs").forEach(btn => {
 });
 
 document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && addWordModal && !addWordModal.classList.contains("hidden")) {
+        closeAddWordModal();
+        return;
+    }
     if (activeTab !== "study") return;
-    if (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA") return;
+    if (addWordModal && !addWordModal.classList.contains("hidden")) return;
+    if (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA" || e.target.tagName === "SELECT") return;
 
     if (e.code === "Space") {
         e.preventDefault();
@@ -741,6 +847,17 @@ function renderWrongList() {
         card.querySelector(".wrong-item-meaning").textContent = item.meaning;
         card.querySelector(".wrong-item-example").textContent = item.example;
 
+        const itemImgUrl = item.image_url || item.imageUrl;
+        if (itemImgUrl) {
+            const img = document.createElement("img");
+            img.className = "wrong-item-img";
+            img.src = itemImgUrl;
+            img.alt = `Minh họa ${item.word}`;
+            img.loading = "lazy";
+            img.onerror = () => img.remove();
+            card.appendChild(img);
+        }
+
         card.querySelector(".audio-btn").addEventListener("click", (e) => {
             speakWord(item.word, e.currentTarget);
         });
@@ -869,6 +986,224 @@ function speakWord(text, btnEl) {
     }
 
     window.speechSynthesis.speak(utter);
+}
+
+// --- MODAL THÊM TỪ MỚI VÀO DATABASE ---
+function showFormError(msg) {
+    if (!addWordError) return;
+    if (msg) {
+        addWordError.textContent = msg;
+        addWordError.classList.remove("hidden");
+    } else {
+        addWordError.textContent = "";
+        addWordError.classList.add("hidden");
+    }
+}
+
+function updateImagePreview(src) {
+    if (!imagePreviewBox || !imagePreviewImg) return;
+    if (!src) {
+        imagePreviewBox.classList.add("hidden");
+        imagePreviewImg.removeAttribute("src");
+        return;
+    }
+    imagePreviewBox.classList.remove("hidden");
+    imagePreviewStatus.textContent = "Đang tải ảnh xem trước...";
+    imagePreviewImg.onload = () => {
+        imagePreviewStatus.textContent = "Ảnh hợp lệ ✓";
+    };
+    imagePreviewImg.onerror = () => {
+        imagePreviewStatus.textContent = "Không tải được ảnh từ đường dẫn này";
+    };
+    imagePreviewImg.src = src;
+}
+
+function openAddWordModal() {
+    if (!addWordModal) return;
+    addWordForm.reset();
+    uploadedImageDataUrl = "";
+    inputLevel.value = currentBand;
+    showFormError("");
+    updateImagePreview("");
+    addWordModal.classList.remove("hidden");
+    setTimeout(() => inputWord.focus(), 50);
+}
+
+function closeAddWordModal() {
+    if (!addWordModal) return;
+    addWordModal.classList.add("hidden");
+}
+
+function compressImageFile(file) {
+    return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error("Không đọc được file ảnh"));
+        reader.onload = () => {
+            const img = new Image();
+            img.onerror = () => reject(new Error("File không phải ảnh hợp lệ"));
+            img.onload = () => {
+                const maxWidth = 480;
+                const scale = Math.min(1, maxWidth / img.width);
+                const w = Math.max(1, Math.round(img.width * scale));
+                const h = Math.max(1, Math.round(img.height * scale));
+                const canvas = document.createElement("canvas");
+                canvas.width = w;
+                canvas.height = h;
+                const ctx = canvas.getContext("2d");
+                ctx.drawImage(img, 0, 0, w, h);
+                resolve(canvas.toDataURL("image/jpeg", 0.78));
+            };
+            img.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+    });
+}
+
+if (openAddWordBtn) {
+    openAddWordBtn.addEventListener("click", openAddWordModal);
+}
+if (closeAddWordBtn) {
+    closeAddWordBtn.addEventListener("click", closeAddWordModal);
+}
+if (cancelAddWordBtn) {
+    cancelAddWordBtn.addEventListener("click", closeAddWordModal);
+}
+if (addWordModal) {
+    addWordModal.addEventListener("click", (e) => {
+        if (e.target === addWordModal) closeAddWordModal();
+    });
+}
+if (inputImageUrl) {
+    inputImageUrl.addEventListener("input", () => {
+        uploadedImageDataUrl = "";
+        const val = inputImageUrl.value.trim();
+        updateImagePreview(val);
+    });
+}
+if (inputImageFile) {
+    inputImageFile.addEventListener("change", async (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        try {
+            const dataUrl = await compressImageFile(file);
+            uploadedImageDataUrl = dataUrl;
+            inputImageUrl.value = "";
+            updateImagePreview(dataUrl);
+            showFormError("");
+        } catch (err) {
+            showFormError(err.message || "Không xử lý được ảnh");
+        }
+    });
+}
+if (clearImageBtn) {
+    clearImageBtn.addEventListener("click", () => {
+        uploadedImageDataUrl = "";
+        inputImageUrl.value = "";
+        inputImageFile.value = "";
+        updateImagePreview("");
+    });
+}
+
+function insertNewWordIntoApp(savedWord) {
+    allVocab.push(savedWord);
+    vocabById.set(savedWord.id, savedWord);
+
+    // Chuyển sang mốc điểm của từ mới và đưa từ mới lên đầu để xem ngay
+    currentBand = savedWord.level;
+    bandBtns.forEach(b => {
+        const isTarget = b.dataset.band === currentBand;
+        b.classList.toggle("active", isTarget);
+        b.setAttribute("aria-selected", isTarget ? "true" : "false");
+    });
+
+    practiceSource = "session";
+    const existingSession = getOrCreateSessionForBand(currentBand).filter(w => w.id !== savedWord.id);
+    currentSessionWords = [savedWord, ...existingSession].slice(0, SESSION_SIZE);
+    sessionsByBand[currentBand] = currentSessionWords.map(w => w.id);
+    localStorage.setItem(SESSIONS_KEY, JSON.stringify(sessionsByBand));
+
+    studyQueue = [...currentSessionWords];
+    currentIndex = 0;
+
+    updateAllBandStats();
+    switchTab("study");
+    renderCard(true);
+}
+
+if (addWordForm) {
+    addWordForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        showFormError("");
+
+        const payload = {
+            word: inputWord.value.trim(),
+            pos: inputPos.value.trim() || "n",
+            ipa: inputIpa.value.trim(),
+            meaning: inputMeaning.value.trim(),
+            example: inputExample.value.trim(),
+            level: inputLevel.value,
+            image_url: uploadedImageDataUrl || inputImageUrl.value.trim() || null
+        };
+
+        if (!payload.word || !payload.meaning) {
+            showFormError("Vui lòng nhập đầy đủ Từ tiếng Anh và Nghĩa tiếng Việt.");
+            return;
+        }
+
+        const prevBtnText = submitAddWordBtn.textContent;
+        submitAddWordBtn.disabled = true;
+        submitAddWordBtn.textContent = "Đang lưu...";
+
+        try {
+            const res = await fetch("/api/vocab", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(payload)
+            });
+
+            if (res.ok) {
+                const data = await res.json();
+                updateDbBadge("postgresql");
+                insertNewWordIntoApp(data.word);
+                closeAddWordModal();
+                showToast(`Đã lưu "${data.word.word}" vào PostgreSQL!`);
+                return;
+            }
+
+            if (res.status === 400 || res.status === 409) {
+                const errData = await res.json().catch(() => ({}));
+                showFormError(errData.error || "Dữ liệu không hợp lệ hoặc từ đã tồn tại.");
+                return;
+            }
+
+            throw new Error("API_UNAVAILABLE");
+        } catch {
+            // Fallback lưu vào localStorage khi đang chạy trên web tĩnh (GitHub Pages) hoặc chưa bật DB
+            const duplicate = allVocab.some(
+                w => w.word.toLowerCase() === payload.word.toLowerCase() && w.level === payload.level
+            );
+            if (duplicate) {
+                showFormError("Từ này đã tồn tại trong mốc điểm này rồi!");
+                return;
+            }
+
+            const customWords = safeLoadJSON(CUSTOM_WORDS_KEY, []);
+            const maxId = allVocab.reduce((m, w) => Math.max(m, Number(w.id) || 0), 0);
+            const localWord = {
+                id: maxId + 1,
+                ...payload
+            };
+            customWords.push(localWord);
+            localStorage.setItem(CUSTOM_WORDS_KEY, JSON.stringify(customWords));
+            updateDbBadge("local");
+            insertNewWordIntoApp(localWord);
+            closeAddWordModal();
+            showToast(`Đã thêm "${localWord.word}" (lưu tạm trình duyệt)`);
+        } finally {
+            submitAddWordBtn.disabled = false;
+            submitAddWordBtn.textContent = prevBtnText;
+        }
+    });
 }
 
 // --- SERVICE WORKER ---

@@ -10,6 +10,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
         rel="stylesheet" />
+    <link rel="icon" type="image/svg+xml" href="icon.svg" />
     <link rel="manifest" href="manifest.json" />
     <link rel="stylesheet" href="style.css" />
 </head>
@@ -35,11 +36,21 @@
                         </div>
                         <div class="brand-text">
                             <h1>TOEIC Master</h1>
-                            <span class="brand-sub">1.100+ từ vựng 500 – 900</span>
+                            <div class="brand-sub-row">
+                                <span class="brand-sub">1.100+ từ vựng 500 – 900</span>
+                                <span class="db-badge" id="dbStatusBadge" title="Nguồn dữ liệu hiện tại">Đang kết nối...</span>
+                            </div>
                         </div>
                     </div>
 
                     <div class="header-actions">
+                        <button class="add-word-btn" id="openAddWordBtn" type="button" title="Thêm từ vựng mới vào Database">
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M12 5v14M5 12h14" />
+                            </svg>
+                            <span>Thêm từ</span>
+                        </button>
                         <div class="total-badge" id="totalMasteredBadge" title="Tổng số từ đã thuộc">
                             <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                                 <path
@@ -206,6 +217,9 @@
                             </div>
 
                             <div class="card-center back-content">
+                                <div class="card-image-wrap hidden" id="cardImageWrap">
+                                    <img class="card-image" id="cardImage" alt="Ảnh minh họa từ vựng" loading="lazy" />
+                                </div>
                                 <span class="meaning-label">Nghĩa tiếng Việt</span>
                                 <h3 id="cardMeaning">Nghĩa tiếng Việt</h3>
 
@@ -394,6 +408,94 @@
                 </div>
             </section>
         </main>
+    </div>
+
+    <!-- MODAL THÊM TỪ MỚI VÀO DATABASE -->
+    <div class="modal-backdrop hidden" id="addWordModal" role="dialog" aria-modal="true" aria-labelledby="addWordModalTitle">
+        <div class="modal-card">
+            <div class="modal-header">
+                <div>
+                    <h2 id="addWordModalTitle">Thêm từ vựng mới</h2>
+                    <p class="modal-sub" id="addWordModalSub">Lưu trực tiếp vào cơ sở dữ liệu PostgreSQL</p>
+                </div>
+                <button class="icon-btn" id="closeAddWordBtn" type="button" aria-label="Đóng hộp thoại">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                        stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M18 6 6 18M6 6l12 12" />
+                    </svg>
+                </button>
+            </div>
+
+            <form class="add-word-form" id="addWordForm" novalidate>
+                <div class="form-row-2">
+                    <div class="form-field">
+                        <label for="inputWord">Từ tiếng Anh <span class="req">*</span></label>
+                        <input id="inputWord" name="word" type="text" placeholder="vd: negotiate" required maxlength="120" autocomplete="off" />
+                    </div>
+                    <div class="form-field">
+                        <label for="inputPos">Loại từ</label>
+                        <select id="inputPos" name="pos">
+                            <option value="n">Danh từ (n)</option>
+                            <option value="v">Động từ (v)</option>
+                            <option value="adj">Tính từ (adj)</option>
+                            <option value="adv">Trạng từ (adv)</option>
+                            <option value="n/v">Danh / Động từ (n/v)</option>
+                            <option value="prep">Giới từ (prep)</option>
+                            <option value="phrase">Cụm từ (phrase)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-row-2">
+                    <div class="form-field">
+                        <label for="inputIpa">Phiên âm IPA</label>
+                        <input id="inputIpa" name="ipa" type="text" placeholder="vd: /nəˈɡoʊ.ʃi.eɪt/" maxlength="120" autocomplete="off" />
+                    </div>
+                    <div class="form-field">
+                        <label for="inputLevel">Mốc điểm TOEIC <span class="req">*</span></label>
+                        <select id="inputLevel" name="level">
+                            <option value="500-600">500–600</option>
+                            <option value="600-700">600–700</option>
+                            <option value="700-800">700–800</option>
+                            <option value="800-900">800–900</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-field">
+                    <label for="inputMeaning">Nghĩa tiếng Việt <span class="req">*</span></label>
+                    <input id="inputMeaning" name="meaning" type="text" placeholder="vd: đàm phán, thương lượng" required autocomplete="off" />
+                </div>
+
+                <div class="form-field">
+                    <label for="inputExample">Câu ví dụ thực tế</label>
+                    <textarea id="inputExample" name="example" rows="2" placeholder="vd: They are negotiating a new contract."></textarea>
+                </div>
+
+                <div class="form-field">
+                    <label for="inputImageUrl">Ảnh minh họa (Link URL hoặc chọn file từ máy)</label>
+                    <div class="image-input-row">
+                        <input id="inputImageUrl" name="image_url" type="url" placeholder="https://... (tùy chọn)" autocomplete="off" />
+                        <label class="upload-img-btn" for="inputImageFile">Chọn ảnh</label>
+                        <input id="inputImageFile" type="file" accept="image/*" class="hidden" />
+                    </div>
+                    <div class="image-preview-box hidden" id="imagePreviewBox">
+                        <img id="imagePreviewImg" alt="Xem trước ảnh minh họa" />
+                        <div class="image-preview-meta">
+                            <span id="imagePreviewStatus">Ảnh hợp lệ</span>
+                            <button type="button" class="link-btn" id="clearImageBtn">Xóa ảnh</button>
+                        </div>
+                    </div>
+                </div>
+
+                <p class="form-error hidden" id="addWordError" role="alert"></p>
+
+                <div class="modal-actions">
+                    <button type="button" class="btn-secondary" id="cancelAddWordBtn">Hủy</button>
+                    <button type="submit" class="btn-primary" id="submitAddWordBtn">Lưu vào Database</button>
+                </div>
+            </form>
+        </div>
     </div>
 
     <div class="toast hidden" id="toast" role="status" aria-live="polite"></div>

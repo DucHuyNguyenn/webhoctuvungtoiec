@@ -1,0 +1,121 @@
+const fs = require("fs");
+const path = require("path");
+const { Pool } = require("pg");
+
+let pool = null;
+let initPromise = null;
+
+function getConnectionString() {
+    return (
+        process.env.DATABASE_URL ||
+        process.env.POSTGRES_URL ||
+        process.env.POSTGRES_PRISMA_URL ||
+        ""
+    ).trim();
+}
+
+function shouldUseSSL(connStr) {
+    if (process.env.PGSSLMODE === "disable") return false;
+    if (process.env.PGSSLMODE === "require") return { rejectUnauthorized: false };
+    if (/localhost|127\.0\.0\.1/i.test(connStr)) return false;
+    if (/sslmode=require|neon\.tech|supabase\.co|vercel-storage\.com|render\.com/i.test(connStr)) {
+        return { rejectUnauthorized: false };
+    }
+    return false;
+}
+
+function getPool() {
+    const connStr = getConnectionString();
+    if (!connStr) {
+        return null;
+    }
+    if (!pool) {
+        pool = new Pool({
+            connectionString: connStr,
+            ssl: shouldUseSSL(connStr),
+            max: 10,
+            idleTimeoutMillis: 30000,
+            connectionTimeoutMillis: 8000
+        });
+    }
+    return pool;
+}
+
+async function ensureDatabaseReady() {
+    const db = getPool();
+    if (!db) {
+        throw new Error("DATABASE_URL chưa được cấu hình");
+    }
+
+    if (!initPromise) {
+        initPromise = (async () => {
+            const schemaPath = path.join(__dirname, "..", "db", "schema.sql");
+            const schemaSql = fs.readFileSync(schemaPath, "utf8");
+            await db.query(schemaSql);
+
+            const { rows } = await db.query("SELECT COUNT(*)::int AS count FROM vocab");
+            if (rows[0].count === 0) {
+                await seedFromVocabJson(db);
+            }
+        })().catch((err) => {
+            initPromise = null;
+            throw err;
+        });
+    }
+
+    await initPromise;
+    return db;
+}
+
+async function seedFromVocabJson(db) {
+    const vocabPath = path.join(__dirname, "..", "vocab.json");
+    if (!fs.existsSync(vocabPath)) return 0;
+
+    const raw = fs.readFileSync(vocabPath, "utf8");
+    const items = JSON.parse(raw);
+    if (!Array.isArray(items) || items.length === 0) return 0;
+
+    const client = await db.connect();
+    try {
+        await client.query("BEGIN");
+        const chunkSize = 200;
+        for (let i = 0; i < items.length; i += chunkSize) {
+            const chunk = items.slice(i, i + chunkSize);
+            const values = [];
+            const placeholders = chunk.map((item, idx) => {
+                const base = idx * 7;
+                values.push(
+                    item.word,
+                    item.pos || "n",
+                    item.ipa || "",
+                    item.meaning,
+                    item.example || "",
+                    item.level,
+                    item.image_url || item.imageUrl || null
+                );
+                return `($${base + 1}, $${base + 2}, $${base + 3}, $${base + 4}, $${base + 5}, $${base + 6}, $${base + 7})`;
+            });
+
+            await client.query(
+                `INSERT INTO vocab (word, pos, ipa, meaning, example, level, image_url)
+                 VALUES ${placeholders.join(", ")}
+                 ON CONFLICT (LOWER(word), level) DO NOTHING`,
+                values
+            );
+        }
+        await client.query("COMMIT");
+        return items.length;
+    } catch (err) {
+        await client.query("ROLLBACK");
+        throw err;
+    } finally {
+        client.release();
+    }
+}
+
+module.exports = {
+    getPool,
+    getConnectionString,
+    ensureDatabaseReady,
+    seedFromVocabJson
+};
