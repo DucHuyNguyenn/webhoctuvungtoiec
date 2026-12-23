@@ -10,6 +10,15 @@
     "api/sessions.js": {
       "includeFiles": "{database/schema.sql,data/vocab.json}"
     },
+    "api/auth.js": {
+      "includeFiles": "{database/schema.sql,data/vocab.json}"
+    },
+    "api/presence.js": {
+      "includeFiles": "{database/schema.sql,data/vocab.json}"
+    },
+    "api/admin.js": {
+      "includeFiles": "{database/schema.sql,data/vocab.json}"
+    },
     "api/health.js": {
       "includeFiles": "{database/schema.sql,data/vocab.json}"
     }

@@ -1,4 +1,5 @@
 const { ensureDatabaseReady, getConnectionString } = require("./_db");
+const { getAuthUser } = require("./_auth");
 
 const VALID_LEVELS = new Set(["500-600", "600-700", "700-800", "800-900"]);
 const MAX_IMAGE_LENGTH = 500 * 1024; // ~500KB base64 hoặc URL
@@ -6,7 +7,7 @@ const MAX_IMAGE_LENGTH = 500 * 1024; // ~500KB base64 hoặc URL
 function setCors(res) {
     res.setHeader("Access-Control-Allow-Origin", "*");
     res.setHeader("Access-Control-Allow-Methods", "GET, POST, DELETE, OPTIONS");
-    res.setHeader("Access-Control-Allow-Headers", "Content-Type");
+    res.setHeader("Access-Control-Allow-Headers", "Content-Type, Authorization");
     res.setHeader("Cache-Control", "no-store");
 }
 
@@ -88,6 +89,13 @@ module.exports = async function handler(req, res) {
         }
 
         if (req.method === "POST") {
+            const authUser = await getAuthUser(req, db);
+            if (!authUser) {
+                return res.status(401).json({
+                    error: "Vui lòng đăng nhập để thêm từ mới vào cơ sở dữ liệu."
+                });
+            }
+
             const body = await parseJsonBody(req);
             const word = String(body.word || "").trim();
             const pos = String(body.pos || "n").trim() || "n";
@@ -121,10 +129,10 @@ module.exports = async function handler(req, res) {
             }
 
             const insertRes = await db.query(
-                `INSERT INTO vocab (word, pos, ipa, meaning, example, level, image_url)
-                 VALUES ($1, $2, $3, $4, $5, $6, $7)
-                 RETURNING id, word, pos, ipa, meaning, example, level, image_url, created_at`,
-                [word, pos, ipa, meaning, example, level, image_url]
+                `INSERT INTO vocab (word, pos, ipa, meaning, example, level, image_url, created_by)
+                 VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+                 RETURNING id, word, pos, ipa, meaning, example, level, image_url, created_by, created_at`,
+                [word, pos, ipa, meaning, example, level, image_url, authUser.id]
             );
 
             return res.status(201).json({
@@ -134,6 +142,14 @@ module.exports = async function handler(req, res) {
         }
 
         if (req.method === "DELETE") {
+            const authUser = await getAuthUser(req, db);
+            if (!authUser) {
+                return res.status(401).json({ error: "Vui lòng đăng nhập." });
+            }
+            if (authUser.role !== "admin") {
+                return res.status(403).json({ error: "Chỉ tài khoản Admin mới có quyền xóa từ vựng." });
+            }
+
             const id = Number(req.query && req.query.id);
             if (!Number.isInteger(id) || id <= 0) {
                 return res.status(400).json({ error: "ID từ vựng không hợp lệ." });
@@ -159,8 +175,7 @@ module.exports = async function handler(req, res) {
         }
         console.error("[/api/vocab] Error:", err);
         return res.status(500).json({
-            error: "Lỗi kết nối cơ sở dữ liệu PostgreSQL",
-            detail: err.message
+            error: "Lỗi kết nối cơ sở dữ liệu PostgreSQL"
         });
     }
 };

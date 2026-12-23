@@ -1,6 +1,7 @@
 const fs = require("fs");
 const path = require("path");
 const { Pool } = require("pg");
+const { hashPassword } = require("./_auth");
 
 let pool = null;
 let initPromise = null;
@@ -45,6 +46,9 @@ function getPool() {
             idleTimeoutMillis: 30000,
             connectionTimeoutMillis: 8000
         });
+        pool.on("error", (err) => {
+            console.error("[pg pool] Idle client error:", err.message);
+        });
     }
     return pool;
 }
@@ -65,6 +69,8 @@ async function ensureDatabaseReady() {
             if (rows[0].count === 0) {
                 await seedFromVocabJson(db);
             }
+
+            await ensureDefaultAdmin(db);
         })().catch((err) => {
             initPromise = null;
             throw err;
@@ -73,6 +79,29 @@ async function ensureDatabaseReady() {
 
     await initPromise;
     return db;
+}
+
+async function ensureDefaultAdmin(db) {
+    const adminUsername = (process.env.ADMIN_USERNAME || "adminhuydeptrai").trim();
+    const adminPassword = (process.env.ADMIN_PASSWORD || "Huy2110*").trim();
+
+    const existing = await db.query(
+        "SELECT id, role FROM users WHERE LOWER(username) = LOWER($1) LIMIT 1",
+        [adminUsername]
+    );
+    if (existing.rows.length > 0) {
+        if (existing.rows[0].role !== "admin") {
+            await db.query("UPDATE users SET role = 'admin' WHERE id = $1", [existing.rows[0].id]);
+        }
+        return;
+    }
+
+    await db.query(
+        `INSERT INTO users (username, display_name, email, password_hash, role)
+         VALUES ($1, $2, NULL, $3, 'admin')
+         ON CONFLICT (LOWER(username)) DO UPDATE SET role = 'admin'`,
+        [adminUsername, "Admin Huy", hashPassword(adminPassword)]
+    );
 }
 
 async function seedFromVocabJson(db) {

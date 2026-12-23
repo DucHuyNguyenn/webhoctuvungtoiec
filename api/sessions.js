@@ -1,11 +1,12 @@
 const { ensureDatabaseReady, getConnectionString } = require("./_db");
+const { getAuthUser } = require("./_auth");
 
 const VALID_LEVELS = new Set(["500-600", "600-700", "700-800", "800-900"]);
 
 function setCors(res) {
     res.setHeader("Access-Control-Allow-Origin", "*");
     res.setHeader("Access-Control-Allow-Methods", "GET, POST, PATCH, DELETE, OPTIONS");
-    res.setHeader("Access-Control-Allow-Headers", "Content-Type");
+    res.setHeader("Access-Control-Allow-Headers", "Content-Type, Authorization");
     res.setHeader("Cache-Control", "no-store");
 }
 
@@ -47,21 +48,30 @@ module.exports = async function handler(req, res) {
 
     try {
         const db = await ensureDatabaseReady();
+        const authUser = await getAuthUser(req, db);
+
+        if (!authUser) {
+            return res.status(401).json({
+                error: "Vui lòng đăng nhập để đồng bộ lịch sử phiên học với PostgreSQL."
+            });
+        }
 
         if (req.method === "GET") {
             const band = req.query && req.query.band ? String(req.query.band) : null;
             const result = band && VALID_LEVELS.has(band)
                 ? await db.query(
-                    `SELECT id, title, band, word_ids, word_count, best_score, created_at
+                    `SELECT id, user_id, title, band, word_ids, word_count, best_score, created_at
                      FROM study_sessions
-                     WHERE band = $1
+                     WHERE user_id = $1 AND band = $2
                      ORDER BY created_at DESC, id DESC`,
-                    [band]
+                    [authUser.id, band]
                 )
                 : await db.query(
-                    `SELECT id, title, band, word_ids, word_count, best_score, created_at
+                    `SELECT id, user_id, title, band, word_ids, word_count, best_score, created_at
                      FROM study_sessions
-                     ORDER BY created_at DESC, id DESC`
+                     WHERE user_id = $1
+                     ORDER BY created_at DESC, id DESC`,
+                    [authUser.id]
                 );
 
             return res.status(200).json({
@@ -87,8 +97,8 @@ module.exports = async function handler(req, res) {
             let title = String(body.title || "").trim().slice(0, 160);
             if (!title) {
                 const countRes = await db.query(
-                    "SELECT COUNT(*)::int AS cnt FROM study_sessions WHERE band = $1",
-                    [band]
+                    "SELECT COUNT(*)::int AS cnt FROM study_sessions WHERE user_id = $1 AND band = $2",
+                    [authUser.id, band]
                 );
                 const nextNum = (countRes.rows[0].cnt || 0) + 1;
                 title = `Phiên #${nextNum} · ${band}`;
@@ -100,10 +110,10 @@ module.exports = async function handler(req, res) {
                     : null;
 
             const insertRes = await db.query(
-                `INSERT INTO study_sessions (title, band, word_ids, word_count, best_score)
-                 VALUES ($1, $2, $3::int[], $4, $5)
-                 RETURNING id, title, band, word_ids, word_count, best_score, created_at`,
-                [title, band, wordIds, wordIds.length, bestScore]
+                `INSERT INTO study_sessions (user_id, title, band, word_ids, word_count, best_score)
+                 VALUES ($1, $2, $3, $4::int[], $5, $6)
+                 RETURNING id, user_id, title, band, word_ids, word_count, best_score, created_at`,
+                [authUser.id, title, band, wordIds, wordIds.length, bestScore]
             );
 
             return res.status(201).json({
@@ -142,12 +152,12 @@ module.exports = async function handler(req, res) {
                 return res.status(400).json({ error: "Không có dữ liệu cần cập nhật." });
             }
 
-            values.push(id);
+            values.push(id, authUser.id);
             const updateRes = await db.query(
                 `UPDATE study_sessions
                  SET ${updates.join(", ")}
-                 WHERE id = $${values.length}
-                 RETURNING id, title, band, word_ids, word_count, best_score, created_at`,
+                 WHERE id = $${values.length - 1} AND user_id = $${values.length}
+                 RETURNING id, user_id, title, band, word_ids, word_count, best_score, created_at`,
                 values
             );
 
@@ -167,8 +177,8 @@ module.exports = async function handler(req, res) {
             }
 
             const delRes = await db.query(
-                "DELETE FROM study_sessions WHERE id = $1 RETURNING id, title",
-                [id]
+                "DELETE FROM study_sessions WHERE id = $1 AND user_id = $2 RETURNING id, title",
+                [id, authUser.id]
             );
             if (delRes.rowCount === 0) {
                 return res.status(404).json({ error: "Không tìm thấy phiên học để xóa." });

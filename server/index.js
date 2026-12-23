@@ -9,6 +9,9 @@ require("dotenv").config({ path: path.join(rootDir, ".env") });
 const vocabHandler = require("../api/vocab");
 const healthHandler = require("../api/health");
 const sessionsHandler = require("../api/sessions");
+const authHandler = require("../api/auth");
+const presenceHandler = require("../api/presence");
+const adminHandler = require("../api/admin");
 
 const PORT = Number(process.env.PORT) || 3000;
 
@@ -42,8 +45,15 @@ function enhanceResponse(res) {
 const server = http.createServer(async (req, res) => {
     enhanceResponse(res);
 
-    const parsedUrl = new URL(req.url, `http://${req.headers.host || "localhost"}`);
-    const pathname = decodeURIComponent(parsedUrl.pathname);
+    let parsedUrl;
+    let pathname;
+    try {
+        parsedUrl = new URL(req.url, `http://${req.headers.host || "localhost"}`);
+        pathname = decodeURIComponent(parsedUrl.pathname);
+    } catch {
+        res.statusCode = 400;
+        return res.end("Bad Request");
+    }
     req.query = Object.fromEntries(parsedUrl.searchParams.entries());
 
     // API routes (dùng chung handler với Vercel Serverless Functions)
@@ -53,21 +63,30 @@ const server = http.createServer(async (req, res) => {
     if (pathname === "/api/sessions") {
         return sessionsHandler(req, res);
     }
+    if (pathname === "/api/auth") {
+        return authHandler(req, res);
+    }
+    if (pathname === "/api/presence") {
+        return presenceHandler(req, res);
+    }
+    if (pathname === "/api/admin") {
+        return adminHandler(req, res);
+    }
     if (pathname === "/api/health") {
         return healthHandler(req, res);
     }
 
-    // Chặn truy cập trực tiếp file backend/database/env qua static
-    if (/^\/(\.|api\/|database\/|server\/|node_modules\/|package(-lock)?\.json|vercel\.json)/i.test(pathname)) {
-        res.statusCode = 404;
-        return res.end("Not Found");
-    }
-
     const relPath = pathname === "/" ? "index.html" : pathname.replace(/^\/+/, "");
-    const safePath = path.normalize(relPath);
+    const safePath = path.normalize(relPath).replace(/\\/g, "/");
     if (safePath.startsWith("..") || path.isAbsolute(safePath)) {
         res.statusCode = 403;
         return res.end("Forbidden");
+    }
+
+    // Chặn truy cập trực tiếp file backend/database/env sau khi đã normalize đường dẫn
+    if (/^(\.|api\/|database\/|server\/|node_modules\/|package(-lock)?\.json|vercel\.json)/i.test(safePath)) {
+        res.statusCode = 404;
+        return res.end("Not Found");
     }
 
     const filePath = path.join(rootDir, safePath);

@@ -1,4 +1,22 @@
--- Schema cho ứng dụng TOEIC Master Vocabulary
+-- Schema cho ứng dụng TOEIC Master Vocabulary (Auth + RBAC + Sessions + Realtime Presence)
+CREATE TABLE IF NOT EXISTS users (
+    id SERIAL PRIMARY KEY,
+    username VARCHAR(60) NOT NULL,
+    display_name VARCHAR(100) NOT NULL,
+    email VARCHAR(160) DEFAULT NULL,
+    password_hash TEXT NOT NULL,
+    role VARCHAR(20) NOT NULL DEFAULT 'user' CHECK (role IN ('admin', 'user')),
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    last_login_at TIMESTAMPTZ DEFAULT NULL
+);
+
+CREATE UNIQUE INDEX IF NOT EXISTS users_username_unique_idx
+    ON users (LOWER(username));
+
+CREATE UNIQUE INDEX IF NOT EXISTS users_email_unique_idx
+    ON users (LOWER(email))
+    WHERE email IS NOT NULL AND email <> '';
+
 CREATE TABLE IF NOT EXISTS vocab (
     id SERIAL PRIMARY KEY,
     word VARCHAR(120) NOT NULL,
@@ -8,8 +26,11 @@ CREATE TABLE IF NOT EXISTS vocab (
     example TEXT NOT NULL DEFAULT '',
     level VARCHAR(20) NOT NULL CHECK (level IN ('500-600', '600-700', '700-800', '800-900')),
     image_url TEXT DEFAULT NULL,
+    created_by INTEGER REFERENCES users(id) ON DELETE SET NULL,
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+
+ALTER TABLE vocab ADD COLUMN IF NOT EXISTS created_by INTEGER REFERENCES users(id) ON DELETE SET NULL;
 
 -- Tránh trùng từ trong cùng mốc điểm (không phân biệt hoa/thường)
 CREATE UNIQUE INDEX IF NOT EXISTS vocab_word_level_unique_idx
@@ -17,10 +38,10 @@ CREATE UNIQUE INDEX IF NOT EXISTS vocab_word_level_unique_idx
 
 CREATE INDEX IF NOT EXISTS vocab_level_idx ON vocab (level);
 
-
 -- Bảng lưu lịch sử các phiên học 40 từ để ôn lại và tránh trùng lặp
 CREATE TABLE IF NOT EXISTS study_sessions (
     id SERIAL PRIMARY KEY,
+    user_id INTEGER REFERENCES users(id) ON DELETE CASCADE,
     title VARCHAR(160) NOT NULL,
     band VARCHAR(20) NOT NULL CHECK (band IN ('500-600', '600-700', '700-800', '800-900')),
     word_ids INTEGER[] NOT NULL,
@@ -29,5 +50,25 @@ CREATE TABLE IF NOT EXISTS study_sessions (
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
+ALTER TABLE study_sessions ADD COLUMN IF NOT EXISTS user_id INTEGER REFERENCES users(id) ON DELETE CASCADE;
+
 CREATE INDEX IF NOT EXISTS study_sessions_band_created_idx
     ON study_sessions (band, created_at DESC);
+
+CREATE INDEX IF NOT EXISTS study_sessions_user_idx
+    ON study_sessions (user_id, created_at DESC);
+
+-- Bảng theo dõi người dùng trực tuyến realtime (tương thích cả Vercel Serverless & Local)
+CREATE TABLE IF NOT EXISTS user_presence (
+    session_key VARCHAR(120) PRIMARY KEY,
+    user_id INTEGER REFERENCES users(id) ON DELETE CASCADE,
+    username VARCHAR(100) NOT NULL,
+    display_name VARCHAR(120) NOT NULL DEFAULT '',
+    role VARCHAR(20) NOT NULL DEFAULT 'guest',
+    current_view VARCHAR(40) NOT NULL DEFAULT 'study',
+    current_band VARCHAR(20) NOT NULL DEFAULT '500-600',
+    last_seen_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE INDEX IF NOT EXISTS user_presence_last_seen_idx
+    ON user_presence (last_seen_at DESC);
