@@ -2311,6 +2311,112 @@ document.addEventListener("visibilitychange", () => {
     }
 });
 
+// --- PWA INSTALL BANNER ---
+(() => {
+    const INSTALL_DISMISSED_KEY = "toeic_install_dismissed_v1";
+    const INSTALL_DISMISS_TTL_MS = 7 * 24 * 60 * 60 * 1000;
+
+    const installAppBanner = document.getElementById("installAppBanner");
+    const installAppDesc = document.getElementById("installAppDesc");
+    const installAppBtn = document.getElementById("installAppBtn");
+    const dismissInstallBtn = document.getElementById("dismissInstallBtn");
+
+    let deferredInstallPrompt = null;
+    let installMode = null;
+
+    const isStandalone = () =>
+        (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) ||
+        window.navigator.standalone === true;
+
+    const isIOS = () =>
+        /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+        (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+
+    function isRecentlyDismissed() {
+        try {
+            const raw = localStorage.getItem(INSTALL_DISMISSED_KEY);
+            if (!raw) return false;
+            const ts = Number(raw);
+            return Number.isFinite(ts) && Date.now() - ts < INSTALL_DISMISS_TTL_MS;
+        } catch {
+            return false;
+        }
+    }
+
+    function hideInstallBanner() {
+        if (installAppBanner) {
+            installAppBanner.classList.add("hidden");
+        }
+    }
+
+    function showInstallBanner(mode) {
+        if (!installAppBanner || isStandalone() || isRecentlyDismissed()) return;
+        installMode = mode;
+
+        if (mode === "ios") {
+            if (installAppDesc) {
+                installAppDesc.textContent = "Trên iPhone: bấm nút Chia sẻ (↑) rồi chọn 'Thêm vào MH chính'";
+            }
+            if (installAppBtn) {
+                installAppBtn.textContent = "Hướng dẫn";
+            }
+        }
+
+        installAppBanner.classList.remove("hidden");
+    }
+
+    if (installAppBtn) {
+        installAppBtn.addEventListener("click", async () => {
+            if (installMode === "ios") {
+                if (typeof showToast === "function") {
+                    showToast("Safari: chạm biểu tượng Chia sẻ (↑) ở dưới → Thêm vào Màn hình chính");
+                }
+                return;
+            }
+            if (!deferredInstallPrompt) return;
+            try {
+                deferredInstallPrompt.prompt();
+                const choiceResult = await deferredInstallPrompt.userChoice;
+                deferredInstallPrompt = null;
+                hideInstallBanner();
+                if (choiceResult && choiceResult.outcome === "accepted" && typeof showToast === "function") {
+                    showToast("Đang cài đặt ứng dụng TOEIC Master...");
+                }
+            } catch {
+                deferredInstallPrompt = null;
+                hideInstallBanner();
+            }
+        });
+    }
+
+    if (dismissInstallBtn) {
+        dismissInstallBtn.addEventListener("click", () => {
+            hideInstallBanner();
+            try {
+                localStorage.setItem(INSTALL_DISMISSED_KEY, String(Date.now()));
+            } catch {}
+        });
+    }
+
+    window.addEventListener("beforeinstallprompt", (e) => {
+        e.preventDefault();
+        deferredInstallPrompt = e;
+        showInstallBanner("android");
+    });
+
+    window.addEventListener("appinstalled", () => {
+        deferredInstallPrompt = null;
+        hideInstallBanner();
+        if (typeof showToast === "function") {
+            showToast("Đã cài đặt ứng dụng TOEIC Master!");
+        }
+    });
+
+    if (isIOS() && !isStandalone() && !isRecentlyDismissed()) {
+        showInstallBanner("ios");
+    }
+})();
+
 // --- SERVICE WORKER ---
 function registerSW() {
     if ("serviceWorker" in navigator) {

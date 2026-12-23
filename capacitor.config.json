@@ -1,0 +1,17 @@
+{
+  "appId": "com.duchuy.toeicmaster",
+  "appName": "TOEIC Master",
+  "webDir": ".",
+  "server": {
+    "url": "https://webhoctuvungtoiecchomeomeo.vercel.app",
+    "cleartext": false
+  },
+  "ios": {
+    "contentInset": "automatic",
+    "backgroundColor": "#0b1120"
+  },
+  "android": {
+    "backgroundColor": "#0b1120",
+    "allowMixedContent": false
+  }
+}

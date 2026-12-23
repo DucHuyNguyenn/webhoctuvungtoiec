@@ -2989,3 +2989,516 @@ main {
         flex-direction: column;
     }
 }
+
+
+/* =========================================================
+   NATIVE PWA MOBILE POLISH, SAFE-AREA INSETS & INSTALL BANNER
+   ========================================================= */
+.top-header {
+    padding-top: env(safe-area-inset-top);
+    padding-left: env(safe-area-inset-left);
+    padding-right: env(safe-area-inset-right);
+}
+
+main {
+    padding-left: max(16px, env(safe-area-inset-left));
+    padding-right: max(16px, env(safe-area-inset-right));
+}
+
+.install-app-banner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 14px;
+    padding: 11px 13px;
+    border-radius: var(--radius-md);
+    background: var(--bg-glass);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid var(--border-strong);
+    box-shadow: var(--shadow-sm);
+    animation: fadeUp 0.24s ease;
+}
+
+.install-app-info {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+    flex: 1;
+}
+
+.install-app-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 11px;
+    object-fit: cover;
+    flex-shrink: 0;
+    border: 1px solid var(--border-subtle);
+    box-shadow: var(--shadow-sm);
+}
+
+.install-app-title {
+    display: block;
+    font-size: 0.84rem;
+    font-weight: 800;
+    color: var(--text-primary);
+    line-height: 1.25;
+}
+
+.install-app-desc,
+#installAppDesc {
+    font-size: 0.75rem;
+    color: var(--text-secondary);
+    line-height: 1.35;
+    margin-top: 2px;
+}
+
+.install-app-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+}
+
+#installAppBtn {
+    white-space: nowrap;
+    min-height: 38px;
+}
+
+#dismissInstallBtn,
+.install-dismiss-btn {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    font-size: 0.85rem;
+    font-weight: 700;
+    flex-shrink: 0;
+}
+
+@media (max-width: 768px) {
+    .app-shell,
+    main,
+    .view-section {
+        max-width: 100%;
+        overflow-x: clip;
+    }
+
+    .header-inner {
+        padding: 10px 12px;
+        gap: 9px;
+    }
+
+    .brand-row {
+        gap: 8px;
+        min-width: 0;
+    }
+
+    .brand {
+        min-width: 0;
+        flex: 1;
+        gap: 9px;
+    }
+
+    .brand-text {
+        min-width: 0;
+    }
+
+    .brand-text h1 {
+        font-size: 1rem;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .header-actions {
+        gap: 6px;
+        flex-shrink: 0;
+        flex-wrap: nowrap;
+    }
+
+    .band-selector {
+        gap: 6px;
+    }
+
+    .band-btn {
+        min-height: 44px;
+        min-width: 0;
+        padding: 6px 4px;
+    }
+
+    .band-range {
+        font-size: 0.78rem;
+        white-space: nowrap;
+    }
+
+    .band-meta {
+        font-size: 0.67rem;
+    }
+
+    /* Native Fixed Bottom Navigation Bar */
+    .mode-tabs,
+    .mode-tabs.has-admin {
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 45;
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 4px;
+        border-radius: 0;
+        border: none;
+        border-top: 1px solid var(--border-subtle);
+        background: var(--bg-glass);
+        backdrop-filter: blur(18px);
+        -webkit-backdrop-filter: blur(18px);
+        padding: 6px 8px calc(8px + env(safe-area-inset-bottom));
+        box-shadow: 0 -6px 24px rgba(15, 23, 42, 0.08);
+        overflow: visible;
+    }
+
+    .mode-tabs.has-admin {
+        grid-template-columns: repeat(5, 1fr);
+    }
+
+    [data-theme="dark"] .mode-tabs,
+    [data-theme="dark"] .mode-tabs.has-admin {
+        box-shadow: 0 -8px 28px rgba(0, 0, 0, 0.45);
+    }
+
+    .mode-tabs .tab-btn,
+    .mode-tabs.has-admin .tab-btn {
+        flex-direction: column;
+        gap: 3px;
+        font-size: 0.7rem;
+        padding: 6px 4px;
+        position: relative;
+        min-height: 46px;
+        min-width: 0;
+        border-radius: 11px;
+        justify-content: center;
+        align-items: center;
+    }
+
+    .mode-tabs .tab-btn svg {
+        width: 18px;
+        height: 18px;
+        flex-shrink: 0;
+    }
+
+    .mode-tabs .tab-btn span:not(.tab-badge) {
+        max-width: 100%;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .mode-tabs .tab-btn.active {
+        background: var(--brand-50);
+    }
+
+    .mode-tabs .tab-badge {
+        position: absolute;
+        top: 3px;
+        right: 8px;
+        min-width: 17px;
+        height: 17px;
+        padding: 0 4px;
+        font-size: 0.65rem;
+        border: 1.5px solid var(--bg-surface);
+    }
+
+    main {
+        padding-top: 14px;
+        padding-left: max(12px, env(safe-area-inset-left));
+        padding-right: max(12px, env(safe-area-inset-right));
+        padding-bottom: calc(88px + env(safe-area-inset-bottom));
+    }
+
+    .toast {
+        bottom: calc(82px + env(safe-area-inset-bottom));
+    }
+
+    .install-app-banner {
+        padding: 10px 12px;
+        gap: 10px;
+    }
+
+    #installAppBtn {
+        min-height: 44px;
+        padding: 8px 12px;
+    }
+
+    #dismissInstallBtn,
+    .install-dismiss-btn {
+        width: 44px;
+        height: 44px;
+    }
+
+    .session-bar {
+        padding: 10px 12px;
+        gap: 8px;
+    }
+
+    .session-info {
+        min-width: 0;
+        flex: 1 1 180px;
+        font-size: 0.8rem;
+    }
+
+    .session-controls {
+        gap: 6px;
+        flex-wrap: wrap;
+    }
+
+    .session-btn {
+        min-height: 44px;
+        padding: 8px 12px;
+    }
+
+    .card-container {
+        height: clamp(336px, 50dvh, 380px);
+        margin-bottom: 14px;
+    }
+
+    .card-face {
+        padding: 16px 16px 14px;
+    }
+
+    #cardWord,
+    #quizWord {
+        overflow-wrap: anywhere;
+    }
+
+    .audio-controls-row {
+        gap: 8px;
+        width: 100%;
+    }
+
+    .audio-controls-row .audio-btn,
+    .audio-controls-row .accent-pill-btn,
+    .audio-controls-row .slow-audio-btn,
+    .quiz-phonetic-row .audio-btn,
+    .quiz-phonetic-row .slow-audio-btn {
+        min-height: 44px;
+        padding: 8px 14px;
+    }
+
+    .audio-btn.icon-only {
+        width: 44px;
+        height: 44px;
+    }
+
+    .mini-audio-btn {
+        min-height: 38px;
+        padding: 6px 10px;
+    }
+
+    .srs-actions {
+        gap: 8px;
+    }
+
+    .btn-srs {
+        min-height: 54px;
+        padding: 10px 6px;
+    }
+
+    .quiz-box,
+    .quiz-result {
+        padding: 18px 14px;
+        border-radius: 20px;
+    }
+
+    .quiz-mode-btn {
+        min-height: 44px;
+    }
+
+    .option-btn {
+        min-height: 48px;
+        padding: 12px;
+        font-size: 0.9rem;
+    }
+
+    .next-q-btn,
+    .filter-chip,
+    .remove-wrong-btn,
+    .history-toggle-words-btn {
+        min-height: 44px;
+    }
+
+    .history-delete-btn {
+        width: 44px;
+        height: 44px;
+    }
+
+    .btn-primary,
+    .btn-secondary,
+    .btn-danger-ghost {
+        min-height: 44px;
+    }
+
+    .dictation-input-row input {
+        min-height: 46px;
+        font-size: 16px;
+    }
+}
+
+@media (max-width: 600px) {
+    /* Native Bottom Sheets for Modals */
+    .modal-backdrop {
+        align-items: flex-end;
+        padding: 0;
+    }
+
+    .modal-card,
+    .auth-modal-card {
+        max-width: 100%;
+        border-radius: 22px 22px 0 0;
+        max-height: 90dvh;
+        padding: 20px 18px calc(22px + env(safe-area-inset-bottom));
+        animation: sheetUp 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .modal-card .icon-btn {
+        width: 44px;
+        height: 44px;
+    }
+
+    .modal-actions {
+        gap: 8px;
+    }
+
+    .modal-actions .btn-primary,
+    .modal-actions .btn-secondary {
+        min-height: 44px;
+        flex: 1;
+    }
+
+    .form-field input[type="text"],
+    .form-field input[type="url"],
+    .form-field input[type="password"],
+    .form-field input[type="email"],
+    .form-field select,
+    .form-field textarea {
+        font-size: 16px;
+        min-height: 44px;
+    }
+
+    .upload-img-btn {
+        min-height: 44px;
+        display: inline-flex;
+        align-items: center;
+    }
+}
+
+@keyframes sheetUp {
+    from {
+        opacity: 0;
+        transform: translateY(28px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@media (max-width: 420px) {
+    .header-inner {
+        padding: 9px 10px;
+        gap: 8px;
+    }
+
+    .brand-icon {
+        width: 34px;
+        height: 34px;
+        border-radius: 10px;
+    }
+
+    .brand-text h1 {
+        font-size: 0.94rem;
+    }
+
+    .brand-sub-row {
+        gap: 4px;
+    }
+
+    .brand-sub {
+        display: none;
+    }
+
+    .db-badge {
+        font-size: 0.62rem;
+        padding: 1px 6px;
+    }
+
+    .header-actions {
+        gap: 4px;
+        flex-wrap: nowrap;
+    }
+
+    .total-badge {
+        padding: 4px 7px;
+        font-size: 0.72rem;
+        gap: 3px;
+        white-space: nowrap;
+    }
+
+    .total-badge svg {
+        width: 12px;
+        height: 12px;
+    }
+
+    .header-actions .icon-btn,
+    .header-actions .add-word-btn,
+    .header-actions .feedback-header-btn,
+    .header-actions .auth-header-btn {
+        width: 34px;
+        height: 34px;
+        min-width: 34px;
+        min-height: 34px;
+        padding: 0;
+        justify-content: center;
+    }
+
+    .header-actions .admin-portal-link {
+        padding: 5px 7px;
+        font-size: 0.68rem;
+        white-space: nowrap;
+    }
+
+    .header-actions .user-chip {
+        padding: 3px 4px;
+        gap: 4px;
+    }
+
+    .header-actions .user-avatar {
+        width: 24px;
+        height: 24px;
+        font-size: 0.7rem;
+    }
+
+    .header-actions .user-role-tag {
+        display: none;
+    }
+
+    .header-actions .logout-mini-btn {
+        width: 24px;
+        height: 24px;
+    }
+
+    .install-app-banner {
+        flex-wrap: wrap;
+    }
+
+    .install-app-actions {
+        width: 100%;
+        justify-content: flex-end;
+    }
+
+    .band-range {
+        font-size: 0.72rem;
+    }
+}

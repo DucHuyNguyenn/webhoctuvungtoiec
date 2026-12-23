@@ -1,16 +1,32 @@
 {
     "name": "TOEIC Master 500-900",
     "short_name": "TOEIC Master",
+    "description": "Học 1.120+ từ vựng TOEIC 500–900 với Flashcard, Bài Test, Nghe & Gõ từ US/UK và Lịch sử phiên học",
     "start_url": "./index.html",
+    "scope": "./",
     "display": "standalone",
-    "background_color": "#f5f7fb",
+    "orientation": "portrait-primary",
+    "background_color": "#0b1120",
     "theme_color": "#4f46e5",
+    "categories": ["education", "productivity"],
     "icons": [
+        {
+            "src": "./assets/icons/icon-192.png",
+            "sizes": "192x192",
+            "type": "image/png",
+            "purpose": "any maskable"
+        },
+        {
+            "src": "./assets/icons/icon-512.png",
+            "sizes": "512x512",
+            "type": "image/png",
+            "purpose": "any maskable"
+        },
         {
             "src": "./assets/icons/icon.svg",
             "sizes": "any",
             "type": "image/svg+xml",
-            "purpose": "any maskable"
+            "purpose": "any"
         }
     ]
 }
