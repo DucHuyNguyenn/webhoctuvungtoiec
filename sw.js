@@ -1,4 +1,4 @@
-const CACHE_NAME = "toeic-pwa-v12";
+const CACHE_NAME = "toeic-pwa-v13";
 const ASSETS = [
     "./",
     "./index.html",
@@ -9,6 +9,7 @@ const ASSETS = [
     "./assets/js/app.js",
     "./assets/js/login.js",
     "./assets/js/admin.js",
+    "./assets/js/pwa-install.js",
     "./assets/icons/icon.svg",
     "./assets/icons/icon-192.png",
     "./assets/icons/icon-512.png",
