@@ -13,6 +13,7 @@
     <link rel="icon" type="image/svg+xml" href="assets/icons/icon.svg" />
     <link rel="manifest" href="manifest.json" />
     <link rel="stylesheet" href="assets/css/style.css" />
+    <link rel="stylesheet" href="assets/css/pages.css" />
 </head>
 
 <body>
@@ -51,7 +52,7 @@
                             </svg>
                             <span>Thêm từ</span>
                         </button>
-                        <button class="auth-header-btn" id="openAuthModalBtn" type="button" title="Đăng nhập / Đăng ký">
+                        <a class="auth-header-btn" id="openLoginLink" href="login.html" title="Đăng nhập / Đăng ký">
                             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                                 stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                 <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4" />
@@ -59,7 +60,10 @@
                                 <line x1="15" y1="12" x2="3" y2="12" />
                             </svg>
                             <span>Đăng nhập</span>
-                        </button>
+                        </a>
+                        <a class="admin-portal-link hidden" id="adminPortalLink" href="admin.html" title="Mở trang quản trị Admin">
+                            Trang Admin ↗
+                        </a>
                         <div class="user-chip hidden" id="userChip">
                             <span class="user-avatar" id="userAvatar">U</span>
                             <div class="user-chip-info">
@@ -153,17 +157,6 @@
                         </svg>
                         <span>Lịch sử</span>
                         <span class="tab-badge history-badge hidden" id="historyTabBadge">0</span>
-                    </button>
-                    <button class="tab-btn admin-tab-btn hidden" id="tabAdmin" role="tab" aria-selected="false">
-                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                            stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                            <rect x="3" y="3" width="7" height="9" rx="1.5" />
-                            <rect x="14" y="3" width="7" height="5" rx="1.5" />
-                            <rect x="14" y="12" width="7" height="9" rx="1.5" />
-                            <rect x="3" y="16" width="7" height="5" rx="1.5" />
-                        </svg>
-                        <span>Dashboard</span>
-                        <span class="tab-badge online-badge hidden" id="adminOnlineTabBadge">0</span>
                     </button>
                 </div>
             </div>
@@ -503,140 +496,7 @@
                     <p>Khi bạn bắt đầu học hoặc đổi bộ 40 từ mới, hệ thống sẽ tự động lưu lại vào lịch sử tại đây.</p>
                 </div>
             </section>
-
-            <!-- ADMIN DASHBOARD (CHỈ HIỆN VỚI QUYỀN ADMIN) -->
-            <section id="adminView" class="view-section hidden">
-                <div class="admin-header-card">
-                    <div class="admin-header-top">
-                        <div>
-                            <div class="admin-title-row">
-                                <h2>Admin Dashboard</h2>
-                                <span class="live-pill" id="adminLivePill">
-                                    <span class="live-dot" aria-hidden="true"></span>
-                                    Realtime · 3s
-                                </span>
-                            </div>
-                            <p class="wrong-sub" id="adminLastUpdated">Theo dõi người dùng trực tuyến, quản lý tài khoản và kho từ vựng PostgreSQL.</p>
-                        </div>
-                        <button class="btn-secondary btn-sm" id="refreshAdminBtn" type="button">Làm mới</button>
-                    </div>
-
-                    <div class="admin-kpi-grid">
-                        <div class="kpi-card kpi-online">
-                            <span class="kpi-label">Trực tuyến ngay lúc này</span>
-                            <strong class="kpi-value" id="kpiOnlineNow">0</strong>
-                        </div>
-                        <div class="kpi-card">
-                            <span class="kpi-label">Tổng người dùng</span>
-                            <strong class="kpi-value" id="kpiTotalUsers">0</strong>
-                        </div>
-                        <div class="kpi-card">
-                            <span class="kpi-label">Tổng từ vựng</span>
-                            <strong class="kpi-value" id="kpiTotalVocab">0</strong>
-                        </div>
-                        <div class="kpi-card">
-                            <span class="kpi-label">Tổng phiên học</span>
-                            <strong class="kpi-value" id="kpiTotalSessions">0</strong>
-                        </div>
-                    </div>
-
-                    <div class="admin-subtabs" id="adminSubtabs">
-                        <button class="admin-subtab active" data-subtab="online" type="button">
-                            Trực tuyến Realtime <span class="subtab-count" id="subtabOnlineCount">0</span>
-                        </button>
-                        <button class="admin-subtab" data-subtab="users" type="button">
-                            Danh sách User <span class="subtab-count" id="subtabUsersCount">0</span>
-                        </button>
-                        <button class="admin-subtab" data-subtab="vocab" type="button">
-                            Danh sách Từ vựng <span class="subtab-count" id="subtabVocabCount">0</span>
-                        </button>
-                    </div>
-                </div>
-
-                <!-- Subtab 1: Realtime Online Users -->
-                <div class="admin-panel" id="adminPanelOnline">
-                    <div class="admin-list" id="adminOnlineList"></div>
-                </div>
-
-                <!-- Subtab 2: All Registered Users -->
-                <div class="admin-panel hidden" id="adminPanelUsers">
-                    <div class="admin-list" id="adminUsersList"></div>
-                </div>
-
-                <!-- Subtab 3: Vocab Management -->
-                <div class="admin-panel hidden" id="adminPanelVocab">
-                    <div class="admin-vocab-toolbar">
-                        <input id="adminVocabSearch" type="search" placeholder="Tìm từ tiếng Anh, nghĩa tiếng Việt..." autocomplete="off" />
-                        <select id="adminVocabLevel" aria-label="Lọc theo mốc điểm">
-                            <option value="">Tất cả mốc</option>
-                            <option value="500-600">500–600</option>
-                            <option value="600-700">600–700</option>
-                            <option value="700-800">700–800</option>
-                            <option value="800-900">800–900</option>
-                        </select>
-                        <button class="btn-primary btn-sm" id="adminQuickAddVocabBtn" type="button">+ Thêm từ</button>
-                    </div>
-                    <div class="admin-list" id="adminVocabList"></div>
-                    <div class="admin-pagination" id="adminVocabPagination">
-                        <button class="btn-secondary btn-sm" id="adminVocabPrevBtn" type="button">← Trang trước</button>
-                        <span class="pagination-info" id="adminVocabPageInfo">Trang 1 / 1</span>
-                        <button class="btn-secondary btn-sm" id="adminVocabNextBtn" type="button">Trang sau →</button>
-                    </div>
-                </div>
-            </section>
         </main>
-    </div>
-
-    <!-- MODAL ĐĂNG NHẬP / ĐĂNG KÝ -->
-    <div class="modal-backdrop hidden" id="authModal" role="dialog" aria-modal="true" aria-labelledby="authModalTitle">
-        <div class="modal-card auth-modal-card">
-            <div class="modal-header">
-                <div>
-                    <h2 id="authModalTitle">Tài khoản TOEIC Master</h2>
-                    <p class="modal-sub" id="authModalSub">Đăng nhập để thêm từ mới và lưu lịch sử phiên học lên PostgreSQL</p>
-                </div>
-                <button class="icon-btn" id="closeAuthModalBtn" type="button" aria-label="Đóng hộp thoại">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                        stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M18 6 6 18M6 6l12 12" />
-                    </svg>
-                </button>
-            </div>
-
-            <div class="auth-switch-tabs">
-                <button class="auth-switch-btn active" id="authTabLogin" type="button">Đăng nhập</button>
-                <button class="auth-switch-btn" id="authTabRegister" type="button">Đăng ký (User)</button>
-            </div>
-
-            <form class="add-word-form" id="authForm" novalidate>
-                <div class="form-field">
-                    <label for="authUsername">Tên đăng nhập <span class="req">*</span></label>
-                    <input id="authUsername" type="text" placeholder="vd: huynguyen hoặc admin" required autocomplete="username" />
-                </div>
-
-                <div class="form-field hidden" id="authDisplayNameWrap">
-                    <label for="authDisplayName">Tên hiển thị</label>
-                    <input id="authDisplayName" type="text" placeholder="vd: Đức Huy" maxlength="100" autocomplete="name" />
-                </div>
-
-                <div class="form-field hidden" id="authEmailWrap">
-                    <label for="authEmail">Email (tùy chọn)</label>
-                    <input id="authEmail" type="email" placeholder="vd: ban@example.com" autocomplete="email" />
-                </div>
-
-                <div class="form-field">
-                    <label for="authPassword">Mật khẩu <span class="req">*</span></label>
-                    <input id="authPassword" type="password" placeholder="Tối thiểu 6 ký tự" required autocomplete="current-password" />
-                </div>
-
-                <p class="form-error hidden" id="authError" role="alert"></p>
-
-                <div class="modal-actions">
-                    <button type="button" class="btn-secondary" id="cancelAuthModalBtn">Đóng</button>
-                    <button type="submit" class="btn-primary" id="authSubmitBtn">Đăng nhập</button>
-                </div>
-            </form>
-        </div>
     </div>
 
     <!-- MODAL THÊM TỪ MỚI VÀO DATABASE -->

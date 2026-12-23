@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#4f46e5" id="metaThemeColor" />
+    <title>Admin Portal — TOEIC Master</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet" />
+    <link rel="icon" type="image/svg+xml" href="assets/icons/icon.svg" />
+    <link rel="stylesheet" href="assets/css/style.css" />
+    <link rel="stylesheet" href="assets/css/pages.css" />
+</head>
+
+<body class="admin-portal-body">
+    <div class="bg-decoration" aria-hidden="true">
+        <div class="bg-blob blob-1"></div>
+        <div class="bg-blob blob-2"></div>
+    </div>
+
+    <div class="admin-layout">
+        <!-- SIDEBAR -->
+        <aside class="admin-sidebar">
+            <div class="sidebar-brand">
+                <div class="brand-icon" aria-hidden="true">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                        stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="3" y="3" width="7" height="9" rx="1.5" />
+                        <rect x="14" y="3" width="7" height="5" rx="1.5" />
+                        <rect x="14" y="12" width="7" height="9" rx="1.5" />
+                        <rect x="3" y="16" width="7" height="5" rx="1.5" />
+                    </svg>
+                </div>
+                <div>
+                    <h1>TOEIC Admin</h1>
+                    <span class="brand-sub">Trang quản trị hệ thống</span>
+                </div>
+            </div>
+
+            <nav class="sidebar-nav" id="adminNav" aria-label="Điều hướng quản trị">
+                <button class="sidebar-nav-btn active" data-section="online" type="button">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="3" />
+                        <path d="M19.4 15a8 8 0 0 0 0-6M4.6 9a8 8 0 0 0 0 6" />
+                    </svg>
+                    <span>Trực tuyến Realtime</span>
+                    <span class="nav-pill live" id="navOnlineCount">0</span>
+                </button>
+                <button class="sidebar-nav-btn" data-section="users" type="button">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+                        <circle cx="9" cy="7" r="4" />
+                        <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+                        <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+                    </svg>
+                    <span>Danh sách User</span>
+                    <span class="nav-pill" id="navUsersCount">0</span>
+                </button>
+                <button class="sidebar-nav-btn" data-section="vocab" type="button">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20" />
+                    </svg>
+                    <span>Kho Từ vựng</span>
+                    <span class="nav-pill" id="navVocabCount">0</span>
+                </button>
+            </nav>
+
+            <div class="sidebar-footer">
+                <div class="sidebar-admin-box">
+                    <span class="user-avatar" id="adminAvatar">A</span>
+                    <div class="sidebar-admin-meta">
+                        <strong id="adminDisplayName">Admin</strong>
+                        <span id="adminUsername">@admin</span>
+                    </div>
+                </div>
+                <div class="sidebar-footer-actions">
+                    <a class="btn-secondary btn-sm sidebar-link-btn" href="index.html">Mở trang học bài ↗</a>
+                    <button class="btn-danger-ghost btn-sm" id="adminLogoutBtn" type="button">Đăng xuất</button>
+                </div>
+            </div>
+        </aside>
+
+        <!-- MAIN WORKSPACE -->
+        <div class="admin-workspace">
+            <header class="admin-topbar">
+                <div>
+                    <div class="admin-title-row">
+                        <h2 id="sectionHeading">Theo dõi trực tuyến Realtime</h2>
+                        <span class="live-pill">
+                            <span class="live-dot" aria-hidden="true"></span>
+                            Tự cập nhật mỗi 3s
+                        </span>
+                    </div>
+                    <p class="wrong-sub" id="adminLastUpdated">Đang kết nối PostgreSQL...</p>
+                </div>
+
+                <div class="header-actions">
+                    <button class="btn-secondary btn-sm" id="refreshAdminBtn" type="button">Làm mới</button>
+                    <button class="icon-btn" id="themeToggle" type="button" aria-label="Đổi giao diện sáng/tối"
+                        title="Chế độ sáng / tối">
+                        <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="12" cy="12" r="4" />
+                            <path
+                                d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+                        </svg>
+                        <svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+                        </svg>
+                    </button>
+                </div>
+            </header>
+
+            <!-- KPI CARDS -->
+            <section class="admin-kpi-grid admin-kpi-wide">
+                <div class="kpi-card kpi-online">
+                    <span class="kpi-label">Đang trực tuyến (Realtime)</span>
+                    <strong class="kpi-value" id="kpiOnlineNow">0</strong>
+                </div>
+                <div class="kpi-card">
+                    <span class="kpi-label">Tổng tài khoản</span>
+                    <strong class="kpi-value" id="kpiTotalUsers">0</strong>
+                </div>
+                <div class="kpi-card">
+                    <span class="kpi-label">Tổng từ vựng trong DB</span>
+                    <strong class="kpi-value" id="kpiTotalVocab">0</strong>
+                </div>
+                <div class="kpi-card">
+                    <span class="kpi-label">Tổng phiên học đã lưu</span>
+                    <strong class="kpi-value" id="kpiTotalSessions">0</strong>
+                </div>
+            </section>
+
+            <!-- SECTION 1: ONLINE REALTIME -->
+            <section class="admin-section" id="sectionOnline">
+                <div class="section-card">
+                    <div class="section-card-head">
+                        <h3>Người dùng đang hoạt động ngay lúc này</h3>
+                        <span class="history-pill is-mastered" id="onlineSummaryPill">0 đang online</span>
+                    </div>
+                    <div class="admin-list" id="adminOnlineList"></div>
+                </div>
+            </section>
+
+            <!-- SECTION 2: USERS LIST -->
+            <section class="admin-section hidden" id="sectionUsers">
+                <div class="section-card">
+                    <div class="section-card-head">
+                        <h3>Quản lý toàn bộ người dùng</h3>
+                        <span class="history-pill" id="usersSummaryPill">0 tài khoản</span>
+                    </div>
+                    <div class="admin-list" id="adminUsersList"></div>
+                </div>
+            </section>
+
+            <!-- SECTION 3: VOCAB LIST -->
+            <section class="admin-section hidden" id="sectionVocab">
+                <div class="section-card">
+                    <div class="section-card-head">
+                        <h3>Quản lý kho từ vựng PostgreSQL</h3>
+                        <button class="btn-primary btn-sm" id="openAddWordBtn" type="button">+ Thêm từ mới</button>
+                    </div>
+                    <div class="admin-vocab-toolbar">
+                        <input id="adminVocabSearch" type="search" placeholder="Tìm từ tiếng Anh, nghĩa tiếng Việt, ví dụ..."
+                            autocomplete="off" />
+                        <select id="adminVocabLevel" aria-label="Lọc theo mốc điểm">
+                            <option value="">Tất cả mốc</option>
+                            <option value="500-600">500–600</option>
+                            <option value="600-700">600–700</option>
+                            <option value="700-800">700–800</option>
+                            <option value="800-900">800–900</option>
+                        </select>
+                    </div>
+                    <div class="admin-list" id="adminVocabList"></div>
+                    <div class="admin-pagination">
+                        <button class="btn-secondary btn-sm" id="adminVocabPrevBtn" type="button">← Trang trước</button>
+                        <span class="pagination-info" id="adminVocabPageInfo">Trang 1 / 1</span>
+                        <button class="btn-secondary btn-sm" id="adminVocabNextBtn" type="button">Trang sau →</button>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </div>
+
+    <!-- MODAL THÊM TỪ MỚI CHO ADMIN -->
+    <div class="modal-backdrop hidden" id="addWordModal" role="dialog" aria-modal="true"
+        aria-labelledby="addWordModalTitle">
+        <div class="modal-card">
+            <div class="modal-header">
+                <div>
+                    <h2 id="addWordModalTitle">Thêm từ vựng mới</h2>
+                    <p class="modal-sub">Lưu trực tiếp vào PostgreSQL</p>
+                </div>
+                <button class="icon-btn" id="closeAddWordBtn" type="button" aria-label="Đóng">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                        stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M18 6 6 18M6 6l12 12" />
+                    </svg>
+                </button>
+            </div>
+            <form class="add-word-form" id="addWordForm" novalidate>
+                <div class="form-row-2">
+                    <div class="form-field">
+                        <label for="inputWord">Từ tiếng Anh <span class="req">*</span></label>
+                        <input id="inputWord" type="text" placeholder="vd: negotiate" required maxlength="120" />
+                    </div>
+                    <div class="form-field">
+                        <label for="inputPos">Loại từ</label>
+                        <select id="inputPos">
+                            <option value="n">Danh từ (n)</option>
+                            <option value="v">Động từ (v)</option>
+                            <option value="adj">Tính từ (adj)</option>
+                            <option value="adv">Trạng từ (adv)</option>
+                            <option value="n/v">Danh / Động từ (n/v)</option>
+                            <option value="prep">Giới từ (prep)</option>
+                            <option value="phrase">Cụm từ (phrase)</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-row-2">
+                    <div class="form-field">
+                        <label for="inputIpa">Phiên âm IPA</label>
+                        <input id="inputIpa" type="text" placeholder="vd: /nəˈɡoʊ.ʃi.eɪt/" maxlength="120" />
+                    </div>
+                    <div class="form-field">
+                        <label for="inputLevel">Mốc điểm TOEIC</label>
+                        <select id="inputLevel">
+                            <option value="500-600">500–600</option>
+                            <option value="600-700">600–700</option>
+                            <option value="700-800">700–800</option>
+                            <option value="800-900">800–900</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-field">
+                    <label for="inputMeaning">Nghĩa tiếng Việt <span class="req">*</span></label>
+                    <input id="inputMeaning" type="text" placeholder="vd: đàm phán, thương lượng" required />
+                </div>
+                <div class="form-field">
+                    <label for="inputExample">Câu ví dụ</label>
+                    <textarea id="inputExample" rows="2" placeholder="vd: They are negotiating a new contract."></textarea>
+                </div>
+                <div class="form-field">
+                    <label for="inputImageUrl">Link ảnh minh họa (tùy chọn)</label>
+                    <input id="inputImageUrl" type="url" placeholder="https://..." />
+                </div>
+                <p class="form-error hidden" id="addWordError" role="alert"></p>
+                <div class="modal-actions">
+                    <button type="button" class="btn-secondary" id="cancelAddWordBtn">Hủy</button>
+                    <button type="submit" class="btn-primary" id="submitAddWordBtn">Lưu vào PostgreSQL</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="toast hidden" id="toast" role="status" aria-live="polite"></div>
+
+    <script src="assets/js/admin.js"></script>
+</body>
+
+</html>

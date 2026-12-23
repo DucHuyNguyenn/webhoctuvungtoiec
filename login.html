@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#4f46e5" id="metaThemeColor" />
+    <title>Đăng nhập — TOEIC Master</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet" />
+    <link rel="icon" type="image/svg+xml" href="assets/icons/icon.svg" />
+    <link rel="stylesheet" href="assets/css/style.css" />
+    <link rel="stylesheet" href="assets/css/pages.css" />
+</head>
+
+<body class="auth-page-body">
+    <div class="bg-decoration" aria-hidden="true">
+        <div class="bg-blob blob-1"></div>
+        <div class="bg-blob blob-2"></div>
+    </div>
+
+    <div class="auth-page-shell">
+        <div class="auth-topbar">
+            <div class="brand">
+                <div class="brand-icon" aria-hidden="true">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                        stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20" />
+                        <path d="M8 7h8" />
+                        <path d="M8 11h5" />
+                    </svg>
+                </div>
+                <div class="brand-text">
+                    <h1>TOEIC Master</h1>
+                    <span class="brand-sub">1.120+ từ vựng 500 – 900</span>
+                </div>
+            </div>
+
+            <button class="icon-btn" id="themeToggle" type="button" aria-label="Đổi giao diện sáng/tối"
+                title="Chế độ sáng / tối">
+                <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                    stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="4" />
+                    <path
+                        d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+                </svg>
+                <svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                    stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+                </svg>
+            </button>
+        </div>
+
+        <main class="auth-main">
+            <div class="auth-card">
+                <div class="auth-card-hero">
+                    <span class="auth-badge">PostgreSQL Sync</span>
+                    <h2 id="authHeading">Chào mừng trở lại</h2>
+                    <p id="authSubtitle">Đăng nhập để học từ vựng, lưu lịch sử phiên học hoặc truy cập trang quản trị Admin.</p>
+                </div>
+
+                <div class="auth-switch-tabs">
+                    <button class="auth-switch-btn active" id="tabLogin" type="button">Đăng nhập</button>
+                    <button class="auth-switch-btn" id="tabRegister" type="button">Đăng ký tài khoản</button>
+                </div>
+
+                <form class="add-word-form" id="loginForm" novalidate>
+                    <div class="form-field">
+                        <label for="usernameInput">Tên đăng nhập <span class="req">*</span></label>
+                        <input id="usernameInput" type="text" placeholder="Nhập username hoặc email..." required
+                            autocomplete="username" />
+                    </div>
+
+                    <div class="form-field hidden" id="displayNameWrap">
+                        <label for="displayNameInput">Tên hiển thị</label>
+                        <input id="displayNameInput" type="text" placeholder="vd: Nguyễn Đức Huy" maxlength="100"
+                            autocomplete="name" />
+                    </div>
+
+                    <div class="form-field hidden" id="emailWrap">
+                        <label for="emailInput">Email (tùy chọn)</label>
+                        <input id="emailInput" type="email" placeholder="vd: ban@example.com" autocomplete="email" />
+                    </div>
+
+                    <div class="form-field">
+                        <label for="passwordInput">Mật khẩu <span class="req">*</span></label>
+                        <input id="passwordInput" type="password" placeholder="Nhập mật khẩu..." required
+                            autocomplete="current-password" />
+                    </div>
+
+                    <p class="form-error hidden" id="loginError" role="alert"></p>
+
+                    <button type="submit" class="btn-primary auth-submit-full" id="submitBtn">Đăng nhập</button>
+                </form>
+
+                <div class="auth-footer-links">
+                    <a class="guest-link" href="index.html?guest=1">Tiếp tục học thử (Chế độ khách) →</a>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="assets/js/login.js"></script>
+</body>
+
+</html>

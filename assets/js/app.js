@@ -13,13 +13,7 @@ let allVocab = [];
 let vocabById = new Map();
 let dbMode = "loading"; // "postgresql" | "local"
 let currentUser = null;
-let authModalMode = "login"; // "login" | "register"
-let adminSubtab = "online"; // "online" | "users" | "vocab"
-let adminPollTimer = null;
 let presenceTimer = null;
-let adminVocabPage = 1;
-let adminVocabTotalPages = 1;
-let adminVocabSearchTimer = null;
 const presenceSessionKey = (() => {
     try {
         let key = sessionStorage.getItem("toeic_presence_key");
@@ -33,7 +27,7 @@ const presenceSessionKey = (() => {
     }
 })();
 let currentBand = "500-600";
-let activeTab = "study"; // "study" | "test" | "wrong" | "history" | "admin"
+let activeTab = "study"; // "study" | "test" | "wrong" | "history"
 let practiceSource = "session"; // "session" | "wrong" | "history"
 
 // Phiên 40 từ đồng bộ cho từng level: { [band]: number[] }
@@ -68,62 +62,22 @@ const tabStudy = document.getElementById("tabStudy");
 const tabTest = document.getElementById("tabTest");
 const tabWrong = document.getElementById("tabWrong");
 const tabHistory = document.getElementById("tabHistory");
-const tabAdmin = document.getElementById("tabAdmin");
-const modeTabsEl = document.querySelector(".mode-tabs");
 const wrongTabBadge = document.getElementById("wrongTabBadge");
 const historyTabBadge = document.getElementById("historyTabBadge");
-const adminOnlineTabBadge = document.getElementById("adminOnlineTabBadge");
 
 const studyView = document.getElementById("studyView");
 const testView = document.getElementById("testView");
 const wrongView = document.getElementById("wrongView");
 const historyView = document.getElementById("historyView");
-const adminView = document.getElementById("adminView");
 
-// Auth & Admin DOM
-const openAuthModalBtn = document.getElementById("openAuthModalBtn");
+// Auth Header DOM
+const openLoginLink = document.getElementById("openLoginLink");
+const adminPortalLink = document.getElementById("adminPortalLink");
 const userChip = document.getElementById("userChip");
 const userAvatar = document.getElementById("userAvatar");
 const userChipName = document.getElementById("userChipName");
 const userRoleTag = document.getElementById("userRoleTag");
 const logoutBtn = document.getElementById("logoutBtn");
-
-const authModal = document.getElementById("authModal");
-const closeAuthModalBtn = document.getElementById("closeAuthModalBtn");
-const cancelAuthModalBtn = document.getElementById("cancelAuthModalBtn");
-const authTabLogin = document.getElementById("authTabLogin");
-const authTabRegister = document.getElementById("authTabRegister");
-const authForm = document.getElementById("authForm");
-const authUsername = document.getElementById("authUsername");
-const authDisplayNameWrap = document.getElementById("authDisplayNameWrap");
-const authDisplayName = document.getElementById("authDisplayName");
-const authEmailWrap = document.getElementById("authEmailWrap");
-const authEmail = document.getElementById("authEmail");
-const authPassword = document.getElementById("authPassword");
-const authError = document.getElementById("authError");
-const authSubmitBtn = document.getElementById("authSubmitBtn");
-
-const refreshAdminBtn = document.getElementById("refreshAdminBtn");
-const adminLastUpdated = document.getElementById("adminLastUpdated");
-const kpiOnlineNow = document.getElementById("kpiOnlineNow");
-const kpiTotalUsers = document.getElementById("kpiTotalUsers");
-const kpiTotalVocab = document.getElementById("kpiTotalVocab");
-const kpiTotalSessions = document.getElementById("kpiTotalSessions");
-const subtabOnlineCount = document.getElementById("subtabOnlineCount");
-const subtabUsersCount = document.getElementById("subtabUsersCount");
-const subtabVocabCount = document.getElementById("subtabVocabCount");
-const adminPanelOnline = document.getElementById("adminPanelOnline");
-const adminPanelUsers = document.getElementById("adminPanelUsers");
-const adminPanelVocab = document.getElementById("adminPanelVocab");
-const adminOnlineList = document.getElementById("adminOnlineList");
-const adminUsersList = document.getElementById("adminUsersList");
-const adminVocabList = document.getElementById("adminVocabList");
-const adminVocabSearch = document.getElementById("adminVocabSearch");
-const adminVocabLevel = document.getElementById("adminVocabLevel");
-const adminQuickAddVocabBtn = document.getElementById("adminQuickAddVocabBtn");
-const adminVocabPrevBtn = document.getElementById("adminVocabPrevBtn");
-const adminVocabNextBtn = document.getElementById("adminVocabNextBtn");
-const adminVocabPageInfo = document.getElementById("adminVocabPageInfo");
 
 const historyListEl = document.getElementById("historyList");
 const historyEmptyEl = document.getElementById("historyEmpty");
@@ -324,7 +278,8 @@ async function init() {
 
         updateAllBandStats();
         updateWrongBadges();
-        await loadCurrentUser();
+        const shouldContinue = await loadCurrentUser();
+        if (!shouldContinue) return;
         await loadSessionHistory();
         loadBand(currentBand);
         startPresenceHeartbeat();
@@ -588,7 +543,7 @@ function getActiveWordsPool() {
 }
 
 function updateSessionBar() {
-    if (activeTab === "wrong" || activeTab === "history" || activeTab === "admin") {
+    if (activeTab === "wrong" || activeTab === "history") {
         sessionBar.classList.add("hidden");
         return;
     }
@@ -773,16 +728,12 @@ document.querySelectorAll(".btn-srs").forEach(btn => {
 });
 
 document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape" && authModal && !authModal.classList.contains("hidden")) {
-        closeAuthModal();
-        return;
-    }
     if (e.key === "Escape" && addWordModal && !addWordModal.classList.contains("hidden")) {
         closeAddWordModal();
         return;
     }
     if (activeTab !== "study") return;
-    if ((addWordModal && !addWordModal.classList.contains("hidden")) || (authModal && !authModal.classList.contains("hidden"))) return;
+    if (addWordModal && !addWordModal.classList.contains("hidden")) return;
     if (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA" || e.target.tagName === "SELECT") return;
 
     if (e.code === "Space") {
@@ -1457,10 +1408,6 @@ bandBtns.forEach(btn => {
 });
 
 function switchTab(tabName) {
-    if (tabName === "admin" && (!currentUser || currentUser.role !== "admin")) {
-        showToast("Chỉ tài khoản Admin mới xem được Dashboard");
-        return;
-    }
     clearTimeout(quizAutoTimer);
     activeTab = tabName;
 
@@ -1468,8 +1415,7 @@ function switchTab(tabName) {
         { name: "study", btn: tabStudy, view: studyView },
         { name: "test", btn: tabTest, view: testView },
         { name: "wrong", btn: tabWrong, view: wrongView },
-        { name: "history", btn: tabHistory, view: historyView },
-        { name: "admin", btn: tabAdmin, view: adminView }
+        { name: "history", btn: tabHistory, view: historyView }
     ];
 
     tabs.forEach(t => {
@@ -1482,12 +1428,6 @@ function switchTab(tabName) {
 
     updateSessionBar();
     sendPresenceHeartbeat();
-
-    if (tabName === "admin") {
-        startAdminDashboardPolling();
-    } else {
-        stopAdminDashboardPolling();
-    }
 
     if (tabName === "study") {
         if (practiceSource === "session" && studyQueue.length === 0 && currentSessionWords.length > 0) {
@@ -1509,9 +1449,6 @@ tabTest.addEventListener("click", () => switchTab("test"));
 tabWrong.addEventListener("click", () => switchTab("wrong"));
 if (tabHistory) {
     tabHistory.addEventListener("click", () => switchTab("history"));
-}
-if (tabAdmin) {
-    tabAdmin.addEventListener("click", () => switchTab("admin"));
 }
 
 // --- PHÁT ÂM WEB SPEECH API ---
@@ -1565,8 +1502,7 @@ function updateImagePreview(src) {
 function openAddWordModal() {
     if (!addWordModal) return;
     if (dbMode === "postgresql" && !currentUser) {
-        openAuthModal("login", "Vui lòng đăng nhập để thêm từ mới vào PostgreSQL.");
-        showToast("Hãy đăng nhập trước khi thêm từ mới!");
+        window.location.href = "login.html";
         return;
     }
     addWordForm.reset();
@@ -1716,18 +1652,12 @@ if (addWordForm) {
                 insertNewWordIntoApp(data.word);
                 closeAddWordModal();
                 showToast(`Đã lưu "${data.word.word}" vào PostgreSQL!`);
-                if (activeTab === "admin" && adminSubtab === "vocab") {
-                    loadAdminVocab();
-                }
                 return;
             }
 
             if (res.status === 401) {
                 localStorage.removeItem(AUTH_TOKEN_KEY);
-                currentUser = null;
-                updateAuthUI();
-                closeAddWordModal();
-                openAuthModal("login", "Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.");
+                window.location.replace("login.html");
                 return;
             }
 
@@ -1767,7 +1697,7 @@ if (addWordForm) {
     });
 }
 
-// --- XÁC THỰC (ĐĂNG NHẬP / ĐĂNG KÝ) & PHÂN QUYỀN ---
+// --- XÁC THỰC & CHUYỂN TRANG (LOGIN.HTML / ADMIN.HTML) ---
 function getAuthToken() {
     return localStorage.getItem(AUTH_TOKEN_KEY) || "";
 }
@@ -1782,7 +1712,8 @@ function updateAuthUI() {
     const isAdmin = Boolean(currentUser && currentUser.role === "admin");
     const authSupported = dbMode === "postgresql";
 
-    if (openAuthModalBtn) openAuthModalBtn.classList.toggle("hidden", isLoggedIn || !authSupported);
+    if (openLoginLink) openLoginLink.classList.toggle("hidden", isLoggedIn || !authSupported);
+    if (adminPortalLink) adminPortalLink.classList.toggle("hidden", !isAdmin);
     if (userChip) userChip.classList.toggle("hidden", !isLoggedIn);
 
     if (isLoggedIn) {
@@ -1794,21 +1725,13 @@ function updateAuthUI() {
             userRoleTag.classList.toggle("is-admin", isAdmin);
         }
     }
-
-    if (tabAdmin) tabAdmin.classList.toggle("hidden", !isAdmin);
-    if (modeTabsEl) modeTabsEl.classList.toggle("has-admin", isAdmin);
-
-    if (!isAdmin && activeTab === "admin") {
-        stopAdminDashboardPolling();
-        switchTab("study");
-    }
 }
 
 async function loadCurrentUser() {
     if (dbMode !== "postgresql") {
         currentUser = null;
         updateAuthUI();
-        return;
+        return true;
     }
     try {
         const res = await fetch("/api/auth", {
@@ -1825,114 +1748,16 @@ async function loadCurrentUser() {
     } catch {
         currentUser = null;
     }
+
+    // Chưa đăng nhập trên PostgreSQL (trừ khi chọn học thử ?guest=1) -> sang trang đăng nhập riêng
+    const isGuestPreview = new URLSearchParams(window.location.search).get("guest") === "1";
+    if (!currentUser && !isGuestPreview) {
+        window.location.replace("login.html");
+        return false;
+    }
+
     updateAuthUI();
-}
-
-function setAuthModalMode(mode) {
-    authModalMode = mode;
-    const isReg = mode === "register";
-    if (authTabLogin) authTabLogin.classList.toggle("active", !isReg);
-    if (authTabRegister) authTabRegister.classList.toggle("active", isReg);
-    if (authDisplayNameWrap) authDisplayNameWrap.classList.toggle("hidden", !isReg);
-    if (authEmailWrap) authEmailWrap.classList.toggle("hidden", !isReg);
-    if (authSubmitBtn) authSubmitBtn.textContent = isReg ? "Tạo tài khoản User" : "Đăng nhập";
-    if (authPassword) authPassword.setAttribute("autocomplete", isReg ? "new-password" : "current-password");
-    if (authError) {
-        authError.textContent = "";
-        authError.classList.add("hidden");
-    }
-}
-
-function openAuthModal(mode = "login", subtitle = "") {
-    if (!authModal) return;
-    if (authForm) authForm.reset();
-    setAuthModalMode(mode);
-    const subEl = document.getElementById("authModalSub");
-    if (subEl) {
-        subEl.textContent =
-            subtitle || "Đăng nhập để thêm từ mới và đồng bộ lịch sử phiên học lên PostgreSQL";
-    }
-    authModal.classList.remove("hidden");
-    setTimeout(() => authUsername && authUsername.focus(), 50);
-}
-
-function closeAuthModal() {
-    if (!authModal) return;
-    authModal.classList.add("hidden");
-}
-
-if (openAuthModalBtn) openAuthModalBtn.addEventListener("click", () => openAuthModal("login"));
-if (closeAuthModalBtn) closeAuthModalBtn.addEventListener("click", closeAuthModal);
-if (cancelAuthModalBtn) cancelAuthModalBtn.addEventListener("click", closeAuthModal);
-if (authModal) {
-    authModal.addEventListener("click", (e) => {
-        if (e.target === authModal) closeAuthModal();
-    });
-}
-if (authTabLogin) authTabLogin.addEventListener("click", () => setAuthModalMode("login"));
-if (authTabRegister) authTabRegister.addEventListener("click", () => setAuthModalMode("register"));
-
-if (authForm) {
-    authForm.addEventListener("submit", async (e) => {
-        e.preventDefault();
-        if (authError) authError.classList.add("hidden");
-
-        const payload = {
-            username: authUsername.value.trim(),
-            password: authPassword.value
-        };
-        if (authModalMode === "register") {
-            payload.display_name = authDisplayName.value.trim() || payload.username;
-            payload.email = authEmail.value.trim();
-        }
-
-        if (!payload.username || !payload.password) {
-            authError.textContent = "Vui lòng nhập đầy đủ tài khoản và mật khẩu.";
-            authError.classList.remove("hidden");
-            return;
-        }
-
-        const prevText = authSubmitBtn.textContent;
-        authSubmitBtn.disabled = true;
-        authSubmitBtn.textContent = "Đang xử lý...";
-
-        try {
-            const res = await fetch(`/api/auth?action=${authModalMode}`, {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify(payload)
-            });
-            const data = await res.json().catch(() => ({}));
-            if (!res.ok) {
-                authError.textContent = data.error || "Đăng nhập/Đăng ký thất bại.";
-                authError.classList.remove("hidden");
-                return;
-            }
-
-            if (data.token) {
-                localStorage.setItem(AUTH_TOKEN_KEY, data.token);
-            }
-            currentUser = data.user;
-            currentSessionRecordIdByBand = {};
-            activeHistorySession = null;
-            updateAuthUI();
-            closeAuthModal();
-            await loadSessionHistory();
-            if (activeTab === "history") renderHistoryList();
-            sendPresenceHeartbeat();
-            showToast(
-                currentUser.role === "admin"
-                    ? `Xin chào Admin ${currentUser.display_name || currentUser.username}!`
-                    : `Đăng nhập thành công (${currentUser.username})`
-            );
-        } catch {
-            authError.textContent = "Không kết nối được tới máy chủ xác thực.";
-            authError.classList.remove("hidden");
-        } finally {
-            authSubmitBtn.disabled = false;
-            authSubmitBtn.textContent = prevText;
-        }
-    });
+    return true;
 }
 
 if (logoutBtn) {
@@ -1943,22 +1768,10 @@ if (logoutBtn) {
                 headers: { "Content-Type": "application/json", ...getAuthHeaders() },
                 body: JSON.stringify({ session_key: presenceSessionKey })
             });
-        } catch {
-            // Bỏ qua lỗi mạng khi đăng xuất
-        }
+        } catch {}
         localStorage.removeItem(AUTH_TOKEN_KEY);
         localStorage.removeItem(HISTORY_KEY);
-        currentUser = null;
-        sessionHistory = [];
-        currentSessionRecordIdByBand = {};
-        activeHistorySession = null;
-        if (practiceSource === "history") practiceSource = "session";
-        stopAdminDashboardPolling();
-        updateAuthUI();
-        updateHistoryBadges();
-        if (activeTab === "history") renderHistoryList();
-        sendPresenceHeartbeat();
-        showToast("Đã đăng xuất");
+        window.location.replace("login.html");
     });
 }
 
@@ -1966,7 +1779,7 @@ if (logoutBtn) {
 async function sendPresenceHeartbeat() {
     if (dbMode !== "postgresql") return;
     try {
-        const res = await fetch("/api/presence", {
+        await fetch("/api/presence", {
             method: "POST",
             headers: { "Content-Type": "application/json", ...getAuthHeaders() },
             body: JSON.stringify({
@@ -1975,16 +1788,7 @@ async function sendPresenceHeartbeat() {
                 current_band: currentBand
             })
         });
-        if (res.ok) {
-            const data = await res.json();
-            if (adminOnlineTabBadge && currentUser && currentUser.role === "admin") {
-                adminOnlineTabBadge.textContent = data.onlineCount || 0;
-                adminOnlineTabBadge.classList.toggle("hidden", !data.onlineCount);
-            }
-        }
-    } catch {
-        // Bỏ qua lỗi mạng tạm thời
-    }
+    } catch {}
 }
 
 function startPresenceHeartbeat() {
@@ -2014,365 +1818,6 @@ document.addEventListener("visibilitychange", () => {
         sendPresenceHeartbeat();
     }
 });
-
-// --- ADMIN DASHBOARD (REALTIME ONLINE + USERS + VOCAB) ---
-const VIEW_LABELS = {
-    study: "Flashcard",
-    test: "Bài Test",
-    wrong: "Sổ từ sai",
-    history: "Lịch sử phiên",
-    admin: "Admin Dashboard"
-};
-
-function formatSecondsAgo(isoStr) {
-    if (!isoStr) return "—";
-    const diffSec = Math.max(0, Math.round((Date.now() - new Date(isoStr).getTime()) / 1000));
-    if (diffSec <= 4) return "Vừa xong";
-    if (diffSec < 60) return `${diffSec} giây trước`;
-    return `${Math.round(diffSec / 60)} phút trước`;
-}
-
-function renderAdminOnlineList(onlineUsers) {
-    if (!adminOnlineList) return;
-    adminOnlineList.innerHTML = "";
-
-    if (!onlineUsers || onlineUsers.length === 0) {
-        adminOnlineList.innerHTML = `<div class="admin-empty-box">Chưa có người dùng nào đang trực tuyến.</div>`;
-        return;
-    }
-
-    onlineUsers.forEach(item => {
-        const card = document.createElement("div");
-        card.className = "admin-row-card";
-        const roleClass = item.role === "admin" ? "is-admin" : item.role === "guest" ? "is-guest" : "";
-        const roleLabel = item.role === "admin" ? "Admin" : item.role === "guest" ? "Khách" : "User";
-        const viewLabel = VIEW_LABELS[item.current_view] || item.current_view;
-
-        card.innerHTML = `
-            <div class="admin-row-main">
-                <span class="online-status-dot is-live" aria-hidden="true"></span>
-                <div>
-                    <div class="admin-row-title">
-                        <span class="row-name"></span>
-                        <span class="user-role-tag ${roleClass}">${roleLabel}</span>
-                    </div>
-                    <div class="admin-row-sub"></div>
-                </div>
-            </div>
-            <span class="history-pill">${formatSecondsAgo(item.last_seen_at)}</span>
-        `;
-        card.querySelector(".row-name").textContent = item.display_name
-            ? `${item.display_name} (@${item.username})`
-            : item.username;
-        card.querySelector(".admin-row-sub").textContent = `Đang ở mục ${viewLabel} · Mốc ${item.current_band}`;
-        adminOnlineList.appendChild(card);
-    });
-}
-
-function renderAdminUsersList(users) {
-    if (!adminUsersList) return;
-    adminUsersList.innerHTML = "";
-
-    if (!users || users.length === 0) {
-        adminUsersList.innerHTML = `<div class="admin-empty-box">Chưa có tài khoản nào đăng ký.</div>`;
-        return;
-    }
-
-    users.forEach(u => {
-        const isSelf = currentUser && Number(currentUser.id) === Number(u.id);
-        const card = document.createElement("div");
-        card.className = "admin-row-card";
-        const roleClass = u.role === "admin" ? "is-admin" : "";
-
-        card.innerHTML = `
-            <div class="admin-row-main">
-                <span class="online-status-dot ${u.is_online ? "is-live" : ""}" title="${u.is_online ? "Đang online" : "Offline"}"></span>
-                <div>
-                    <div class="admin-row-title">
-                        <span class="row-name"></span>
-                        <span class="user-role-tag ${roleClass}">${u.role === "admin" ? "Admin" : "User"}</span>
-                        ${u.is_online ? `<span class="history-pill is-mastered">Online</span>` : ""}
-                    </div>
-                    <div class="admin-row-sub"></div>
-                </div>
-            </div>
-            <div class="admin-row-actions">
-                ${isSelf ? `<span class="history-pill">Tài khoản của bạn</span>` : `
-                    <button class="btn-secondary btn-sm role-toggle-btn" type="button">
-                        ${u.role === "admin" ? "Chuyển thành User" : "Nâng lên Admin"}
-                    </button>
-                    <button class="btn-danger-ghost btn-sm delete-user-btn" type="button">Xóa</button>
-                `}
-            </div>
-        `;
-        card.querySelector(".row-name").textContent = `${u.display_name || u.username} (@${u.username})`;
-        const emailText = u.email ? `${u.email} · ` : "";
-        card.querySelector(".admin-row-sub").textContent =
-            `${emailText}${u.session_count} phiên học · ${u.vocab_added_count} từ đã thêm`;
-
-        if (!isSelf) {
-            const roleBtn = card.querySelector(".role-toggle-btn");
-            roleBtn.addEventListener("click", async () => {
-                const nextRole = u.role === "admin" ? "user" : "admin";
-                roleBtn.disabled = true;
-                try {
-                    const res = await fetch(`/api/admin?userId=${u.id}`, {
-                        method: "PATCH",
-                        headers: { "Content-Type": "application/json", ...getAuthHeaders() },
-                        body: JSON.stringify({ role: nextRole })
-                    });
-                    const data = await res.json().catch(() => ({}));
-                    if (res.ok) {
-                        showToast(data.message || "Đã cập nhật quyền");
-                        loadAdminOverview();
-                    } else {
-                        showToast(data.error || "Không cập nhật được quyền");
-                    }
-                } catch {
-                    showToast("Lỗi mạng khi cập nhật quyền");
-                } finally {
-                    roleBtn.disabled = false;
-                }
-            });
-
-            const delBtn = card.querySelector(".delete-user-btn");
-            delBtn.addEventListener("click", async () => {
-                if (!confirm(`Xóa tài khoản "${u.username}" và toàn bộ phiên học của user này?`)) return;
-                delBtn.disabled = true;
-                try {
-                    const res = await fetch(`/api/admin?userId=${u.id}`, {
-                        method: "DELETE",
-                        headers: getAuthHeaders()
-                    });
-                    const data = await res.json().catch(() => ({}));
-                    if (res.ok) {
-                        showToast(data.message || "Đã xóa tài khoản");
-                        loadAdminOverview();
-                    } else {
-                        showToast(data.error || "Không xóa được tài khoản");
-                    }
-                } catch {
-                    showToast("Lỗi mạng khi xóa tài khoản");
-                } finally {
-                    delBtn.disabled = false;
-                }
-            });
-        }
-
-        adminUsersList.appendChild(card);
-    });
-}
-
-async function loadAdminOverview() {
-    if (!currentUser || currentUser.role !== "admin") return;
-    try {
-        const res = await fetch("/api/admin", {
-            headers: getAuthHeaders(),
-            cache: "no-store"
-        });
-        if (res.status === 401 || res.status === 403) {
-            stopAdminDashboardPolling();
-            return;
-        }
-        if (!res.ok) return;
-        const data = await res.json();
-        const st = data.stats || {};
-
-        if (kpiOnlineNow) kpiOnlineNow.textContent = st.online_now ?? 0;
-        if (kpiTotalUsers) kpiTotalUsers.textContent = st.total_users ?? 0;
-        if (kpiTotalVocab) kpiTotalVocab.textContent = st.total_vocab ?? 0;
-        if (kpiTotalSessions) kpiTotalSessions.textContent = st.total_sessions ?? 0;
-
-        if (subtabOnlineCount) subtabOnlineCount.textContent = (data.onlineUsers || []).length;
-        if (subtabUsersCount) subtabUsersCount.textContent = (data.users || []).length;
-        if (subtabVocabCount) subtabVocabCount.textContent = st.total_vocab ?? 0;
-
-        if (adminOnlineTabBadge) {
-            adminOnlineTabBadge.textContent = st.online_now ?? 0;
-            adminOnlineTabBadge.classList.toggle("hidden", !st.online_now);
-        }
-
-        if (adminLastUpdated) {
-            const nowStr = new Date().toLocaleTimeString("vi-VN", {
-                hour: "2-digit",
-                minute: "2-digit",
-                second: "2-digit"
-            });
-            adminLastUpdated.textContent = `Cập nhật realtime lúc ${nowStr} · PostgreSQL`;
-        }
-
-        renderAdminOnlineList(data.onlineUsers || []);
-        renderAdminUsersList(data.users || []);
-    } catch {
-        // Bỏ qua lỗi mạng tạm thời khi polling
-    }
-}
-
-async function loadAdminVocab() {
-    if (!currentUser || currentUser.role !== "admin" || !adminVocabList) return;
-    const q = adminVocabSearch ? adminVocabSearch.value.trim() : "";
-    const level = adminVocabLevel ? adminVocabLevel.value : "";
-
-    try {
-        const params = new URLSearchParams({
-            resource: "vocab",
-            page: String(adminVocabPage),
-            limit: "25"
-        });
-        if (q) params.set("q", q);
-        if (level) params.set("level", level);
-
-        const res = await fetch(`/api/admin?${params.toString()}`, {
-            headers: getAuthHeaders(),
-            cache: "no-store"
-        });
-        if (res.status === 401 || res.status === 403) {
-            stopAdminDashboardPolling();
-            return;
-        }
-        if (!res.ok) return;
-        const data = await res.json();
-
-        adminVocabTotalPages = data.totalPages || 1;
-        if (adminVocabPageInfo) {
-            adminVocabPageInfo.textContent = `Trang ${data.page} / ${adminVocabTotalPages} (${data.total} từ)`;
-        }
-        if (adminVocabPrevBtn) adminVocabPrevBtn.disabled = data.page <= 1;
-        if (adminVocabNextBtn) adminVocabNextBtn.disabled = data.page >= adminVocabTotalPages;
-
-        adminVocabList.innerHTML = "";
-        if (!data.words || data.words.length === 0) {
-            adminVocabList.innerHTML = `<div class="admin-empty-box">Không tìm thấy từ vựng phù hợp.</div>`;
-            return;
-        }
-
-        data.words.forEach(w => {
-            const card = document.createElement("div");
-            card.className = "admin-row-card";
-            card.innerHTML = `
-                <div class="admin-row-main">
-                    <div>
-                        <div class="admin-row-title">
-                            <span class="row-word"></span>
-                            <span class="pos-tag"></span>
-                            <span class="level-tag"></span>
-                        </div>
-                        <div class="admin-row-sub"></div>
-                    </div>
-                </div>
-                <div class="admin-row-actions">
-                    <button class="btn-danger-ghost btn-sm delete-vocab-btn" type="button">Xóa</button>
-                </div>
-            `;
-            card.querySelector(".row-word").textContent = `${w.word} ${w.ipa || ""}`.trim();
-            card.querySelector(".pos-tag").textContent = w.pos || "n";
-            card.querySelector(".level-tag").textContent = w.level;
-            const author = w.created_by_username ? ` · Thêm bởi @${w.created_by_username}` : "";
-            card.querySelector(".admin-row-sub").textContent = `${w.meaning}${author}`;
-
-            card.querySelector(".delete-vocab-btn").addEventListener("click", async () => {
-                if (!confirm(`Xóa từ "${w.word}" khỏi PostgreSQL?`)) return;
-                const delRes = await fetch(`/api/vocab?id=${w.id}`, {
-                    method: "DELETE",
-                    headers: getAuthHeaders()
-                });
-                const delData = await delRes.json().catch(() => ({}));
-                if (delRes.ok) {
-                    allVocab = allVocab.filter(item => Number(item.id) !== Number(w.id));
-                    vocabById.delete(Number(w.id));
-                    updateAllBandStats();
-                    showToast(`Đã xóa từ "${w.word}"`);
-                    loadAdminVocab();
-                    loadAdminOverview();
-                } else {
-                    showToast(delData.error || "Không xóa được từ");
-                }
-            });
-
-            adminVocabList.appendChild(card);
-        });
-    } catch {
-        // Bỏ qua lỗi mạng tạm
-    }
-}
-
-function setAdminSubtab(name) {
-    adminSubtab = name;
-    document.querySelectorAll("#adminSubtabs .admin-subtab").forEach(btn => {
-        btn.classList.toggle("active", btn.dataset.subtab === name);
-    });
-    if (adminPanelOnline) adminPanelOnline.classList.toggle("hidden", name !== "online");
-    if (adminPanelUsers) adminPanelUsers.classList.toggle("hidden", name !== "users");
-    if (adminPanelVocab) adminPanelVocab.classList.toggle("hidden", name !== "vocab");
-
-    if (name === "vocab") {
-        loadAdminVocab();
-    } else {
-        loadAdminOverview();
-    }
-}
-
-function startAdminDashboardPolling() {
-    stopAdminDashboardPolling();
-    loadAdminOverview();
-    if (adminSubtab === "vocab") loadAdminVocab();
-    adminPollTimer = setInterval(() => {
-        if (activeTab === "admin" && document.visibilityState === "visible") {
-            loadAdminOverview();
-        }
-    }, 3000);
-}
-
-function stopAdminDashboardPolling() {
-    clearInterval(adminPollTimer);
-    adminPollTimer = null;
-}
-
-document.querySelectorAll("#adminSubtabs .admin-subtab").forEach(btn => {
-    btn.addEventListener("click", () => setAdminSubtab(btn.dataset.subtab));
-});
-
-if (refreshAdminBtn) {
-    refreshAdminBtn.addEventListener("click", () => {
-        loadAdminOverview();
-        if (adminSubtab === "vocab") loadAdminVocab();
-        showToast("Đã làm mới dữ liệu Dashboard");
-    });
-}
-if (adminVocabSearch) {
-    adminVocabSearch.addEventListener("input", () => {
-        clearTimeout(adminVocabSearchTimer);
-        adminVocabSearchTimer = setTimeout(() => {
-            adminVocabPage = 1;
-            loadAdminVocab();
-        }, 260);
-    });
-}
-if (adminVocabLevel) {
-    adminVocabLevel.addEventListener("change", () => {
-        adminVocabPage = 1;
-        loadAdminVocab();
-    });
-}
-if (adminVocabPrevBtn) {
-    adminVocabPrevBtn.addEventListener("click", () => {
-        if (adminVocabPage > 1) {
-            adminVocabPage--;
-            loadAdminVocab();
-        }
-    });
-}
-if (adminVocabNextBtn) {
-    adminVocabNextBtn.addEventListener("click", () => {
-        if (adminVocabPage < adminVocabTotalPages) {
-            adminVocabPage++;
-            loadAdminVocab();
-        }
-    });
-}
-if (adminQuickAddVocabBtn) {
-    adminQuickAddVocabBtn.addEventListener("click", openAddWordModal);
-}
 
 // --- SERVICE WORKER ---
 function registerSW() {

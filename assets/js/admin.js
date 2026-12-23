@@ -1,0 +1,543 @@
+const THEME_KEY = "toeic_theme_v1";
+const AUTH_TOKEN_KEY = "toeic_auth_token_v1";
+
+let currentAdmin = null;
+let activeSection = "online"; // "online" | "users" | "vocab"
+let pollTimer = null;
+let presenceTimer = null;
+let vocabPage = 1;
+let vocabTotalPages = 1;
+let searchDebounce = null;
+
+const presenceSessionKey = (() => {
+    try {
+        let key = sessionStorage.getItem("toeic_presence_key");
+        if (!key) {
+            key = `admin_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 10)}`;
+            sessionStorage.setItem("toeic_presence_key", key);
+        }
+        return key;
+    } catch {
+        return `admin_${Date.now().toString(36)}`;
+    }
+})();
+
+const VIEW_LABELS = {
+    study: "Flashcard",
+    test: "Bài Test",
+    wrong: "Sổ từ sai",
+    history: "Lịch sử phiên",
+    admin: "Trang quản trị Admin"
+};
+
+const SECTION_HEADINGS = {
+    online: "Theo dõi trực tuyến Realtime",
+    users: "Quản lý danh sách User",
+    vocab: "Quản lý kho từ vựng PostgreSQL"
+};
+
+// DOM
+const themeToggle = document.getElementById("themeToggle");
+const metaThemeColor = document.getElementById("metaThemeColor");
+const sectionHeading = document.getElementById("sectionHeading");
+const adminLastUpdated = document.getElementById("adminLastUpdated");
+const refreshAdminBtn = document.getElementById("refreshAdminBtn");
+const adminLogoutBtn = document.getElementById("adminLogoutBtn");
+
+const adminAvatar = document.getElementById("adminAvatar");
+const adminDisplayName = document.getElementById("adminDisplayName");
+const adminUsername = document.getElementById("adminUsername");
+
+const kpiOnlineNow = document.getElementById("kpiOnlineNow");
+const kpiTotalUsers = document.getElementById("kpiTotalUsers");
+const kpiTotalVocab = document.getElementById("kpiTotalVocab");
+const kpiTotalSessions = document.getElementById("kpiTotalSessions");
+const navOnlineCount = document.getElementById("navOnlineCount");
+const navUsersCount = document.getElementById("navUsersCount");
+const navVocabCount = document.getElementById("navVocabCount");
+const onlineSummaryPill = document.getElementById("onlineSummaryPill");
+const usersSummaryPill = document.getElementById("usersSummaryPill");
+
+const sectionOnline = document.getElementById("sectionOnline");
+const sectionUsers = document.getElementById("sectionUsers");
+const sectionVocab = document.getElementById("sectionVocab");
+const adminOnlineList = document.getElementById("adminOnlineList");
+const adminUsersList = document.getElementById("adminUsersList");
+const adminVocabList = document.getElementById("adminVocabList");
+
+const adminVocabSearch = document.getElementById("adminVocabSearch");
+const adminVocabLevel = document.getElementById("adminVocabLevel");
+const adminVocabPrevBtn = document.getElementById("adminVocabPrevBtn");
+const adminVocabNextBtn = document.getElementById("adminVocabNextBtn");
+const adminVocabPageInfo = document.getElementById("adminVocabPageInfo");
+
+const openAddWordBtn = document.getElementById("openAddWordBtn");
+const addWordModal = document.getElementById("addWordModal");
+const closeAddWordBtn = document.getElementById("closeAddWordBtn");
+const cancelAddWordBtn = document.getElementById("cancelAddWordBtn");
+const addWordForm = document.getElementById("addWordForm");
+const addWordError = document.getElementById("addWordError");
+const submitAddWordBtn = document.getElementById("submitAddWordBtn");
+const toastEl = document.getElementById("toast");
+let toastTimer = null;
+
+function showToast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.remove("hidden");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toastEl.classList.add("hidden"), 2300);
+}
+
+function getAuthHeaders() {
+    const token = localStorage.getItem(AUTH_TOKEN_KEY) || "";
+    return token ? { Authorization: `Bearer ${token}` } : {};
+}
+
+function applyTheme(theme) {
+    document.documentElement.setAttribute("data-theme", theme);
+    localStorage.setItem(THEME_KEY, theme);
+    if (metaThemeColor) {
+        metaThemeColor.setAttribute("content", theme === "dark" ? "#0b1120" : "#4f46e5");
+    }
+}
+
+(() => {
+    const saved = localStorage.getItem(THEME_KEY);
+    const prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+    applyTheme(saved || (prefersDark ? "dark" : "light"));
+})();
+
+themeToggle.addEventListener("click", () => {
+    const current = document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light";
+    applyTheme(current === "dark" ? "light" : "dark");
+});
+
+function formatSecondsAgo(isoStr) {
+    if (!isoStr) return "—";
+    const diffSec = Math.max(0, Math.round((Date.now() - new Date(isoStr).getTime()) / 1000));
+    if (diffSec <= 4) return "Vừa xong";
+    if (diffSec < 60) return `${diffSec} giây trước`;
+    return `${Math.round(diffSec / 60)} phút trước`;
+}
+
+function switchSection(name) {
+    activeSection = name;
+    sectionHeading.textContent = SECTION_HEADINGS[name] || "Admin Portal";
+    document.querySelectorAll("#adminNav .sidebar-nav-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.section === name);
+    });
+    sectionOnline.classList.toggle("hidden", name !== "online");
+    sectionUsers.classList.toggle("hidden", name !== "users");
+    sectionVocab.classList.toggle("hidden", name !== "vocab");
+
+    if (name === "vocab") {
+        loadVocabList();
+    } else {
+        loadOverview();
+    }
+}
+
+document.querySelectorAll("#adminNav .sidebar-nav-btn").forEach(btn => {
+    btn.addEventListener("click", () => switchSection(btn.dataset.section));
+});
+
+function renderOnlineList(onlineUsers) {
+    adminOnlineList.innerHTML = "";
+    onlineSummaryPill.textContent = `${onlineUsers.length} đang online`;
+
+    if (onlineUsers.length === 0) {
+        adminOnlineList.innerHTML = `<div class="admin-empty-box">Chưa có người dùng nào đang trực tuyến.</div>`;
+        return;
+    }
+
+    onlineUsers.forEach(item => {
+        const card = document.createElement("div");
+        card.className = "admin-row-card";
+        const roleClass = item.role === "admin" ? "is-admin" : item.role === "guest" ? "is-guest" : "";
+        const roleLabel = item.role === "admin" ? "Admin" : item.role === "guest" ? "Khách" : "User";
+        const viewLabel = VIEW_LABELS[item.current_view] || item.current_view;
+
+        card.innerHTML = `
+            <div class="admin-row-main">
+                <span class="online-status-dot is-live" aria-hidden="true"></span>
+                <div>
+                    <div class="admin-row-title">
+                        <span class="row-name"></span>
+                        <span class="user-role-tag ${roleClass}">${roleLabel}</span>
+                    </div>
+                    <div class="admin-row-sub"></div>
+                </div>
+            </div>
+            <span class="history-pill">${formatSecondsAgo(item.last_seen_at)}</span>
+        `;
+        card.querySelector(".row-name").textContent = item.display_name
+            ? `${item.display_name} (@${item.username})`
+            : item.username;
+        card.querySelector(".admin-row-sub").textContent = `Đang ở mục ${viewLabel} · Mốc ${item.current_band}`;
+        adminOnlineList.appendChild(card);
+    });
+}
+
+function renderUsersList(users) {
+    adminUsersList.innerHTML = "";
+    usersSummaryPill.textContent = `${users.length} tài khoản`;
+
+    if (users.length === 0) {
+        adminUsersList.innerHTML = `<div class="admin-empty-box">Chưa có tài khoản nào đăng ký.</div>`;
+        return;
+    }
+
+    users.forEach(u => {
+        const isSelf = currentAdmin && Number(currentAdmin.id) === Number(u.id);
+        const card = document.createElement("div");
+        card.className = "admin-row-card";
+        const roleClass = u.role === "admin" ? "is-admin" : "";
+
+        card.innerHTML = `
+            <div class="admin-row-main">
+                <span class="online-status-dot ${u.is_online ? "is-live" : ""}"></span>
+                <div>
+                    <div class="admin-row-title">
+                        <span class="row-name"></span>
+                        <span class="user-role-tag ${roleClass}">${u.role === "admin" ? "Admin" : "User"}</span>
+                        ${u.is_online ? `<span class="history-pill is-mastered">Online</span>` : ""}
+                    </div>
+                    <div class="admin-row-sub"></div>
+                </div>
+            </div>
+            <div class="admin-row-actions">
+                ${isSelf ? `<span class="history-pill">Tài khoản của bạn</span>` : `
+                    <button class="btn-secondary btn-sm role-toggle-btn" type="button">
+                        ${u.role === "admin" ? "Chuyển thành User" : "Nâng lên Admin"}
+                    </button>
+                    <button class="btn-danger-ghost btn-sm delete-user-btn" type="button">Xóa</button>
+                `}
+            </div>
+        `;
+        card.querySelector(".row-name").textContent = `${u.display_name || u.username} (@${u.username})`;
+        const emailPart = u.email ? `${u.email} · ` : "";
+        card.querySelector(".admin-row-sub").textContent =
+            `${emailPart}${u.session_count} phiên học · ${u.vocab_added_count} từ đã thêm`;
+
+        if (!isSelf) {
+            const roleBtn = card.querySelector(".role-toggle-btn");
+            roleBtn.addEventListener("click", async () => {
+                roleBtn.disabled = true;
+                try {
+                    const res = await fetch(`/api/admin?userId=${u.id}`, {
+                        method: "PATCH",
+                        headers: { "Content-Type": "application/json", ...getAuthHeaders() },
+                        body: JSON.stringify({ role: u.role === "admin" ? "user" : "admin" })
+                    });
+                    const data = await res.json().catch(() => ({}));
+                    showToast(res.ok ? (data.message || "Đã đổi quyền") : (data.error || "Không đổi được quyền"));
+                    if (res.ok) loadOverview();
+                } catch {
+                    showToast("Lỗi mạng khi đổi quyền");
+                } finally {
+                    roleBtn.disabled = false;
+                }
+            });
+
+            const delBtn = card.querySelector(".delete-user-btn");
+            delBtn.addEventListener("click", async () => {
+                if (!confirm(`Xóa tài khoản "${u.username}"?`)) return;
+                delBtn.disabled = true;
+                try {
+                    const res = await fetch(`/api/admin?userId=${u.id}`, {
+                        method: "DELETE",
+                        headers: getAuthHeaders()
+                    });
+                    const data = await res.json().catch(() => ({}));
+                    showToast(res.ok ? (data.message || "Đã xóa tài khoản") : (data.error || "Không xóa được"));
+                    if (res.ok) loadOverview();
+                } catch {
+                    showToast("Lỗi mạng khi xóa tài khoản");
+                } finally {
+                    delBtn.disabled = false;
+                }
+            });
+        }
+
+        adminUsersList.appendChild(card);
+    });
+}
+
+async function loadOverview() {
+    try {
+        const res = await fetch("/api/admin", { headers: getAuthHeaders(), cache: "no-store" });
+        if (res.status === 401 || res.status === 403) {
+            clearInterval(pollTimer);
+            window.location.replace("login.html");
+            return;
+        }
+        if (!res.ok) return;
+
+        const data = await res.json();
+        const st = data.stats || {};
+        kpiOnlineNow.textContent = st.online_now ?? 0;
+        kpiTotalUsers.textContent = st.total_users ?? 0;
+        kpiTotalVocab.textContent = st.total_vocab ?? 0;
+        kpiTotalSessions.textContent = st.total_sessions ?? 0;
+
+        navOnlineCount.textContent = (data.onlineUsers || []).length;
+        navUsersCount.textContent = (data.users || []).length;
+        navVocabCount.textContent = st.total_vocab ?? 0;
+
+        const nowStr = new Date().toLocaleTimeString("vi-VN", {
+            hour: "2-digit",
+            minute: "2-digit",
+            second: "2-digit"
+        });
+        adminLastUpdated.textContent = `Cập nhật realtime lúc ${nowStr} · PostgreSQL`;
+
+        renderOnlineList(data.onlineUsers || []);
+        renderUsersList(data.users || []);
+    } catch {
+        // Giữ nguyên dữ liệu hiện tại nếu mạng chập chờn
+    }
+}
+
+async function loadVocabList() {
+    const q = adminVocabSearch.value.trim();
+    const level = adminVocabLevel.value;
+
+    try {
+        const params = new URLSearchParams({ resource: "vocab", page: String(vocabPage), limit: "25" });
+        if (q) params.set("q", q);
+        if (level) params.set("level", level);
+
+        const res = await fetch(`/api/admin?${params.toString()}`, {
+            headers: getAuthHeaders(),
+            cache: "no-store"
+        });
+        if (!res.ok) return;
+        const data = await res.json();
+
+        vocabTotalPages = data.totalPages || 1;
+        adminVocabPageInfo.textContent = `Trang ${data.page} / ${vocabTotalPages} (${data.total} từ)`;
+        adminVocabPrevBtn.disabled = data.page <= 1;
+        adminVocabNextBtn.disabled = data.page >= vocabTotalPages;
+
+        adminVocabList.innerHTML = "";
+        if (!data.words || data.words.length === 0) {
+            adminVocabList.innerHTML = `<div class="admin-empty-box">Không tìm thấy từ vựng phù hợp.</div>`;
+            return;
+        }
+
+        data.words.forEach(w => {
+            const card = document.createElement("div");
+            card.className = "admin-row-card";
+            card.innerHTML = `
+                <div class="admin-row-main">
+                    <div>
+                        <div class="admin-row-title">
+                            <span class="row-word"></span>
+                            <span class="pos-tag"></span>
+                            <span class="level-tag"></span>
+                        </div>
+                        <div class="admin-row-sub"></div>
+                    </div>
+                </div>
+                <div class="admin-row-actions">
+                    <button class="btn-danger-ghost btn-sm delete-vocab-btn" type="button">Xóa</button>
+                </div>
+            `;
+            card.querySelector(".row-word").textContent = `${w.word} ${w.ipa || ""}`.trim();
+            card.querySelector(".pos-tag").textContent = w.pos || "n";
+            card.querySelector(".level-tag").textContent = w.level;
+            const author = w.created_by_username ? ` · Thêm bởi @${w.created_by_username}` : "";
+            card.querySelector(".admin-row-sub").textContent = `${w.meaning}${author}`;
+
+            const delBtn = card.querySelector(".delete-vocab-btn");
+            delBtn.addEventListener("click", async () => {
+                if (!confirm(`Xóa từ "${w.word}" khỏi PostgreSQL?`)) return;
+                delBtn.disabled = true;
+                try {
+                    const delRes = await fetch(`/api/vocab?id=${w.id}`, {
+                        method: "DELETE",
+                        headers: getAuthHeaders()
+                    });
+                    if (delRes.ok) {
+                        showToast(`Đã xóa từ "${w.word}"`);
+                        loadVocabList();
+                        loadOverview();
+                    } else {
+                        showToast("Không xóa được từ");
+                    }
+                } finally {
+                    delBtn.disabled = false;
+                }
+            });
+
+            adminVocabList.appendChild(card);
+        });
+    } catch {
+        // Bỏ qua lỗi mạng tạm
+    }
+}
+
+// Add word modal
+function openAddModal() {
+    addWordForm.reset();
+    addWordError.classList.add("hidden");
+    addWordModal.classList.remove("hidden");
+}
+function closeAddModal() {
+    addWordModal.classList.add("hidden");
+}
+openAddWordBtn.addEventListener("click", openAddModal);
+closeAddWordBtn.addEventListener("click", closeAddModal);
+cancelAddWordBtn.addEventListener("click", closeAddModal);
+addWordModal.addEventListener("click", (e) => {
+    if (e.target === addWordModal) closeAddModal();
+});
+
+addWordForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    addWordError.classList.add("hidden");
+
+    const payload = {
+        word: document.getElementById("inputWord").value.trim(),
+        pos: document.getElementById("inputPos").value.trim() || "n",
+        ipa: document.getElementById("inputIpa").value.trim(),
+        level: document.getElementById("inputLevel").value,
+        meaning: document.getElementById("inputMeaning").value.trim(),
+        example: document.getElementById("inputExample").value.trim(),
+        image_url: document.getElementById("inputImageUrl").value.trim() || null
+    };
+
+    if (!payload.word || !payload.meaning) {
+        addWordError.textContent = "Vui lòng nhập đầy đủ Từ tiếng Anh và Nghĩa tiếng Việt.";
+        addWordError.classList.remove("hidden");
+        return;
+    }
+
+    submitAddWordBtn.disabled = true;
+    try {
+        const res = await fetch("/api/vocab", {
+            method: "POST",
+            headers: { "Content-Type": "application/json", ...getAuthHeaders() },
+            body: JSON.stringify(payload)
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+            addWordError.textContent = data.error || "Không thể lưu từ mới.";
+            addWordError.classList.remove("hidden");
+            return;
+        }
+        closeAddModal();
+        showToast(`Đã lưu "${data.word.word}" vào PostgreSQL!`);
+        loadVocabList();
+        loadOverview();
+    } catch {
+        addWordError.textContent = "Lỗi kết nối server.";
+        addWordError.classList.remove("hidden");
+    } finally {
+        submitAddWordBtn.disabled = false;
+    }
+});
+
+adminVocabSearch.addEventListener("input", () => {
+    clearTimeout(searchDebounce);
+    searchDebounce = setTimeout(() => {
+        vocabPage = 1;
+        loadVocabList();
+    }, 250);
+});
+adminVocabLevel.addEventListener("change", () => {
+    vocabPage = 1;
+    loadVocabList();
+});
+adminVocabPrevBtn.addEventListener("click", () => {
+    if (vocabPage > 1) {
+        vocabPage--;
+        loadVocabList();
+    }
+});
+adminVocabNextBtn.addEventListener("click", () => {
+    if (vocabPage < vocabTotalPages) {
+        vocabPage++;
+        loadVocabList();
+    }
+});
+refreshAdminBtn.addEventListener("click", () => {
+    loadOverview();
+    if (activeSection === "vocab") loadVocabList();
+    showToast("Đã làm mới dữ liệu");
+});
+
+adminLogoutBtn.addEventListener("click", async () => {
+    try {
+        await fetch("/api/auth?action=logout", {
+            method: "POST",
+            headers: { "Content-Type": "application/json", ...getAuthHeaders() },
+            body: JSON.stringify({ session_key: presenceSessionKey })
+        });
+    } catch {}
+    localStorage.removeItem(AUTH_TOKEN_KEY);
+    window.location.replace("login.html");
+});
+
+async function sendPresence() {
+    try {
+        await fetch("/api/presence", {
+            method: "POST",
+            headers: { "Content-Type": "application/json", ...getAuthHeaders() },
+            body: JSON.stringify({
+                session_key: presenceSessionKey,
+                current_view: "admin",
+                current_band: "ALL"
+            })
+        });
+    } catch {}
+}
+
+function sendOffline() {
+    if (!navigator.sendBeacon) return;
+    navigator.sendBeacon(
+        "/api/presence",
+        new Blob([JSON.stringify({ session_key: presenceSessionKey, offline: true })], { type: "application/json" })
+    );
+}
+window.addEventListener("pagehide", sendOffline);
+window.addEventListener("beforeunload", sendOffline);
+
+async function initAdminPortal() {
+    try {
+        const res = await fetch("/api/auth", { headers: getAuthHeaders(), cache: "no-store" });
+        if (!res.ok) {
+            window.location.replace("login.html");
+            return;
+        }
+        const data = await res.json();
+        if (!data.authenticated || !data.user) {
+            window.location.replace("login.html");
+            return;
+        }
+        if (data.user.role !== "admin") {
+            window.location.replace("index.html");
+            return;
+        }
+
+        currentAdmin = data.user;
+        const name = currentAdmin.display_name || currentAdmin.username;
+        adminAvatar.textContent = name.charAt(0).toUpperCase();
+        adminDisplayName.textContent = name;
+        adminUsername.textContent = `@${currentAdmin.username}`;
+
+        await sendPresence();
+        await loadOverview();
+
+        presenceTimer = setInterval(() => {
+            if (document.visibilityState === "visible") sendPresence();
+        }, 10000);
+        pollTimer = setInterval(() => {
+            if (document.visibilityState === "visible") loadOverview();
+        }, 3000);
+    } catch {
+        window.location.replace("login.html");
+    }
+}
+
+initAdminPortal();

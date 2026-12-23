@@ -1,9 +1,14 @@
-const CACHE_NAME = "toeic-pwa-v8";
+const CACHE_NAME = "toeic-pwa-v9";
 const ASSETS = [
     "./",
     "./index.html",
+    "./login.html",
+    "./admin.html",
     "./assets/css/style.css",
+    "./assets/css/pages.css",
     "./assets/js/app.js",
+    "./assets/js/login.js",
+    "./assets/js/admin.js",
     "./assets/icons/icon.svg",
     "./data/vocab.json",
     "./manifest.json"
@@ -18,9 +23,8 @@ self.addEventListener("activate", (e) => {
     e.waitUntil(
         caches.keys().then(keys =>
             Promise.all(keys.filter(k => k !== CACHE_NAME).map(k => caches.delete(k)))
-        )
+        ).then(() => self.clients.claim())
     );
-    self.clients.claim();
 });
 
 self.addEventListener("fetch", (e) => {
