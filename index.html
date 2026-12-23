@@ -121,6 +121,15 @@
                         <span>Sổ từ sai</span>
                         <span class="tab-badge hidden" id="wrongTabBadge">0</span>
                     </button>
+                    <button class="tab-btn" id="tabHistory" role="tab" aria-selected="false">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <circle cx="12" cy="12" r="9" />
+                            <polyline points="12 7 12 12 15.5 14" />
+                        </svg>
+                        <span>Lịch sử</span>
+                        <span class="tab-badge history-badge hidden" id="historyTabBadge">0</span>
+                    </button>
                 </div>
             </div>
         </header>
@@ -405,6 +414,58 @@
                     <p>Khi bạn chọn nhầm đáp án ở mục Bài Test, từ vựng đó sẽ tự động được thêm vào danh sách này để bạn
                         ôn tập lại.</p>
                     <button class="btn-primary" id="emptyGoTestBtn" type="button">Làm bài Test ngay</button>
+                </div>
+            </section>
+
+            <!-- LỊCH SỬ PHIÊN HỌC -->
+            <section id="historyView" class="view-section hidden">
+                <div class="wrong-header-card history-header-card">
+                    <div class="wrong-header-top">
+                        <div>
+                            <h2>Lịch sử phiên học</h2>
+                            <p class="wrong-sub">Mỗi phiên 40 từ đều được tự động lưu lại để hôm sau ôn lại dễ dàng và
+                                tránh trùng từ khi đổi bộ mới.</p>
+                        </div>
+                        <span class="wrong-count-pill history-count-pill" id="historyCountPill">0 phiên</span>
+                    </div>
+
+                    <div class="history-coverage-box" id="historyCoverageBox">
+                        <div class="coverage-top">
+                            <span id="historyCoverageText">Đã phủ 0 / 280 từ (không trùng lặp)</span>
+                            <span class="coverage-pct" id="historyCoveragePct">0%</span>
+                        </div>
+                        <div class="progress-track" aria-hidden="true">
+                            <div class="progress-fill" id="historyCoverageBar"></div>
+                        </div>
+                    </div>
+
+                    <div class="wrong-filters" id="historyFilters">
+                        <button class="filter-chip active" data-filter="all" type="button">Tất cả</button>
+                        <button class="filter-chip" data-filter="500-600" type="button">500–600</button>
+                        <button class="filter-chip" data-filter="600-700" type="button">600–700</button>
+                        <button class="filter-chip" data-filter="700-800" type="button">700–800</button>
+                        <button class="filter-chip" data-filter="800-900" type="button">800–900</button>
+                    </div>
+
+                    <div class="wrong-toolbar">
+                        <button class="btn-primary btn-sm" id="createNewHistorySessionBtn" type="button">
+                            + Tạo phiên 40 từ mới (không trùng)
+                        </button>
+                    </div>
+                </div>
+
+                <div class="history-list" id="historyList"></div>
+
+                <div class="wrong-empty hidden" id="historyEmpty">
+                    <div class="empty-icon" aria-hidden="true">
+                        <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="12" cy="12" r="9" />
+                            <polyline points="12 7 12 12 15.5 14" />
+                        </svg>
+                    </div>
+                    <h3>Chưa có phiên học nào được lưu!</h3>
+                    <p>Khi bạn bắt đầu học hoặc đổi bộ 40 từ mới, hệ thống sẽ tự động lưu lại vào lịch sử tại đây.</p>
                 </div>
             </section>
         </main>

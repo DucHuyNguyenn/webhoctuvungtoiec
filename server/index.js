@@ -8,6 +8,7 @@ require("dotenv").config({ path: path.join(rootDir, ".env") });
 
 const vocabHandler = require("../api/vocab");
 const healthHandler = require("../api/health");
+const sessionsHandler = require("../api/sessions");
 
 const PORT = Number(process.env.PORT) || 3000;
 
@@ -48,6 +49,9 @@ const server = http.createServer(async (req, res) => {
     // API routes (dùng chung handler với Vercel Serverless Functions)
     if (pathname === "/api/vocab") {
         return vocabHandler(req, res);
+    }
+    if (pathname === "/api/sessions") {
+        return sessionsHandler(req, res);
     }
     if (pathname === "/api/health") {
         return healthHandler(req, res);

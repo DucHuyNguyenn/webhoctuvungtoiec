@@ -6,13 +6,14 @@ const THEME_KEY = "toeic_theme_v1";
 const SESSIONS_KEY = "toeic_sessions_v2";
 const WRONG_KEY = "toeic_wrong_words_v1";
 const CUSTOM_WORDS_KEY = "toeic_custom_words_v1";
+const HISTORY_KEY = "toeic_session_history_v1";
 
 let allVocab = [];
 let vocabById = new Map();
 let dbMode = "loading"; // "postgresql" | "local"
 let currentBand = "500-600";
-let activeTab = "study"; // "study" | "test" | "wrong"
-let practiceSource = "session"; // "session" | "wrong"
+let activeTab = "study"; // "study" | "test" | "wrong" | "history"
+let practiceSource = "session"; // "session" | "wrong" | "history"
 
 // Phiên 40 từ đồng bộ cho từng level: { [band]: number[] }
 let sessionsByBand = safeLoadJSON(SESSIONS_KEY, {});
@@ -20,6 +21,12 @@ let progress = safeLoadJSON(STORAGE_KEY, {});
 // Danh sách từ làm sai: { [wordId]: { id, wrongCount, addedAt } }
 let wrongWords = safeLoadJSON(WRONG_KEY, {});
 let wrongFilter = "all";
+
+// Lịch sử phiên học: [{ id, title, band, word_ids, word_count, best_score, created_at }]
+let sessionHistory = safeLoadJSON(HISTORY_KEY, []);
+let historyFilter = "all";
+let activeHistorySession = null;
+let currentSessionRecordIdByBand = {};
 
 // Biến cho Flashcard
 let currentSessionWords = [];
@@ -39,11 +46,21 @@ const bandBtns = document.querySelectorAll(".band-btn");
 const tabStudy = document.getElementById("tabStudy");
 const tabTest = document.getElementById("tabTest");
 const tabWrong = document.getElementById("tabWrong");
+const tabHistory = document.getElementById("tabHistory");
 const wrongTabBadge = document.getElementById("wrongTabBadge");
+const historyTabBadge = document.getElementById("historyTabBadge");
 
 const studyView = document.getElementById("studyView");
 const testView = document.getElementById("testView");
 const wrongView = document.getElementById("wrongView");
+const historyView = document.getElementById("historyView");
+
+const historyListEl = document.getElementById("historyList");
+const historyEmptyEl = document.getElementById("historyEmpty");
+const historyCountPill = document.getElementById("historyCountPill");
+const historyCoverageText = document.getElementById("historyCoverageText");
+const historyCoveragePct = document.getElementById("historyCoveragePct");
+const historyCoverageBar = document.getElementById("historyCoverageBar");
 
 const sessionBar = document.getElementById("sessionBar");
 const sessionLabel = document.getElementById("sessionLabel");
@@ -237,6 +254,7 @@ async function init() {
 
         updateAllBandStats();
         updateWrongBadges();
+        await loadSessionHistory();
         loadBand(currentBand);
         registerSW();
     } catch (err) {
@@ -264,18 +282,202 @@ function updateAllBandStats() {
     totalMasteredText.textContent = `${totalMastered}/${allVocab.length}`;
 }
 
-// --- QUẢN LÝ PHIÊN 40 TỪ NGẪU NHIÊN ĐỒNG BỘ THEO LEVEL ---
-function generateSessionForBand(band) {
+// --- QUẢN LÝ LỊCH SỬ PHIÊN HỌC & PHIÊN 40 TỪ KHÔNG TRÙNG ---
+function saveLocalHistory() {
+    localStorage.setItem(HISTORY_KEY, JSON.stringify(sessionHistory));
+}
+
+function updateHistoryBadges() {
+    const total = sessionHistory.length;
+    if (historyTabBadge) {
+        historyTabBadge.textContent = total;
+        historyTabBadge.classList.toggle("hidden", total === 0);
+    }
+    if (historyCountPill) {
+        historyCountPill.textContent = `${total} phiên`;
+    }
+}
+
+function findMatchingHistorySession(band, wordIds) {
+    const key = [...wordIds].sort((a, b) => a - b).join(",");
+    return sessionHistory.find(
+        s => s.band === band && Array.isArray(s.word_ids) && [...s.word_ids].sort((a, b) => a - b).join(",") === key
+    );
+}
+
+async function loadSessionHistory() {
+    if (dbMode === "postgresql") {
+        try {
+            const res = await fetch("/api/sessions", { cache: "no-store" });
+            if (res.ok) {
+                const data = await res.json();
+                if (data && Array.isArray(data.sessions)) {
+                    sessionHistory = data.sessions;
+                    saveLocalHistory();
+                    updateHistoryBadges();
+                    return;
+                }
+            }
+        } catch {
+            // Fallback sang localStorage nếu không gọi được /api/sessions
+        }
+    }
+    sessionHistory = safeLoadJSON(HISTORY_KEY, []);
+    updateHistoryBadges();
+}
+
+async function persistStudySession(band, words) {
+    const wordIds = words.map(w => w.id);
+    if (wordIds.length === 0) return null;
+
+    const existing = findMatchingHistorySession(band, wordIds);
+    if (existing) {
+        currentSessionRecordIdByBand[band] = existing.id;
+        return existing;
+    }
+
+    const nextNum = sessionHistory.filter(s => s.band === band).length + 1;
+    const title = `Phiên #${nextNum} · ${band}`;
+
+    if (dbMode === "postgresql") {
+        try {
+            const res = await fetch("/api/sessions", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ title, band, word_ids: wordIds })
+            });
+            if (res.ok) {
+                const data = await res.json();
+                if (data && data.session) {
+                    sessionHistory.unshift(data.session);
+                    saveLocalHistory();
+                    currentSessionRecordIdByBand[band] = data.session.id;
+                    updateHistoryBadges();
+                    if (activeTab === "history") renderHistoryList();
+                    return data.session;
+                }
+            }
+        } catch {
+            // Fallback lưu local
+        }
+    }
+
+    const localSession = {
+        id: Date.now(),
+        title,
+        band,
+        word_ids: wordIds,
+        word_count: wordIds.length,
+        best_score: null,
+        created_at: new Date().toISOString()
+    };
+    sessionHistory.unshift(localSession);
+    saveLocalHistory();
+    currentSessionRecordIdByBand[band] = localSession.id;
+    updateHistoryBadges();
+    if (activeTab === "history") renderHistoryList();
+    return localSession;
+}
+
+async function recordSessionQuizScore(sessionId, score) {
+    if (!sessionId) return;
+    const target = sessionHistory.find(s => Number(s.id) === Number(sessionId));
+    if (target) {
+        target.best_score = Math.max(Number(target.best_score) || 0, score);
+        saveLocalHistory();
+    }
+
+    if (dbMode === "postgresql") {
+        try {
+            const res = await fetch(`/api/sessions?id=${encodeURIComponent(sessionId)}`, {
+                method: "PATCH",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ best_score: score })
+            });
+            if (res.ok) {
+                const data = await res.json();
+                if (data && data.session && target) {
+                    target.best_score = data.session.best_score;
+                    saveLocalHistory();
+                }
+            }
+        } catch {
+            // Đã cập nhật local
+        }
+    }
+
+    if (activeTab === "history") renderHistoryList();
+}
+
+async function deleteHistorySession(sessionId) {
+    if (dbMode === "postgresql") {
+        try {
+            await fetch(`/api/sessions?id=${encodeURIComponent(sessionId)}`, {
+                method: "DELETE"
+            });
+        } catch {
+            // Xóa local
+        }
+    }
+
+    sessionHistory = sessionHistory.filter(s => Number(s.id) !== Number(sessionId));
+    saveLocalHistory();
+    updateHistoryBadges();
+
+    if (activeHistorySession && Number(activeHistorySession.id) === Number(sessionId)) {
+        activeHistorySession = null;
+        practiceSource = "session";
+    }
+
+    renderHistoryList();
+    showToast("Đã xóa phiên khỏi Lịch sử");
+}
+
+function getSeenWordIdsInHistory(band) {
+    const seen = new Set();
+    sessionHistory
+        .filter(s => s.band === band)
+        .forEach(s => {
+            if (Array.isArray(s.word_ids)) {
+                s.word_ids.forEach(id => seen.add(Number(id)));
+            }
+        });
+    if (Array.isArray(sessionsByBand[band])) {
+        sessionsByBand[band].forEach(id => seen.add(Number(id)));
+    }
+    return seen;
+}
+
+function generateSessionForBand(band, showNotice = false) {
     const bandWords = allVocab.filter(item => item.level === band);
     const targetSize = Math.min(SESSION_SIZE, bandWords.length);
+    const seenIds = getSeenWordIdsInHistory(band);
 
-    // Ưu tiên chọn ngẫu nhiên từ chưa thuộc trước, sau đó bổ sung từ đã thuộc cho đủ 40 từ
-    const unmastered = shuffleArray(bandWords.filter(w => progress[w.id] !== "easy"));
-    const mastered = shuffleArray(bandWords.filter(w => progress[w.id] === "easy"));
-    const chosen = [...unmastered, ...mastered].slice(0, targetSize);
+    // Ưu tiên từ CHƯA TỪNG xuất hiện trong lịch sử phiên trước để không bị trùng
+    const freshUnmastered = shuffleArray(bandWords.filter(w => !seenIds.has(w.id) && progress[w.id] !== "easy"));
+    const freshMastered = shuffleArray(bandWords.filter(w => !seenIds.has(w.id) && progress[w.id] === "easy"));
+    const olderUnmastered = shuffleArray(bandWords.filter(w => seenIds.has(w.id) && progress[w.id] !== "easy"));
+    const olderMastered = shuffleArray(bandWords.filter(w => seenIds.has(w.id) && progress[w.id] === "easy"));
+
+    const chosen = [...freshUnmastered, ...freshMastered, ...olderUnmastered, ...olderMastered].slice(0, targetSize);
+    const freshCount = chosen.filter(w => !seenIds.has(w.id)).length;
 
     sessionsByBand[band] = chosen.map(w => w.id);
     localStorage.setItem(SESSIONS_KEY, JSON.stringify(sessionsByBand));
+
+    const nextNum = sessionHistory.filter(s => s.band === band).length + 1;
+    persistStudySession(band, chosen);
+
+    if (showNotice) {
+        if (freshCount === chosen.length) {
+            showToast(`Đã tạo Phiên #${nextNum}: ${chosen.length} từ mới hoàn toàn (không trùng phiên cũ)!`);
+        } else if (freshCount > 0) {
+            showToast(`Đã tạo Phiên #${nextNum}: ${freshCount} từ mới + ${chosen.length - freshCount} từ ôn lại`);
+        } else {
+            showToast(`Đã phủ hết ${bandWords.length} từ mốc ${band}! Tạo Phiên #${nextNum} để ôn vòng mới`);
+        }
+    }
+
     return chosen;
 }
 
@@ -289,9 +491,11 @@ function getOrCreateSessionForBand(band) {
         .filter(w => w && w.level === band);
 
     if (validWords.length === targetSize && targetSize > 0) {
+        // Đảm bảo phiên đầu tiên cũng được lưu vào lịch sử
+        persistStudySession(band, validWords);
         return validWords;
     }
-    return generateSessionForBand(band);
+    return generateSessionForBand(band, false);
 }
 
 function getActiveWordsPool() {
@@ -299,24 +503,37 @@ function getActiveWordsPool() {
         const list = getFilteredWrongWordObjects();
         return list.slice(0, SESSION_SIZE);
     }
+    if (practiceSource === "history" && activeHistorySession) {
+        return (activeHistorySession.word_ids || [])
+            .map(id => vocabById.get(Number(id)))
+            .filter(Boolean);
+    }
     return currentSessionWords;
 }
 
 function updateSessionBar() {
-    if (activeTab === "wrong") {
+    if (activeTab === "wrong" || activeTab === "history") {
         sessionBar.classList.add("hidden");
         return;
     }
     sessionBar.classList.remove("hidden");
+    sessionBar.classList.remove("wrong-mode", "history-mode");
 
     if (practiceSource === "wrong") {
         const count = getActiveWordsPool().length;
         sessionBar.classList.add("wrong-mode");
         sessionLabel.textContent = `Đang ôn từ làm sai (${count} từ)`;
+        exitWrongPracticeBtn.textContent = "Quay về phiên 40 từ";
+        exitWrongPracticeBtn.classList.remove("hidden");
+        newSessionBtn.classList.add("hidden");
+    } else if (practiceSource === "history" && activeHistorySession) {
+        const count = getActiveWordsPool().length;
+        sessionBar.classList.add("history-mode");
+        sessionLabel.textContent = `Đang ôn lại: ${activeHistorySession.title} (${count} từ)`;
+        exitWrongPracticeBtn.textContent = "Quay về phiên hiện tại";
         exitWrongPracticeBtn.classList.remove("hidden");
         newSessionBtn.classList.add("hidden");
     } else {
-        sessionBar.classList.remove("wrong-mode");
         sessionLabel.textContent = `Phiên ${currentSessionWords.length} từ đồng bộ · Mốc ${currentBand}`;
         exitWrongPracticeBtn.classList.add("hidden");
         newSessionBtn.classList.remove("hidden");
@@ -326,8 +543,9 @@ function updateSessionBar() {
 function loadBand(band, forceNewSession = false) {
     currentBand = band;
     practiceSource = "session";
+    activeHistorySession = null;
     currentSessionWords = forceNewSession
-        ? generateSessionForBand(band)
+        ? generateSessionForBand(band, true)
         : getOrCreateSessionForBand(band);
 
     studyQueue = [...currentSessionWords];
@@ -344,7 +562,6 @@ function loadBand(band, forceNewSession = false) {
 newSessionBtn.addEventListener("click", () => {
     if (allVocab.length === 0) return;
     loadBand(currentBand, true);
-    showToast(`Đã tạo bộ ${currentSessionWords.length} từ mới cho mốc ${currentBand}`);
 });
 
 exitWrongPracticeBtn.addEventListener("click", () => {
@@ -666,8 +883,17 @@ function showQuizResult() {
 
     const scopeText = practiceSource === "wrong"
         ? "trong Sổ từ sai"
-        : `ở phiên ${total} từ mốc ${currentBand}`;
+        : practiceSource === "history" && activeHistorySession
+            ? `ở ${activeHistorySession.title}`
+            : `ở phiên ${total} từ mốc ${currentBand}`;
     document.getElementById("finalScoreText").textContent = `Bạn trả lời đúng ${quizScore} / ${total} câu ${scopeText}`;
+
+    // Lưu điểm cao nhất vào lịch sử phiên học
+    if (practiceSource === "history" && activeHistorySession) {
+        recordSessionQuizScore(activeHistorySession.id, quizScore);
+    } else if (practiceSource === "session" && currentSessionRecordIdByBand[currentBand]) {
+        recordSessionQuizScore(currentSessionRecordIdByBand[currentBand], quizScore);
+    }
 
     const titleEl = document.getElementById("resultTitle");
     const ringEl = document.getElementById("resultRingCircle");
@@ -717,7 +943,6 @@ document.getElementById("retryTestBtn").addEventListener("click", startQuiz);
 
 document.getElementById("newSetFromResultBtn").addEventListener("click", () => {
     loadBand(currentBand, true);
-    showToast(`Đã tạo bộ ${currentSessionWords.length} từ mới cho mốc ${currentBand}`);
 });
 
 document.getElementById("backToStudyBtn").addEventListener("click", () => {
@@ -921,6 +1146,219 @@ document.getElementById("emptyGoTestBtn").addEventListener("click", () => {
     switchTab("test");
 });
 
+// --- HIỂN THỊ TAB LỊCH SỬ PHIÊN HỌC ---
+function formatSessionDate(isoStr) {
+    if (!isoStr) return "";
+    const d = new Date(isoStr);
+    if (Number.isNaN(d.getTime())) return "";
+
+    const now = new Date();
+    const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+    const startOfDate = new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+    const diffDays = Math.round((startOfToday - startOfDate) / 86400000);
+
+    const timeStr = d.toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" });
+    const dateStr = d.toLocaleDateString("vi-VN", { day: "2-digit", month: "2-digit", year: "numeric" });
+
+    if (diffDays === 0) return `Hôm nay · ${timeStr}`;
+    if (diffDays === 1) return `Hôm qua · ${timeStr} (${dateStr})`;
+    return `${dateStr} · ${timeStr}`;
+}
+
+function updateHistoryCoverage() {
+    if (!historyCoverageText || !historyCoveragePct || !historyCoverageBar) return;
+    const targetBand = historyFilter === "all" ? currentBand : historyFilter;
+    const bandWords = allVocab.filter(w => w.level === targetBand);
+    const seen = new Set();
+
+    sessionHistory
+        .filter(s => s.band === targetBand)
+        .forEach(s => {
+            if (Array.isArray(s.word_ids)) {
+                s.word_ids.forEach(id => {
+                    if (vocabById.has(Number(id))) seen.add(Number(id));
+                });
+            }
+        });
+
+    const total = bandWords.length;
+    const covered = Math.min(seen.size, total);
+    const pct = total > 0 ? Math.round((covered / total) * 100) : 0;
+
+    historyCoverageText.textContent = `Mốc ${targetBand}: đã phủ ${covered} / ${total} từ (không trùng lặp)`;
+    historyCoveragePct.textContent = `${pct}%`;
+    historyCoverageBar.style.width = `${pct}%`;
+}
+
+function startHistoryReview(sessionObj, mode) {
+    const words = (sessionObj.word_ids || [])
+        .map(id => vocabById.get(Number(id)))
+        .filter(Boolean);
+
+    if (words.length === 0) {
+        showToast("Phiên này không còn từ hợp lệ");
+        return;
+    }
+
+    activeHistorySession = sessionObj;
+    practiceSource = "history";
+    studyQueue = [...words];
+    currentIndex = 0;
+
+    if (mode === "test") {
+        switchTab("test");
+    } else {
+        switchTab("study");
+        renderCard(false);
+    }
+    window.scrollTo({ top: 0, behavior: "smooth" });
+    showToast(`Đang mở lại ${sessionObj.title}`);
+}
+
+function renderHistoryList() {
+    if (!historyListEl) return;
+    updateHistoryBadges();
+    updateHistoryCoverage();
+
+    const filtered = historyFilter === "all"
+        ? sessionHistory
+        : sessionHistory.filter(s => s.band === historyFilter);
+
+    if (historyCountPill) {
+        historyCountPill.textContent = historyFilter === "all"
+            ? `${sessionHistory.length} phiên`
+            : `${filtered.length} / ${sessionHistory.length} phiên`;
+    }
+
+    historyListEl.innerHTML = "";
+
+    if (sessionHistory.length === 0) {
+        if (historyEmptyEl) historyEmptyEl.classList.remove("hidden");
+        return;
+    }
+
+    if (historyEmptyEl) historyEmptyEl.classList.add("hidden");
+
+    if (filtered.length === 0) {
+        const note = document.createElement("div");
+        note.className = "wrong-empty";
+        note.innerHTML = `<h3>Chưa có phiên nào ở mốc ${historyFilter}</h3><p>Hãy chuyển sang mốc ${historyFilter} hoặc bấm "Tạo phiên 40 từ mới" để bắt đầu lưu lịch sử.</p>`;
+        historyListEl.appendChild(note);
+        return;
+    }
+
+    filtered.forEach(sess => {
+        const words = (sess.word_ids || [])
+            .map(id => vocabById.get(Number(id)))
+            .filter(Boolean);
+        const masteredInSess = words.filter(w => progress[w.id] === "easy").length;
+        const isCurrentReview =
+            practiceSource === "history" &&
+            activeHistorySession &&
+            Number(activeHistorySession.id) === Number(sess.id);
+
+        const card = document.createElement("article");
+        card.className = `history-card${isCurrentReview ? " is-active-review" : ""}`;
+
+        card.innerHTML = `
+            <div class="history-card-top">
+                <div>
+                    <div class="history-title-row">
+                        <span class="history-title"></span>
+                        <span class="level-tag"></span>
+                    </div>
+                    <div class="history-date"></div>
+                </div>
+                <button class="history-delete-btn" type="button" title="Xóa phiên này khỏi lịch sử" aria-label="Xóa phiên">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="3 6 5 6 21 6" />
+                        <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" />
+                        <path d="M10 11v6M14 11v6" />
+                    </svg>
+                </button>
+            </div>
+            <div class="history-stats-row">
+                <span class="history-pill">${words.length} từ</span>
+                <span class="history-pill is-mastered">Đã thuộc: ${masteredInSess}/${words.length}</span>
+                ${sess.best_score !== null && sess.best_score !== undefined ? `<span class="history-pill is-score">Test cao nhất: ${sess.best_score}/${words.length}</span>` : ""}
+            </div>
+            <div class="history-actions">
+                <button class="btn-primary btn-sm history-study-btn" type="button">Ôn Flashcard</button>
+                <button class="btn-secondary btn-sm history-test-btn" type="button">Làm Test</button>
+                <button class="history-toggle-words-btn" type="button">Xem ${words.length} từ</button>
+            </div>
+            <div class="history-words-panel hidden"></div>
+        `;
+
+        card.querySelector(".history-title").textContent = sess.title;
+        card.querySelector(".level-tag").textContent = sess.band;
+        card.querySelector(".history-date").textContent = formatSessionDate(sess.created_at);
+
+        const wordsPanel = card.querySelector(".history-words-panel");
+        const toggleBtn = card.querySelector(".history-toggle-words-btn");
+
+        toggleBtn.addEventListener("click", () => {
+            const willShow = wordsPanel.classList.contains("hidden");
+            if (willShow && wordsPanel.childElementCount === 0) {
+                words.forEach(w => {
+                    const chip = document.createElement("span");
+                    const isKnown = progress[w.id] === "easy";
+                    chip.className = `history-word-chip${isKnown ? " is-known" : ""}`;
+                    const strong = document.createElement("strong");
+                    strong.textContent = w.word;
+                    const mean = document.createElement("span");
+                    mean.textContent = `— ${w.meaning}${isKnown ? " ✓" : ""}`;
+                    chip.appendChild(strong);
+                    chip.appendChild(mean);
+                    wordsPanel.appendChild(chip);
+                });
+            }
+            wordsPanel.classList.toggle("hidden", !willShow);
+            toggleBtn.textContent = willShow ? "Ẩn danh sách từ" : `Xem ${words.length} từ`;
+        });
+
+        card.querySelector(".history-study-btn").addEventListener("click", () => {
+            startHistoryReview(sess, "study");
+        });
+
+        card.querySelector(".history-test-btn").addEventListener("click", () => {
+            startHistoryReview(sess, "test");
+        });
+
+        card.querySelector(".history-delete-btn").addEventListener("click", () => {
+            if (confirm(`Xóa "${sess.title}" khỏi lịch sử phiên học?`)) {
+                deleteHistorySession(sess.id);
+            }
+        });
+
+        historyListEl.appendChild(card);
+    });
+}
+
+document.querySelectorAll("#historyFilters .filter-chip").forEach(chip => {
+    chip.addEventListener("click", () => {
+        document.querySelectorAll("#historyFilters .filter-chip").forEach(c => c.classList.remove("active"));
+        chip.classList.add("active");
+        historyFilter = chip.dataset.filter;
+        renderHistoryList();
+    });
+});
+
+const createNewHistorySessionBtn = document.getElementById("createNewHistorySessionBtn");
+if (createNewHistorySessionBtn) {
+    createNewHistorySessionBtn.addEventListener("click", () => {
+        if (allVocab.length === 0) return;
+        const targetBand = historyFilter === "all" ? currentBand : historyFilter;
+        bandBtns.forEach(b => {
+            const isTarget = b.dataset.band === targetBand;
+            b.classList.toggle("active", isTarget);
+            b.setAttribute("aria-selected", isTarget ? "true" : "false");
+        });
+        loadBand(targetBand, true);
+        switchTab("study");
+    });
+}
+
 // --- CHUYỂN MỐC ĐIỂM & TAB ---
 bandBtns.forEach(btn => {
     btn.addEventListener("click", () => {
@@ -931,6 +1369,9 @@ bandBtns.forEach(btn => {
         btn.classList.add("active");
         btn.setAttribute("aria-selected", "true");
         loadBand(btn.dataset.band, false);
+        if (activeTab === "history") {
+            renderHistoryList();
+        }
     });
 });
 
@@ -941,10 +1382,12 @@ function switchTab(tabName) {
     const tabs = [
         { name: "study", btn: tabStudy, view: studyView },
         { name: "test", btn: tabTest, view: testView },
-        { name: "wrong", btn: tabWrong, view: wrongView }
+        { name: "wrong", btn: tabWrong, view: wrongView },
+        { name: "history", btn: tabHistory, view: historyView }
     ];
 
     tabs.forEach(t => {
+        if (!t.btn || !t.view) return;
         const isActive = t.name === tabName;
         t.btn.classList.toggle("active", isActive);
         t.btn.setAttribute("aria-selected", isActive ? "true" : "false");
@@ -963,12 +1406,17 @@ function switchTab(tabName) {
         startQuiz();
     } else if (tabName === "wrong") {
         renderWrongList();
+    } else if (tabName === "history") {
+        renderHistoryList();
     }
 }
 
 tabStudy.addEventListener("click", () => switchTab("study"));
 tabTest.addEventListener("click", () => switchTab("test"));
 tabWrong.addEventListener("click", () => switchTab("wrong"));
+if (tabHistory) {
+    tabHistory.addEventListener("click", () => switchTab("history"));
+}
 
 // --- PHÁT ÂM WEB SPEECH API ---
 function speakWord(text, btnEl) {
