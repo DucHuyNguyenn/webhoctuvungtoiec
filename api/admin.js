@@ -61,20 +61,48 @@ module.exports = async function handler(req, res) {
             if (resource === "vocab") {
                 const q = String((req.query && req.query.q) || "").trim();
                 const level = String((req.query && req.query.level) || "").trim();
+                const pos = String((req.query && req.query.pos) || "").trim().toLowerCase();
                 const page = Math.max(1, Number((req.query && req.query.page) || 1) || 1);
                 const limit = Math.min(100, Math.max(10, Number((req.query && req.query.limit) || 30) || 30));
                 const offset = (page - 1) * limit;
 
-                const where = [];
-                const params = [];
+                const baseWhere = [];
+                const baseParams = [];
 
                 if (level && VALID_LEVELS.has(level)) {
-                    params.push(level);
-                    where.push(`v.level = $${params.length}`);
+                    baseParams.push(level);
+                    baseWhere.push(`v.level = $${baseParams.length}`);
                 }
                 if (q) {
-                    params.push(`%${q}%`);
-                    where.push(`(v.word ILIKE $${params.length} OR v.meaning ILIKE $${params.length} OR v.example ILIKE $${params.length})`);
+                    baseParams.push(`%${q}%`);
+                    baseWhere.push(`(v.word ILIKE $${baseParams.length} OR v.meaning ILIKE $${baseParams.length} OR v.example ILIKE $${baseParams.length})`);
+                }
+
+                const baseWhereSql = baseWhere.length > 0 ? `WHERE ${baseWhere.join(" AND ")}` : "";
+
+                // Thống kê số lượng từng loại từ trong mốc điểm + từ khóa hiện tại
+                const posCountRes = await db.query(
+                    `SELECT
+                        COUNT(*)::int AS all,
+                        COUNT(*) FILTER (WHERE LOWER(v.pos) ~ '(^|/)n($|/)')::int AS n,
+                        COUNT(*) FILTER (WHERE LOWER(v.pos) ~ '(^|/)v($|/)')::int AS v,
+                        COUNT(*) FILTER (WHERE LOWER(v.pos) ~ '(^|/)adj($|/)')::int AS adj,
+                        COUNT(*) FILTER (WHERE LOWER(v.pos) ~ '(^|/)adv($|/)')::int AS adv,
+                        COUNT(*) FILTER (WHERE v.pos LIKE '%/%')::int AS multi,
+                        COUNT(*) FILTER (WHERE LOWER(v.pos) !~ '(^|/)(n|v|adj|adv)($|/)')::int AS other
+                     FROM vocab v ${baseWhereSql}`,
+                    baseParams
+                );
+
+                const where = [...baseWhere];
+                const params = [...baseParams];
+
+                if (pos === "n" || pos === "v" || pos === "adj" || pos === "adv") {
+                    where.push(`LOWER(v.pos) ~ '(^|/)${pos}($|/)'`);
+                } else if (pos === "multi") {
+                    where.push(`v.pos LIKE '%/%'`);
+                } else if (pos === "other") {
+                    where.push(`LOWER(v.pos) !~ '(^|/)(n|v|adj|adv)($|/)'`);
                 }
 
                 const whereSql = where.length > 0 ? `WHERE ${where.join(" AND ")}` : "";
@@ -102,6 +130,7 @@ module.exports = async function handler(req, res) {
                     page,
                     limit,
                     totalPages: Math.max(1, Math.ceil(total / limit)),
+                    posCounts: posCountRes.rows[0],
                     words: listRes.rows
                 });
             }

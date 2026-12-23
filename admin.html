@@ -163,18 +163,27 @@
                 </div>
             </section>
 
-            <!-- SECTION 2: USERS LIST -->
+            <!-- SECTION 2: USERS LIST (CHIA ADMIN / USER / KHÁCH) -->
             <section class="admin-section hidden" id="sectionUsers">
                 <div class="section-card">
                     <div class="section-card-head">
-                        <h3>Quản lý toàn bộ người dùng</h3>
+                        <h3>Quản lý người dùng (Admin · User · Khách)</h3>
                         <span class="history-pill" id="usersSummaryPill">0 tài khoản</span>
+                    </div>
+                    <div class="admin-filter-group">
+                        <span class="admin-filter-label">Nhóm người dùng:</span>
+                        <div class="wrong-filters" id="userRoleFilterBtns">
+                            <button class="filter-chip active" data-role="all" type="button">Tất cả <span class="chip-count" id="roleCountAll">0</span></button>
+                            <button class="filter-chip" data-role="admin" type="button">Admin <span class="chip-count" id="roleCountAdmin">0</span></button>
+                            <button class="filter-chip" data-role="user" type="button">User <span class="chip-count" id="roleCountUser">0</span></button>
+                            <button class="filter-chip" data-role="guest" type="button">Khách (Online) <span class="chip-count" id="roleCountGuest">0</span></button>
+                        </div>
                     </div>
                     <div class="admin-list" id="adminUsersList"></div>
                 </div>
             </section>
 
-            <!-- SECTION 3: VOCAB LIST -->
+            <!-- SECTION 3: VOCAB LIST (GIỮ MỐC TOEIC + CHIA LOẠI TỪ n/v/adj/adv) -->
             <section class="admin-section hidden" id="sectionVocab">
                 <div class="section-card">
                     <div class="section-card-head">
@@ -184,13 +193,28 @@
                     <div class="admin-vocab-toolbar">
                         <input id="adminVocabSearch" type="search" placeholder="Tìm từ tiếng Anh, nghĩa tiếng Việt, ví dụ..."
                             autocomplete="off" />
-                        <select id="adminVocabLevel" aria-label="Lọc theo mốc điểm">
-                            <option value="">Tất cả mốc</option>
-                            <option value="500-600">500–600</option>
-                            <option value="600-700">600–700</option>
-                            <option value="700-800">700–800</option>
-                            <option value="800-900">800–900</option>
-                        </select>
+                    </div>
+                    <div class="admin-filter-group">
+                        <span class="admin-filter-label">Mốc điểm TOEIC:</span>
+                        <div class="wrong-filters" id="vocabLevelFilterBtns">
+                            <button class="filter-chip active" data-level="" type="button">Tất cả mốc</button>
+                            <button class="filter-chip" data-level="500-600" type="button">500–600</button>
+                            <button class="filter-chip" data-level="600-700" type="button">600–700</button>
+                            <button class="filter-chip" data-level="700-800" type="button">700–800</button>
+                            <button class="filter-chip" data-level="800-900" type="button">800–900</button>
+                        </div>
+                    </div>
+                    <div class="admin-filter-group">
+                        <span class="admin-filter-label">Loại từ:</span>
+                        <div class="wrong-filters" id="vocabPosFilterBtns">
+                            <button class="filter-chip active" data-pos="" type="button">Tất cả <span class="chip-count" id="posCountAll">0</span></button>
+                            <button class="filter-chip" data-pos="n" type="button">Danh từ (n) <span class="chip-count" id="posCountN">0</span></button>
+                            <button class="filter-chip" data-pos="v" type="button">Động từ (v) <span class="chip-count" id="posCountV">0</span></button>
+                            <button class="filter-chip" data-pos="adj" type="button">Tính từ (adj) <span class="chip-count" id="posCountAdj">0</span></button>
+                            <button class="filter-chip" data-pos="adv" type="button">Trạng từ (adv) <span class="chip-count" id="posCountAdv">0</span></button>
+                            <button class="filter-chip" data-pos="multi" type="button">Đa loại (n/v...) <span class="chip-count" id="posCountMulti">0</span></button>
+                            <button class="filter-chip" data-pos="other" type="button">Khác (prep/phrase) <span class="chip-count" id="posCountOther">0</span></button>
+                        </div>
                     </div>
                     <div class="admin-list" id="adminVocabList"></div>
                     <div class="admin-pagination">

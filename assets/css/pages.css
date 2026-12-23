@@ -602,3 +602,67 @@
         text-align: center;
     }
 }
+
+
+/* =========================================================
+   ADMIN GROUPED USER LIST & POS VOCAB FILTER CHIPS
+   ========================================================= */
+.admin-filter-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-bottom: 12px;
+}
+
+.admin-filter-label {
+    font-size: 0.74rem;
+    font-weight: 800;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+
+.chip-count {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 20px;
+    height: 18px;
+    padding: 0 5px;
+    margin-left: 4px;
+    border-radius: 99px;
+    font-size: 0.68rem;
+    font-weight: 800;
+    background: rgba(15, 23, 42, 0.08);
+    color: inherit;
+}
+
+[data-theme="dark"] .chip-count {
+    background: rgba(255, 255, 255, 0.12);
+}
+
+.filter-chip.active .chip-count {
+    background: rgba(255, 255, 255, 0.24);
+    color: #fff;
+}
+
+.user-group-block {
+    margin-bottom: 16px;
+}
+
+.user-group-block:last-child {
+    margin-bottom: 0;
+}
+
+.user-group-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 6px 4px 8px;
+    margin-bottom: 6px;
+    border-bottom: 1px dashed var(--border-strong);
+    font-size: 0.84rem;
+    font-weight: 800;
+    color: var(--text-primary);
+}
