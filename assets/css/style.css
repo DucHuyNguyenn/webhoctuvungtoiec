@@ -5885,3 +5885,548 @@ a,
         font-size: 0.92rem;
     }
 }
+
+/* =========================================================
+   MOTION & VISUAL POLISH v5 — KINETIC DECK, AURORA & PARTICLES
+   ========================================================= */
+
+/* 1. Lush Living Aurora Backdrop (3rd ambient orb + richer drift) */
+.bg-decoration::after {
+    content: "";
+    position: absolute;
+    width: 360px;
+    height: 360px;
+    top: 38%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(16, 185, 129, 0.24) 0%, rgba(99, 102, 241, 0.14) 45%, transparent 72%);
+    filter: blur(85px);
+    opacity: 0.65;
+    animation: auroraCenterDrift 24s ease-in-out infinite alternate;
+    will-change: transform;
+}
+
+[data-theme="dark"] .bg-decoration::after {
+    background: radial-gradient(circle, rgba(56, 189, 248, 0.18) 0%, rgba(168, 85, 247, 0.14) 48%, transparent 74%);
+    opacity: 0.55;
+}
+
+@keyframes auroraCenterDrift {
+    0% { transform: translate3d(-56%, -52%, 0) scale(0.92) rotate(0deg); }
+    50% { transform: translate3d(-44%, -46%, 0) scale(1.12) rotate(12deg); }
+    100% { transform: translate3d(-52%, -55%, 0) scale(0.98) rotate(-8deg); }
+}
+
+/* 2. Physical 3D Stacked Flashcard Deck + Specular Glare + Animated Top Accent */
+.card-container {
+    position: relative;
+    z-index: 2;
+    --tilt-x: 0deg;
+    --tilt-y: 0deg;
+    --glare-x: 50%;
+    --glare-y: 50%;
+    --glare-opacity: 0;
+}
+
+.card-container::before,
+.card-container::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    border-radius: var(--radius-xl);
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    pointer-events: none;
+    transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s ease;
+}
+
+.card-container::before {
+    inset: 0;
+    width: 94%;
+    height: 100%;
+    transform: translate3d(-50%, 9px, 0) scale(0.975);
+    z-index: -1;
+    opacity: 0.78;
+    box-shadow: var(--shadow-md);
+}
+
+.card-container::after {
+    inset: 0;
+    width: 88%;
+    height: 100%;
+    transform: translate3d(-50%, 17px, 0) scale(0.945);
+    z-index: -2;
+    opacity: 0.48;
+    box-shadow: var(--shadow-sm);
+}
+
+.card-container:hover::before {
+    transform: translate3d(-50%, 12px, 0) scale(0.98);
+    opacity: 0.88;
+}
+
+.card-container:hover::after {
+    transform: translate3d(-50%, 21px, 0) scale(0.95);
+    opacity: 0.56;
+}
+
+.card {
+    transform: rotateX(var(--tilt-x)) rotateY(var(--tilt-y));
+    transition: transform 0.62s cubic-bezier(0.32, 1.28, 0.58, 1);
+}
+
+.card.is-tilting:not(.flipped):not(.is-dragging) {
+    transition: transform 0.14s ease-out;
+}
+
+.card.flipped {
+    transform: rotateY(180deg);
+}
+
+.card-face::before {
+    background: linear-gradient(90deg, #4f46e5, #0ea5e9, #8b5cf6, #4f46e5);
+    background-size: 220% 100%;
+    animation: accentBarFlow 6s linear infinite;
+}
+
+.card-back::before {
+    background: linear-gradient(90deg, #10b981, #0ea5e9, #6366f1, #10b981);
+    background-size: 220% 100%;
+    animation: accentBarFlow 6s linear infinite;
+}
+
+@keyframes accentBarFlow {
+    0% { background-position: 0% 50%; }
+    100% { background-position: 220% 50%; }
+}
+
+/* Specular light sheen that tracks cursor on card front */
+.card-face::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    background: radial-gradient(
+        circle 240px at var(--glare-x) var(--glare-y),
+        rgba(255, 255, 255, 0.34) 0%,
+        rgba(99, 102, 241, 0.08) 42%,
+        transparent 72%
+    );
+    opacity: var(--glare-opacity);
+    transition: opacity 0.25s ease;
+    z-index: 3;
+}
+
+[data-theme="dark"] .card-face::after {
+    background: radial-gradient(
+        circle 240px at var(--glare-x) var(--glare-y),
+        rgba(255, 255, 255, 0.14) 0%,
+        rgba(129, 140, 248, 0.09) 42%,
+        transparent 72%
+    );
+}
+
+/* 3. Live Swipe / Rate Stamp Badges on Card */
+.card-swipe-stamp {
+    position: absolute;
+    top: 22px;
+    z-index: 12;
+    padding: 6px 14px;
+    border-radius: 12px;
+    font-size: 0.82rem;
+    font-weight: 900;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    border: 2.5px solid currentColor;
+    pointer-events: none;
+    opacity: 0;
+    transform: scale(0.75) rotate(-10deg);
+    transition: opacity 0.16s ease, transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    box-shadow: 0 8px 20px -6px rgba(0, 0, 0, 0.22);
+}
+
+.card-swipe-stamp.stamp-easy {
+    left: 20px;
+    color: #059669;
+    background: rgba(236, 253, 245, 0.92);
+    transform: scale(0.75) rotate(-11deg);
+}
+
+.card-swipe-stamp.stamp-forget {
+    right: 20px;
+    color: #e11d48;
+    background: rgba(255, 241, 242, 0.92);
+    transform: scale(0.75) rotate(11deg);
+}
+
+.card-swipe-stamp.stamp-hard {
+    left: 50%;
+    color: #d97706;
+    background: rgba(255, 251, 235, 0.92);
+    transform: translateX(-50%) scale(0.75) rotate(-3deg);
+}
+
+[data-theme="dark"] .card-swipe-stamp.stamp-easy {
+    color: #34d399;
+    background: rgba(6, 78, 59, 0.82);
+}
+
+[data-theme="dark"] .card-swipe-stamp.stamp-forget {
+    color: #fb7185;
+    background: rgba(136, 19, 55, 0.82);
+}
+
+[data-theme="dark"] .card-swipe-stamp.stamp-hard {
+    color: #fbbf24;
+    background: rgba(120, 53, 15, 0.82);
+}
+
+.card-container.is-swiping-right .card-swipe-stamp.stamp-easy,
+.card-container.is-rating-easy .card-swipe-stamp.stamp-easy {
+    opacity: 1;
+    transform: scale(1) rotate(-9deg);
+}
+
+.card-container.is-swiping-left .card-swipe-stamp.stamp-forget,
+.card-container.is-rating-forget .card-swipe-stamp.stamp-forget {
+    opacity: 1;
+    transform: scale(1) rotate(9deg);
+}
+
+.card-container.is-rating-hard .card-swipe-stamp.stamp-hard {
+    opacity: 1;
+    transform: translateX(-50%) scale(1) rotate(-2deg);
+}
+
+/* Staggered reveal of bilingual examples when flipping to card back */
+.card.flipped .example-row {
+    animation: exampleRevealUp 0.36s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.card.flipped .example-row:nth-child(1) { animation-delay: 140ms; }
+.card.flipped .example-row:nth-child(2) { animation-delay: 215ms; }
+.card.flipped .example-row:nth-child(3) { animation-delay: 290ms; }
+
+@keyframes exampleRevealUp {
+    from {
+        opacity: 0;
+        transform: translate3d(0, 12px, 0) scale(0.97);
+    }
+    to {
+        opacity: 1;
+        transform: translate3d(0, 0, 0) scale(1);
+    }
+}
+
+.card.flipped #cardMeaning {
+    animation: meaningPopReveal 0.38s cubic-bezier(0.22, 1.24, 0.36, 1) 90ms both;
+}
+
+@keyframes meaningPopReveal {
+    from {
+        opacity: 0;
+        transform: translate3d(0, 8px, 0) scale(0.95);
+    }
+    to {
+        opacity: 1;
+        transform: translate3d(0, 0, 0) scale(1);
+    }
+}
+
+/* 4. Floating +XP Popups & Micro-Sparkle Burst Particles */
+.floating-fx-pop {
+    position: fixed;
+    left: 0;
+    top: 0;
+    z-index: 995;
+    pointer-events: none;
+    padding: 5px 12px;
+    border-radius: 999px;
+    font-size: 0.82rem;
+    font-weight: 900;
+    letter-spacing: 0.01em;
+    white-space: nowrap;
+    box-shadow: 0 10px 24px -6px rgba(15, 23, 42, 0.25);
+    animation: floatingXpRise 0.92s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    will-change: transform, opacity;
+}
+
+.floating-fx-pop.fx-xp {
+    background: linear-gradient(135deg, #f59e0b, #f97316);
+    color: #ffffff;
+}
+
+.floating-fx-pop.fx-easy {
+    background: linear-gradient(135deg, #10b981, #059669);
+    color: #ffffff;
+}
+
+.floating-fx-pop.fx-combo {
+    background: linear-gradient(135deg, #ef4444, #f97316, #f59e0b);
+    color: #ffffff;
+    font-size: 0.92rem;
+}
+
+@keyframes floatingXpRise {
+    0% {
+        opacity: 0;
+        transform: translate(-50%, 6px) scale(0.72);
+    }
+    22% {
+        opacity: 1;
+        transform: translate(-50%, -14px) scale(1.08);
+    }
+    100% {
+        opacity: 0;
+        transform: translate(-50%, -62px) scale(0.92);
+    }
+}
+
+.fx-sparkle {
+    position: fixed;
+    left: 0;
+    top: 0;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 994;
+    animation: sparkleBurst 0.62s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    will-change: transform, opacity;
+}
+
+@keyframes sparkleBurst {
+    0% {
+        opacity: 1;
+        transform: translate(-50%, -50%) scale(1.1);
+    }
+    100% {
+        opacity: 0;
+        transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(0.15) rotate(140deg);
+    }
+}
+
+.leaderboard-header-btn.xp-glow-pop {
+    animation: xpHeaderPop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes xpHeaderPop {
+    0% { transform: scale(1); }
+    45% {
+        transform: scale(1.12);
+        box-shadow: 0 0 0 6px rgba(245, 158, 11, 0.28), 0 8px 20px -4px rgba(245, 158, 11, 0.48);
+    }
+    100% { transform: scale(1); }
+}
+
+/* 5. Tactile Tap Ripple + Shimmer Sheen on Primary CTAs & Active Bands */
+.ripple-host {
+    position: relative;
+    overflow: hidden;
+}
+
+.tap-ripple {
+    position: absolute;
+    border-radius: 50%;
+    pointer-events: none;
+    background: radial-gradient(circle, rgba(255, 255, 255, 0.55) 0%, rgba(255, 255, 255, 0.14) 65%, transparent 100%);
+    transform: translate(-50%, -50%) scale(0);
+    animation: tapRippleExpand 0.52s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.btn-primary,
+.band-btn.active,
+.add-word-btn {
+    position: relative;
+    overflow: hidden;
+}
+
+.btn-primary::after,
+.band-btn.active::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(110deg, transparent 25%, rgba(255, 255, 255, 0.26) 50%, transparent 75%);
+    transform: translateX(-120%);
+    transition: transform 0.65s ease;
+    pointer-events: none;
+}
+
+.btn-primary:hover::after,
+.band-btn.active:hover::after {
+    transform: translateX(120%);
+}
+
+@keyframes tapRippleExpand {
+    to {
+        transform: translate(-50%, -50%) scale(2.8);
+        opacity: 0;
+    }
+}
+
+/* 6. Theme Toggle 360 Spin + Active Tab Icon Micro-Bounce */
+.icon-btn.theme-spinning svg {
+    animation: themeSpinMorph 0.48s cubic-bezier(0.34, 1.45, 0.64, 1);
+}
+
+@keyframes themeSpinMorph {
+    0% { transform: rotate(-180deg) scale(0.5); opacity: 0.25; }
+    100% { transform: rotate(0deg) scale(1); opacity: 1; }
+}
+
+.tab-btn.active svg {
+    animation: tabIconBounce 0.38s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes tabIconBounce {
+    0% { transform: scale(0.8) translateY(2px); }
+    55% { transform: scale(1.18) translateY(-2px); }
+    100% { transform: scale(1) translateY(0); }
+}
+
+/* 7. Modal Elastic Glass Reveal */
+.modal-backdrop:not(.hidden) {
+    animation: backdropFadeIn 0.22s ease both;
+}
+
+.modal-backdrop:not(.hidden) .modal-card {
+    animation: modalSpringIn 0.36s cubic-bezier(0.34, 1.32, 0.64, 1) both;
+}
+
+@keyframes backdropFadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@keyframes modalSpringIn {
+    from {
+        opacity: 0;
+        transform: translate3d(0, 22px, 0) scale(0.92);
+    }
+    to {
+        opacity: 1;
+        transform: translate3d(0, 0, 0) scale(1);
+    }
+}
+
+/* 8. Staggered List Cards, Heatmap Cells, Matching Cards & Result Ring Glow */
+.wrong-item,
+.history-card,
+.lb-row,
+.match-card {
+    animation: listCardCascade 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.wrong-item:nth-child(1), .history-card:nth-child(1), .lb-row:nth-child(1), .match-card:nth-child(1) { animation-delay: 0ms; }
+.wrong-item:nth-child(2), .history-card:nth-child(2), .lb-row:nth-child(2), .match-card:nth-child(2) { animation-delay: 35ms; }
+.wrong-item:nth-child(3), .history-card:nth-child(3), .lb-row:nth-child(3), .match-card:nth-child(3) { animation-delay: 70ms; }
+.wrong-item:nth-child(4), .history-card:nth-child(4), .lb-row:nth-child(4), .match-card:nth-child(4) { animation-delay: 105ms; }
+.wrong-item:nth-child(5), .history-card:nth-child(5), .lb-row:nth-child(5), .match-card:nth-child(5) { animation-delay: 140ms; }
+.wrong-item:nth-child(6), .history-card:nth-child(6), .lb-row:nth-child(6), .match-card:nth-child(6) { animation-delay: 175ms; }
+.wrong-item:nth-child(n+7), .history-card:nth-child(n+7), .lb-row:nth-child(n+7), .match-card:nth-child(n+7) { animation-delay: 200ms; }
+
+@keyframes listCardCascade {
+    from {
+        opacity: 0;
+        transform: translate3d(0, 12px, 0) scale(0.985);
+    }
+    to {
+        opacity: 1;
+        transform: translate3d(0, 0, 0) scale(1);
+    }
+}
+
+.wrong-item:hover,
+.lb-row:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-md);
+}
+
+.match-card.is-matched {
+    animation: matchSuccessPop 0.42s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+@keyframes matchSuccessPop {
+    0% { transform: scale(1); }
+    45% { transform: scale(1.08); box-shadow: 0 0 0 6px rgba(16, 185, 129, 0.28); }
+    100% { transform: scale(0.96); }
+}
+
+.blitz-combo.combo-bump {
+    animation: comboFirePop 0.36s cubic-bezier(0.34, 1.65, 0.64, 1);
+}
+
+@keyframes comboFirePop {
+    0% { transform: scale(0.85) rotate(-4deg); }
+    50% { transform: scale(1.18) rotate(3deg); box-shadow: 0 0 0 8px rgba(249, 115, 22, 0.25); }
+    100% { transform: scale(1) rotate(0deg); }
+}
+
+.result-ring-wrap {
+    filter: drop-shadow(0 8px 18px rgba(79, 70, 229, 0.22));
+    animation: modalSpringIn 0.45s cubic-bezier(0.34, 1.35, 0.64, 1) both;
+}
+
+/* Podcast playing subtle animated pulse glow */
+#podcastBar.is-playing {
+    border-color: rgba(99, 102, 241, 0.5);
+    box-shadow:
+        0 18px 42px -10px rgba(79, 70, 229, 0.32),
+        0 0 0 3px rgba(99, 102, 241, 0.14);
+}
+
+#podcastBar.is-playing .podcast-btn.is-play {
+    animation: soundWavePulse 1.3s ease-out infinite;
+}
+
+/* Toast elastic pop */
+.toast {
+    animation: toastSpringIn 0.32s cubic-bezier(0.34, 1.45, 0.64, 1);
+}
+
+@keyframes toastSpringIn {
+    from {
+        opacity: 0;
+        transform: translate(-50%, 16px) scale(0.9);
+    }
+    to {
+        opacity: 1;
+        transform: translate(-50%, 0) scale(1);
+    }
+}
+
+/* Reduced Motion Accessibility Guard */
+@media (prefers-reduced-motion: reduce) {
+    .bg-decoration::after,
+    .card-face::before,
+    .card-back::before,
+    .card.flipped .example-row,
+    .card.flipped #cardMeaning,
+    .floating-fx-pop,
+    .fx-sparkle,
+    .leaderboard-header-btn.xp-glow-pop,
+    .tap-ripple,
+    .icon-btn.theme-spinning svg,
+    .tab-btn.active svg,
+    .modal-backdrop:not(.hidden),
+    .modal-backdrop:not(.hidden) .modal-card,
+    .wrong-item,
+    .history-card,
+    .lb-row,
+    .match-card,
+    .blitz-combo.combo-bump,
+    .result-ring-wrap,
+    #podcastBar.is-playing .podcast-btn.is-play {
+        animation: none !important;
+    }
+
+    .card-face::after,
+    .btn-primary::after,
+    .band-btn.active::after {
+        display: none !important;
+    }
+}

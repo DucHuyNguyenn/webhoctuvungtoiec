@@ -395,6 +395,9 @@ function applyTheme(theme) {
 themeToggle.addEventListener("click", () => {
     const current = document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light";
     applyTheme(current === "dark" ? "light" : "dark");
+    themeToggle.classList.remove("theme-spinning");
+    void themeToggle.offsetWidth;
+    themeToggle.classList.add("theme-spinning");
 });
 
 // --- KHỞI TẠO ỨNG DỤNG ---
@@ -1020,6 +1023,12 @@ function renderCard(animate = true) {
 }
 
 function toggleFlip() {
+    if (cardContainer) {
+        cardContainer.style.setProperty("--tilt-x", "0deg");
+        cardContainer.style.setProperty("--tilt-y", "0deg");
+        cardContainer.style.setProperty("--glare-opacity", "0");
+    }
+    flashcard.classList.remove("is-tilting");
     flashcard.classList.toggle("flipped");
 }
 
@@ -1202,15 +1211,33 @@ function rateCurrentCard(rate) {
     }
 
     const exitClass = rate === "easy" ? "card-exit-right" : rate === "forget" ? "card-exit-left" : "card-exit-up";
-    flashcard.classList.remove("card-enter-spring", "card-exit-right", "card-exit-left", "card-exit-up");
+    const rateStampClass = rate === "easy" ? "is-rating-easy" : rate === "forget" ? "is-rating-forget" : "is-rating-hard";
+    const activeRateBtn = document.querySelector(`.btn-srs[data-rate="${rate}"]`);
+    if (rate === "easy") {
+        spawnSparkleBurst(activeRateBtn || cardContainer, "easy");
+        spawnFloatingFx("✓ Thuộc lòng +5 XP", "fx-easy", cardContainer);
+    } else if (rate === "hard") {
+        spawnFloatingFx("+5 XP", "fx-xp", activeRateBtn || cardContainer);
+    } else {
+        spawnFloatingFx("+5 XP", "fx-xp", activeRateBtn || cardContainer);
+    }
+
+    if (cardContainer) {
+        cardContainer.classList.remove("is-rating-easy", "is-rating-forget", "is-rating-hard");
+        cardContainer.classList.add(rateStampClass);
+    }
+    flashcard.classList.remove("card-enter-spring", "card-exit-right", "card-exit-left", "card-exit-up", "is-tilting");
     flashcard.classList.add(exitClass);
 
     setTimeout(() => {
         flashcard.classList.remove(exitClass);
+        if (cardContainer) {
+            cardContainer.classList.remove("is-rating-easy", "is-rating-forget", "is-rating-hard");
+        }
         currentIndex = (currentIndex + 1) % studyQueue.length;
         renderCard(true);
         isRatingAnimating = false;
-    }, 200);
+    }, 220);
 }
 
 // --- TOUCH SWIPE GESTURES CHO FLASHCARD TRÊN ĐIỆN THOẠI ---
@@ -1591,6 +1618,8 @@ function handleMatchCardClick(side, item, btnEl) {
         speakWord(leftSel.word.word, null);
         recordDailyActivity();
         addXp(8);
+        spawnSparkleBurst(rightSel.el, "easy");
+        spawnFloatingFx("+8 XP", "fx-easy", rightSel.el);
 
         matchingMatchedCount++;
         matchingSelectedLeft = null;
@@ -1961,6 +1990,8 @@ function handleAnswer(clickedBtn, isCorrect, currentWord) {
 
     if (isCorrect) {
         clickedBtn.classList.add("correct");
+        spawnSparkleBurst(clickedBtn, "easy");
+        spawnFloatingFx("+10 XP", "fx-easy", clickedBtn);
     } else {
         clickedBtn.classList.add("wrong");
         allOptionBtns.forEach(b => {
@@ -2090,7 +2121,8 @@ function showQuizResult() {
     const wrong = total - quizScore;
     const pct = total > 0 ? Math.round((quizScore / total) * 100) : 0;
 
-    document.getElementById("resultPercent").textContent = `${pct}%`;
+    const resultPercentEl = document.getElementById("resultPercent");
+    animatePercentCountUp(resultPercentEl, pct);
     document.getElementById("resultCorrectNum").textContent = quizScore;
     document.getElementById("resultWrongNum").textContent = wrong;
 
@@ -2729,8 +2761,8 @@ function recordDailyActivity() {
     if (activeTab === "history") renderStudyHeatmap();
 }
 
-// --- PHÁO GIẤY CHÚC MỪNG (LIGHTWEIGHT 60FPS CANVAS CONFETTI) ---
-function launchConfetti(count = 55) {
+// --- PHÁO GIẤY CHÚC MỪNG (UPGRADED MULTI-SHAPE 60FPS CANVAS CONFETTI) ---
+function launchConfetti(count = 65) {
     if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const canvas = document.createElement("canvas");
     canvas.style.cssText = "position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:999;";
@@ -2739,18 +2771,28 @@ function launchConfetti(count = 55) {
     document.body.appendChild(canvas);
 
     const ctx = canvas.getContext("2d");
-    const colors = ["#6366f1", "#10b981", "#f59e0b", "#0ea5e9", "#ec4899", "#8b5cf6"];
-    const pieces = Array.from({ length: count }, () => ({
-        x: canvas.width * (0.2 + Math.random() * 0.6),
-        y: canvas.height * 0.35 + (Math.random() - 0.5) * 60,
-        vx: (Math.random() - 0.5) * 11,
-        vy: -Math.random() * 11 - 4,
-        size: 5 + Math.random() * 5,
-        rot: Math.random() * Math.PI * 2,
-        vrot: (Math.random() - 0.5) * 0.25,
-        color: colors[Math.floor(Math.random() * colors.length)],
-        life: 1
-    }));
+    const colors = ["#6366f1", "#10b981", "#f59e0b", "#0ea5e9", "#ec4899", "#8b5cf6", "#f43f5e", "#14b8a6"];
+    const shapes = ["ribbon", "circle", "diamond"];
+    const pieces = Array.from({ length: count }, (_, idx) => {
+        const fromLeft = idx % 2 === 0;
+        const spreadX = count >= 60 ? (fromLeft ? canvas.width * 0.16 : canvas.width * 0.84) : canvas.width * (0.25 + Math.random() * 0.5);
+        return {
+            x: spreadX + (Math.random() - 0.5) * 90,
+            y: canvas.height * 0.42 + (Math.random() - 0.5) * 70,
+            vx: count >= 60
+                ? (fromLeft ? (2.5 + Math.random() * 8.5) : -(2.5 + Math.random() * 8.5))
+                : (Math.random() - 0.5) * 12,
+            vy: -Math.random() * 12 - 5,
+            size: 5 + Math.random() * 6,
+            rot: Math.random() * Math.PI * 2,
+            vrot: (Math.random() - 0.5) * 0.28,
+            tiltPhase: Math.random() * Math.PI * 2,
+            tiltSpeed: 0.12 + Math.random() * 0.16,
+            shape: shapes[idx % shapes.length],
+            color: colors[Math.floor(Math.random() * colors.length)],
+            life: 1
+        };
+    });
 
     const start = performance.now();
     function tick(now) {
@@ -2759,24 +2801,41 @@ function launchConfetti(count = 55) {
         let alive = false;
 
         for (const p of pieces) {
+            p.vx *= 0.992;
             p.x += p.vx;
             p.y += p.vy;
-            p.vy += 0.32;
+            p.vy += 0.31;
             p.rot += p.vrot;
-            p.life = Math.max(0, 1 - elapsed / 1700);
-            if (p.life > 0 && p.y < canvas.height + 20) {
+            p.tiltPhase += p.tiltSpeed;
+            p.life = Math.max(0, 1 - elapsed / 2050);
+            if (p.life > 0 && p.y < canvas.height + 24) {
                 alive = true;
                 ctx.save();
                 ctx.globalAlpha = p.life;
                 ctx.translate(p.x, p.y);
                 ctx.rotate(p.rot);
+                ctx.scale(1, Math.max(0.25, Math.abs(Math.cos(p.tiltPhase))));
                 ctx.fillStyle = p.color;
-                ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.65);
+                if (p.shape === "circle") {
+                    ctx.beginPath();
+                    ctx.arc(0, 0, p.size * 0.45, 0, Math.PI * 2);
+                    ctx.fill();
+                } else if (p.shape === "diamond") {
+                    ctx.beginPath();
+                    ctx.moveTo(0, -p.size * 0.6);
+                    ctx.lineTo(p.size * 0.48, 0);
+                    ctx.lineTo(0, p.size * 0.6);
+                    ctx.lineTo(-p.size * 0.48, 0);
+                    ctx.closePath();
+                    ctx.fill();
+                } else {
+                    ctx.fillRect(-p.size / 2, -p.size / 2, p.size * 1.15, p.size * 0.55);
+                }
                 ctx.restore();
             }
         }
 
-        if (alive && elapsed < 1800) {
+        if (alive && elapsed < 2150) {
             requestAnimationFrame(tick);
         } else {
             canvas.remove();
@@ -2784,6 +2843,150 @@ function launchConfetti(count = 55) {
     }
     requestAnimationFrame(tick);
 }
+
+// --- KINETIC MOTION ENGINE v5 (FLOATING XP, SPARKLES, 3D TILT, RIPPLE, COUNT-UP) ---
+const prefersReducedMotion = () =>
+    Boolean(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+
+function spawnFloatingFx(text, variant = "fx-xp", anchorEl = null) {
+    if (prefersReducedMotion()) return;
+    const el = document.createElement("div");
+    el.className = `floating-fx-pop ${variant}`;
+    el.textContent = text;
+    let x = window.innerWidth / 2;
+    let y = Math.min(window.innerHeight * 0.42, 320);
+    if (anchorEl && typeof anchorEl.getBoundingClientRect === "function") {
+        const rect = anchorEl.getBoundingClientRect();
+        if (rect.width > 0 && rect.height > 0) {
+            x = rect.left + rect.width / 2;
+            y = rect.top + Math.min(rect.height * 0.35, 28);
+        }
+    }
+    el.style.left = `${Math.max(56, Math.min(window.innerWidth - 56, x))}px`;
+    el.style.top = `${Math.max(48, y)}px`;
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), 960);
+}
+
+function spawnSparkleBurst(anchorEl = null, preset = "easy") {
+    if (prefersReducedMotion()) return;
+    let cx = window.innerWidth / 2;
+    let cy = window.innerHeight * 0.45;
+    if (anchorEl && typeof anchorEl.getBoundingClientRect === "function") {
+        const rect = anchorEl.getBoundingClientRect();
+        if (rect.width > 0 && rect.height > 0) {
+            cx = rect.left + rect.width / 2;
+            cy = rect.top + rect.height / 2;
+        }
+    }
+    const palette = preset === "easy"
+        ? ["#10b981", "#34d399", "#0ea5e9", "#fbbf24", "#6366f1"]
+        : ["#f59e0b", "#f97316", "#ec4899", "#6366f1", "#38bdf8"];
+
+    const count = 10;
+    for (let i = 0; i < count; i++) {
+        const dot = document.createElement("span");
+        dot.className = "fx-sparkle";
+        const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.35;
+        const dist = 34 + Math.random() * 34;
+        dot.style.left = `${cx}px`;
+        dot.style.top = `${cy}px`;
+        dot.style.background = palette[i % palette.length];
+        dot.style.setProperty("--dx", `${Math.cos(angle) * dist}px`);
+        dot.style.setProperty("--dy", `${Math.sin(angle) * dist}px`);
+        document.body.appendChild(dot);
+        setTimeout(() => dot.remove(), 660);
+    }
+}
+
+function animatePercentCountUp(el, targetPct) {
+    if (!el) return;
+    const goal = Math.max(0, Math.min(100, Math.round(Number(targetPct) || 0)));
+    if (prefersReducedMotion() || goal === 0) {
+        el.textContent = `${goal}%`;
+        return;
+    }
+    const start = performance.now();
+    const duration = 680;
+    function step(now) {
+        const t = Math.min(1, (now - start) / duration);
+        const eased = 1 - Math.pow(1 - t, 3);
+        el.textContent = `${Math.round(goal * eased)}%`;
+        if (t < 1) requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+}
+
+// Mount Swipe/Rate Stamp Badges + Interactive 3D Pointer Tilt & Specular Glare on Flashcard
+(() => {
+    if (!cardContainer || !flashcard) return;
+    const stamps = [
+        { cls: "stamp-easy", text: "THUỘC LÒNG ✓" },
+        { cls: "stamp-forget", text: "ÔN LẠI ↺" },
+        { cls: "stamp-hard", text: "HƠI NHỚ ~" }
+    ];
+    stamps.forEach(s => {
+        if (!cardContainer.querySelector(`.${s.cls}`)) {
+            const badge = document.createElement("div");
+            badge.className = `card-swipe-stamp ${s.cls}`;
+            badge.setAttribute("aria-hidden", "true");
+            badge.textContent = s.text;
+            cardContainer.appendChild(badge);
+        }
+    });
+
+    const isFinePointer = window.matchMedia && window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+    if (!isFinePointer) return;
+
+    let tiltRaf = null;
+    cardContainer.addEventListener("pointermove", (e) => {
+        if (prefersReducedMotion() || isRatingAnimating || flashcard.classList.contains("flipped") || flashcard.classList.contains("is-dragging")) {
+            return;
+        }
+        const rect = cardContainer.getBoundingClientRect();
+        const px = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+        const py = Math.max(0, Math.min(1, (e.clientY - rect.top) / rect.height));
+        const tiltY = (px - 0.5) * 11;
+        const tiltX = (0.5 - py) * 9;
+
+        if (tiltRaf) cancelAnimationFrame(tiltRaf);
+        tiltRaf = requestAnimationFrame(() => {
+            flashcard.classList.add("is-tilting");
+            cardContainer.style.setProperty("--tilt-x", `${tiltX.toFixed(2)}deg`);
+            cardContainer.style.setProperty("--tilt-y", `${tiltY.toFixed(2)}deg`);
+            cardContainer.style.setProperty("--glare-x", `${(px * 100).toFixed(1)}%`);
+            cardContainer.style.setProperty("--glare-y", `${(py * 100).toFixed(1)}%`);
+            cardContainer.style.setProperty("--glare-opacity", "1");
+        });
+    });
+
+    cardContainer.addEventListener("pointerleave", () => {
+        if (tiltRaf) cancelAnimationFrame(tiltRaf);
+        flashcard.classList.remove("is-tilting");
+        cardContainer.style.setProperty("--tilt-x", "0deg");
+        cardContainer.style.setProperty("--tilt-y", "0deg");
+        cardContainer.style.setProperty("--glare-opacity", "0");
+    });
+})();
+
+// Global Tactile Press Ripple on Interactive Buttons
+document.addEventListener("pointerdown", (e) => {
+    if (prefersReducedMotion()) return;
+    const btn = e.target.closest(".btn-primary, .btn-srs, .band-btn, .option-btn, .tab-btn, .match-card");
+    if (!btn || btn.disabled) return;
+    const rect = btn.getBoundingClientRect();
+    if (rect.width < 12 || rect.height < 12) return;
+    btn.classList.add("ripple-host");
+    const size = Math.max(rect.width, rect.height) * 0.9;
+    const ripple = document.createElement("span");
+    ripple.className = "tap-ripple";
+    ripple.style.width = `${size}px`;
+    ripple.style.height = `${size}px`;
+    ripple.style.left = `${e.clientX - rect.left}px`;
+    ripple.style.top = `${e.clientY - rect.top}px`;
+    btn.appendChild(ripple);
+    setTimeout(() => ripple.remove(), 550);
+});
 
 // --- THỐNG KÊ SRS 4 CHỈ SỐ & BẢN ĐỒ NHIỆT 28 NGÀY ---
 function getHeatmapLevelClass(count) {
@@ -4147,6 +4350,11 @@ function addXp(delta) {
         localStorage.setItem(XP_KEY, String(userXp));
     } catch {}
     updateHeaderXpUI();
+    if (openLeaderboardBtn) {
+        openLeaderboardBtn.classList.remove("xp-glow-pop");
+        void openLeaderboardBtn.offsetWidth;
+        openLeaderboardBtn.classList.add("xp-glow-pop");
+    }
 
     const nextLvl = getLevelInfo(userXp);
     if (nextLvl.current.level > prevLvl.current.level) {
@@ -4568,6 +4776,9 @@ if (testStarredBtn) {
 const PODCAST_SPEEDS = [0.75, 1.0, 1.2];
 
 function updatePodcastControlsUI() {
+    if (podcastBar) {
+        podcastBar.classList.toggle("is-playing", isPodcastPlaying);
+    }
     if (podcastPlayPauseBtn) {
         podcastPlayPauseBtn.textContent = isPodcastPlaying ? "⏸" : "▶";
         podcastPlayPauseBtn.setAttribute("aria-label", isPodcastPlaying ? "Tạm dừng Podcast" : "Phát Podcast");
@@ -4804,10 +5015,13 @@ function updateBlitzUI() {
     }
     if (blitzComboEl) {
         if (blitzCombo >= 2) {
-            blitzComboEl.classList.remove("hidden");
+            blitzComboEl.classList.remove("hidden", "combo-bump");
+            void blitzComboEl.offsetWidth;
             blitzComboEl.textContent = `🔥 Combo x${getBlitzMultiplier(blitzCombo)}`;
+            blitzComboEl.classList.add("combo-bump");
         } else {
             blitzComboEl.classList.add("hidden");
+            blitzComboEl.classList.remove("combo-bump");
         }
     }
     if (blitzBestEl) {
@@ -4854,7 +5068,7 @@ function finishBlitzQuiz() {
     const titleEl = document.getElementById("resultTitle");
     const ringEl = document.getElementById("resultRingCircle");
 
-    if (resultPercentEl) resultPercentEl.textContent = `${pct}%`;
+    if (resultPercentEl) animatePercentCountUp(resultPercentEl, pct);
     if (resultCorrectEl) resultCorrectEl.textContent = String(blitzCorrectCount);
     if (resultWrongEl) resultWrongEl.textContent = String(wrong);
     if (titleEl) titleEl.textContent = isNewBest ? "🏆 Kỷ lục Blitz mới!" : "⚡ Hết giờ Speed Run Blitz!";
