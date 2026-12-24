@@ -77,6 +77,17 @@ async function ensureDatabaseReady() {
                 const schemaPath = path.join(__dirname, "..", "database", "schema.sql");
                 const schemaSql = fs.readFileSync(schemaPath, "utf8");
                 await db.query(schemaSql);
+            } else {
+                const colCheck = await db.query(`
+                    SELECT column_name
+                    FROM information_schema.columns
+                    WHERE table_name = 'vocab' AND column_name = 'examples'
+                `);
+                if (colCheck.rowCount === 0) {
+                    await db.query(
+                        `ALTER TABLE vocab ADD COLUMN IF NOT EXISTS examples JSONB NOT NULL DEFAULT '[]'::jsonb`
+                    );
+                }
             }
 
             const counts = await db.query(`
@@ -86,6 +97,14 @@ async function ensureDatabaseReady() {
             `);
             if (counts.rows[0].vocab_count === 0) {
                 await seedFromVocabJson(db);
+            }
+            const missingRes = await db.query(`
+                SELECT COUNT(*)::int AS missing
+                FROM vocab
+                WHERE jsonb_array_length(COALESCE(examples, '[]'::jsonb)) = 0
+            `);
+            if ((missingRes.rows[0]?.missing || 0) > 0) {
+                await backfillExamplesFromVocabJson(db);
             }
             if (counts.rows[0].admin_count === 0) {
                 await ensureDefaultAdmin(db);
@@ -139,21 +158,22 @@ async function seedFromVocabJson(db) {
             const chunk = items.slice(i, i + chunkSize);
             const values = [];
             const placeholders = chunk.map((item, idx) => {
-                const base = idx * 7;
+                const base = idx * 8;
                 values.push(
                     item.word,
                     item.pos || "n",
                     item.ipa || "",
                     item.meaning,
                     item.example || "",
+                    JSON.stringify(item.examples || []),
                     item.level,
                     item.image_url || item.imageUrl || null
                 );
-                return `($${base + 1}, $${base + 2}, $${base + 3}, $${base + 4}, $${base + 5}, $${base + 6}, $${base + 7})`;
+                return `($${base + 1}, $${base + 2}, $${base + 3}, $${base + 4}, $${base + 5}, $${base + 6}::jsonb, $${base + 7}, $${base + 8})`;
             });
 
             await client.query(
-                `INSERT INTO vocab (word, pos, ipa, meaning, example, level, image_url)
+                `INSERT INTO vocab (word, pos, ipa, meaning, example, examples, level, image_url)
                  VALUES ${placeholders.join(", ")}
                  ON CONFLICT (LOWER(word), level) DO NOTHING`,
                 values
@@ -169,9 +189,67 @@ async function seedFromVocabJson(db) {
     }
 }
 
+async function backfillExamplesFromVocabJson(db) {
+    const vocabPath = path.join(__dirname, "..", "data", "vocab.json");
+    if (!fs.existsSync(vocabPath)) return 0;
+
+    const raw = fs.readFileSync(vocabPath, "utf8");
+    const items = JSON.parse(raw);
+    if (!Array.isArray(items) || items.length === 0) return 0;
+
+    const itemsWithExamples = items.filter(
+        (item) =>
+            item &&
+            item.word &&
+            item.level &&
+            Array.isArray(item.examples) &&
+            item.examples.length > 0
+    );
+    if (itemsWithExamples.length === 0) return 0;
+
+    const client = await db.connect();
+    let updatedTotal = 0;
+    try {
+        await client.query("BEGIN");
+        const chunkSize = 200;
+        for (let i = 0; i < itemsWithExamples.length; i += chunkSize) {
+            const chunk = itemsWithExamples.slice(i, i + chunkSize);
+            const values = [];
+            const placeholders = chunk.map((item, idx) => {
+                const base = idx * 3;
+                values.push(
+                    String(item.word),
+                    String(item.level),
+                    JSON.stringify(item.examples)
+                );
+                return `($${base + 1}::text, $${base + 2}::text, $${base + 3}::jsonb)`;
+            });
+
+            const res = await client.query(
+                `UPDATE vocab
+                 SET examples = v.examples
+                 FROM (VALUES ${placeholders.join(", ")}) AS v(word, level, examples)
+                 WHERE LOWER(vocab.word) = LOWER(v.word)
+                   AND vocab.level = v.level
+                   AND jsonb_array_length(COALESCE(vocab.examples, '[]'::jsonb)) = 0`,
+                values
+            );
+            updatedTotal += res.rowCount || 0;
+        }
+        await client.query("COMMIT");
+        return updatedTotal;
+    } catch (err) {
+        await client.query("ROLLBACK");
+        throw err;
+    } finally {
+        client.release();
+    }
+}
+
 module.exports = {
     getPool,
     getConnectionString,
     ensureDatabaseReady,
-    seedFromVocabJson
+    seedFromVocabJson,
+    backfillExamplesFromVocabJson
 };

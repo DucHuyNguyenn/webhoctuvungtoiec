@@ -133,7 +133,7 @@ module.exports = async function handler(req, res) {
 
                 params.push(limit, offset);
                 const listRes = await db.query(
-                    `SELECT v.id, v.word, v.pos, v.ipa, v.meaning, v.example, v.level, v.image_url, v.created_at,
+                    `SELECT v.id, v.word, v.pos, v.ipa, v.meaning, v.example, v.examples, v.level, v.image_url, v.created_at,
                             u.username AS created_by_username
                      FROM vocab v
                      LEFT JOIN users u ON u.id = v.created_by

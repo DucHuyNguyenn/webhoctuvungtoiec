@@ -24,6 +24,7 @@ CREATE TABLE IF NOT EXISTS vocab (
     ipa VARCHAR(120) NOT NULL DEFAULT '',
     meaning TEXT NOT NULL,
     example TEXT NOT NULL DEFAULT '',
+    examples JSONB NOT NULL DEFAULT '[]'::jsonb,
     level VARCHAR(20) NOT NULL CHECK (level IN ('500-600', '600-700', '700-800', '800-900')),
     image_url TEXT DEFAULT NULL,
     created_by INTEGER REFERENCES users(id) ON DELETE SET NULL,
@@ -31,6 +32,7 @@ CREATE TABLE IF NOT EXISTS vocab (
 );
 
 ALTER TABLE vocab ADD COLUMN IF NOT EXISTS created_by INTEGER REFERENCES users(id) ON DELETE SET NULL;
+ALTER TABLE vocab ADD COLUMN IF NOT EXISTS examples JSONB NOT NULL DEFAULT '[]'::jsonb;
 
 -- Tránh trùng từ trong cùng mốc điểm (không phân biệt hoa/thường)
 CREATE UNIQUE INDEX IF NOT EXISTS vocab_word_level_unique_idx

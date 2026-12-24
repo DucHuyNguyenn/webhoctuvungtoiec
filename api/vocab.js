@@ -4,6 +4,26 @@ const { getAuthUser } = require("./_auth");
 const VALID_LEVELS = new Set(["500-600", "600-700", "700-800", "800-900"]);
 const MAX_IMAGE_LENGTH = 500 * 1024; // ~500KB base64 hoặc URL
 
+function normalizeExamples(rawExamples, fallbackExample) {
+    if (Array.isArray(rawExamples)) {
+        const cleaned = rawExamples
+            .map((item) => {
+                if (!item) return null;
+                if (typeof item === "string") {
+                    const en = item.trim();
+                    return en ? { en, vi: "" } : null;
+                }
+                const en = String(item.en || "").trim();
+                const vi = String(item.vi || "").trim();
+                return en ? { en, vi } : null;
+            })
+            .filter(Boolean)
+            .slice(0, 10);
+        if (cleaned.length > 0) return cleaned;
+    }
+    return fallbackExample ? [{ en: fallbackExample, vi: "" }] : [];
+}
+
 function setCors(res) {
     res.setHeader("Access-Control-Allow-Origin", "*");
     res.setHeader("Access-Control-Allow-Methods", "GET, POST, PUT, PATCH, DELETE, OPTIONS");
@@ -67,7 +87,7 @@ module.exports = async function handler(req, res) {
             let result;
             if (level && VALID_LEVELS.has(level)) {
                 result = await db.query(
-                    `SELECT id, word, pos, ipa, meaning, example, level, image_url, created_at
+                    `SELECT id, word, pos, ipa, meaning, example, examples, level, image_url, created_at
                      FROM vocab
                      WHERE level = $1
                      ORDER BY id ASC`,
@@ -75,7 +95,7 @@ module.exports = async function handler(req, res) {
                 );
             } else {
                 result = await db.query(
-                    `SELECT id, word, pos, ipa, meaning, example, level, image_url, created_at
+                    `SELECT id, word, pos, ipa, meaning, example, examples, level, image_url, created_at
                      FROM vocab
                      ORDER BY id ASC`
                 );
@@ -114,12 +134,14 @@ module.exports = async function handler(req, res) {
                     const p = String(item.pos || "n").trim().slice(0, 30) || "n";
                     const ip = String(item.ipa || "").trim().slice(0, 120);
                     const m = String(item.meaning || "").trim();
-                    const ex = String(item.example || "").trim();
+                    const exRaw = String(item.example || "").trim();
+                    const examples = normalizeExamples(item.examples, exRaw);
+                    const ex = exRaw || (examples[0] ? examples[0].en : "");
                     const lv = VALID_LEVELS.has(String(item.level || "").trim())
                         ? String(item.level).trim()
                         : "500-600";
                     if (w && m && w.length <= 120) {
-                        cleanItems.push({ word: w, pos: p, ipa: ip, meaning: m, example: ex, level: lv });
+                        cleanItems.push({ word: w, pos: p, ipa: ip, meaning: m, example: ex, examples, level: lv });
                     }
                 }
 
@@ -133,11 +155,11 @@ module.exports = async function handler(req, res) {
                     await client.query("BEGIN");
                     for (const it of cleanItems) {
                         const r = await client.query(
-                            `INSERT INTO vocab (word, pos, ipa, meaning, example, level, image_url, created_by)
-                             VALUES ($1, $2, $3, $4, $5, $6, NULL, $7)
+                            `INSERT INTO vocab (word, pos, ipa, meaning, example, examples, level, image_url, created_by)
+                             VALUES ($1, $2, $3, $4, $5, $6::jsonb, $7, NULL, $8)
                              ON CONFLICT (LOWER(word), level) DO NOTHING
                              RETURNING id`,
-                            [it.word, it.pos, it.ipa, it.meaning, it.example, it.level, authUser.id]
+                            [it.word, it.pos, it.ipa, it.meaning, it.example, JSON.stringify(it.examples), it.level, authUser.id]
                         );
                         if (r.rowCount > 0) insertedCount++;
                     }
@@ -160,7 +182,9 @@ module.exports = async function handler(req, res) {
             const pos = String(body.pos || "n").trim() || "n";
             const ipa = String(body.ipa || "").trim();
             const meaning = String(body.meaning || "").trim();
-            const example = String(body.example || "").trim();
+            const exampleRaw = String(body.example || "").trim();
+            const examples = normalizeExamples(body.examples, exampleRaw);
+            const example = exampleRaw || (examples[0] ? examples[0].en : "");
             const level = String(body.level || "500-600").trim();
             const imageUrlRaw = body.image_url !== undefined ? body.image_url : body.imageUrl;
             const image_url = imageUrlRaw ? String(imageUrlRaw).trim() : null;
@@ -188,10 +212,10 @@ module.exports = async function handler(req, res) {
             }
 
             const insertRes = await db.query(
-                `INSERT INTO vocab (word, pos, ipa, meaning, example, level, image_url, created_by)
-                 VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
-                 RETURNING id, word, pos, ipa, meaning, example, level, image_url, created_by, created_at`,
-                [word, pos, ipa, meaning, example, level, image_url, authUser.id]
+                `INSERT INTO vocab (word, pos, ipa, meaning, example, examples, level, image_url, created_by)
+                 VALUES ($1, $2, $3, $4, $5, $6::jsonb, $7, $8, $9)
+                 RETURNING id, word, pos, ipa, meaning, example, examples, level, image_url, created_by, created_at`,
+                [word, pos, ipa, meaning, example, JSON.stringify(examples), level, image_url, authUser.id]
             );
 
             return res.status(201).json({
@@ -219,7 +243,9 @@ module.exports = async function handler(req, res) {
             const pos = String(body.pos || "n").trim() || "n";
             const ipa = String(body.ipa || "").trim();
             const meaning = String(body.meaning || "").trim();
-            const example = String(body.example || "").trim();
+            const exampleRaw = String(body.example || "").trim();
+            const examples = normalizeExamples(body.examples, exampleRaw);
+            const example = exampleRaw || (examples[0] ? examples[0].en : "");
             const level = String(body.level || "500-600").trim();
             const imageUrlRaw = body.image_url !== undefined ? body.image_url : body.imageUrl;
             const image_url = imageUrlRaw ? String(imageUrlRaw).trim() : null;
@@ -239,10 +265,10 @@ module.exports = async function handler(req, res) {
 
             const updRes = await db.query(
                 `UPDATE vocab
-                 SET word = $1, pos = $2, ipa = $3, meaning = $4, example = $5, level = $6, image_url = $7
-                 WHERE id = $8
-                 RETURNING id, word, pos, ipa, meaning, example, level, image_url, created_by, created_at`,
-                [word, pos, ipa, meaning, example, level, image_url, id]
+                 SET word = $1, pos = $2, ipa = $3, meaning = $4, example = $5, examples = $6::jsonb, level = $7, image_url = $8
+                 WHERE id = $9
+                 RETURNING id, word, pos, ipa, meaning, example, examples, level, image_url, created_by, created_at`,
+                [word, pos, ipa, meaning, example, JSON.stringify(examples), level, image_url, id]
             );
             if (updRes.rowCount === 0) {
                 return res.status(404).json({ error: "Không tìm thấy từ vựng cần sửa." });

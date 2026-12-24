@@ -1113,6 +1113,19 @@ main {
     font-style: italic;
 }
 
+.feedback-example-en {
+    display: block;
+}
+
+.feedback-example-vi {
+    display: block;
+    font-style: normal;
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    margin-top: 3px;
+    line-height: 1.4;
+}
+
 /* Quiz Result */
 .quiz-result {
     padding: 28px 22px;
@@ -4440,5 +4453,216 @@ a,
     .quick-dict-item {
         padding: 10px;
         gap: 8px;
+    }
+}
+
+/* =========================================================
+   BILINGUAL 3-EXAMPLE FLASHCARD LIST & SCROLL POLISH
+   ========================================================= */
+.card-back .card-center {
+    min-height: 0;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
+    padding-right: 2px;
+}
+
+.card-back .example-box {
+    width: 100%;
+    padding: 10px 12px;
+}
+
+.example-empty {
+    font-size: 0.86rem;
+    color: var(--text-muted);
+}
+
+.example-item-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    max-height: 164px;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
+    padding-right: 2px;
+    font-style: normal;
+}
+
+.example-item-list::-webkit-scrollbar,
+.card-back .card-center::-webkit-scrollbar {
+    width: 4px;
+}
+
+.example-item-list::-webkit-scrollbar-thumb,
+.card-back .card-center::-webkit-scrollbar-thumb {
+    background: var(--border-strong);
+    border-radius: 99px;
+}
+
+.example-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 7px 9px;
+    border-radius: 10px;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+[data-theme="dark"] .example-row {
+    background: rgba(15, 23, 42, 0.45);
+    border-color: rgba(148, 163, 184, 0.16);
+}
+
+.example-num {
+    flex-shrink: 0;
+    width: 20px;
+    height: 20px;
+    margin-top: 1px;
+    border-radius: 99px;
+    background: var(--brand-50);
+    color: var(--brand-700);
+    border: 1px solid var(--brand-100);
+    font-size: 0.72rem;
+    font-weight: 800;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+[data-theme="dark"] .example-num {
+    background: rgba(99, 102, 241, 0.22);
+    color: #c7d2fe;
+    border-color: rgba(129, 140, 248, 0.35);
+}
+
+.example-row-body {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.example-en-line {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 6px;
+}
+
+.example-en-text {
+    flex: 1;
+    min-width: 0;
+    font-size: 0.86rem;
+    font-weight: 600;
+    line-height: 1.42;
+    color: var(--text-primary);
+    overflow-wrap: anywhere;
+    word-break: break-word;
+}
+
+.example-vi {
+    font-size: 0.79rem;
+    font-weight: 500;
+    line-height: 1.38;
+    color: var(--text-secondary);
+    overflow-wrap: anywhere;
+    word-break: break-word;
+}
+
+[data-theme="dark"] .example-vi {
+    color: #94a3b8;
+}
+
+.example-mini-speak {
+    flex-shrink: 0;
+    width: 26px;
+    height: 26px;
+    padding: 0;
+    border-radius: 8px;
+    border: 1px solid var(--brand-100);
+    background: var(--brand-50);
+    color: var(--brand-600);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    touch-action: manipulation;
+    transition: background-color 0.15s ease, color 0.15s ease, transform 0.12s ease, border-color 0.15s ease;
+}
+
+.example-mini-speak:hover {
+    background: var(--brand-600);
+    color: #ffffff;
+    border-color: var(--brand-600);
+}
+
+.example-mini-speak:active {
+    transform: scale(0.94);
+}
+
+.example-mini-speak.speaking {
+    background: var(--brand-600);
+    color: #ffffff;
+    border-color: var(--brand-600);
+    box-shadow: 0 0 0 3px var(--brand-100);
+}
+
+[data-theme="dark"] .example-mini-speak {
+    background: rgba(99, 102, 241, 0.2);
+    border-color: rgba(129, 140, 248, 0.32);
+    color: #a5b4fc;
+}
+
+[data-theme="dark"] .example-mini-speak:hover,
+[data-theme="dark"] .example-mini-speak.speaking {
+    background: var(--brand-600);
+    border-color: var(--brand-500);
+    color: #ffffff;
+}
+
+@media (max-width: 768px) {
+    .card-back .card-center {
+        min-height: 0;
+        overflow-y: auto;
+        -webkit-overflow-scrolling: touch;
+        overscroll-behavior: contain;
+    }
+
+    .example-item-list {
+        max-height: none;
+        overflow-y: visible;
+        gap: 6px;
+    }
+
+    .card-back .example-box {
+        padding: 9px 10px;
+    }
+
+    .example-row {
+        padding: 6px 8px;
+        gap: 7px;
+    }
+
+    .example-num {
+        width: 18px;
+        height: 18px;
+        font-size: 0.68rem;
+    }
+
+    .example-en-text {
+        font-size: 0.82rem;
+    }
+
+    .example-vi {
+        font-size: 0.76rem;
+    }
+
+    .example-mini-speak {
+        width: 28px;
+        height: 28px;
     }
 }

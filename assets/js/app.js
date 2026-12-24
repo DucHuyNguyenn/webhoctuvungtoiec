@@ -699,6 +699,90 @@ exitWrongPracticeBtn.addEventListener("click", () => {
 });
 
 // --- PHẦN FLASHCARD ---
+function getWordExamples(wordObj) {
+    if (!wordObj) return [];
+    if (Array.isArray(wordObj.examples) && wordObj.examples.length > 0) {
+        const cleaned = wordObj.examples
+            .map((ex) => {
+                if (!ex) return null;
+                if (typeof ex === "string") {
+                    const en = ex.trim();
+                    return en ? { en, vi: "" } : null;
+                }
+                const en = String(ex.en || "").trim();
+                const vi = String(ex.vi || "").trim();
+                return en ? { en, vi } : null;
+            })
+            .filter(Boolean);
+        if (cleaned.length > 0) return cleaned;
+    }
+    const single = String(wordObj.example || "").trim();
+    return single ? [{ en: single, vi: "" }] : [];
+}
+
+function renderCardExamples(container, wordObj) {
+    if (!container) return;
+    container.textContent = "";
+    const examples = getWordExamples(wordObj);
+    if (examples.length === 0) {
+        const empty = document.createElement("span");
+        empty.className = "example-empty";
+        empty.textContent = "Chưa có câu ví dụ.";
+        container.appendChild(empty);
+        return;
+    }
+
+    const list = document.createElement("div");
+    list.className = "example-item-list";
+
+    examples.forEach((ex, idx) => {
+        const row = document.createElement("div");
+        row.className = "example-row";
+
+        const num = document.createElement("span");
+        num.className = "example-num";
+        num.textContent = String(idx + 1);
+
+        const body = document.createElement("div");
+        body.className = "example-row-body";
+
+        const enLine = document.createElement("div");
+        enLine.className = "example-en-line";
+
+        const enText = document.createElement("span");
+        enText.className = "example-en-text";
+        renderHighlightedExample(enText, ex.en, wordObj.word);
+
+        const speakBtn = document.createElement("button");
+        speakBtn.type = "button";
+        speakBtn.className = "example-mini-speak";
+        speakBtn.setAttribute("aria-label", `Nghe câu ví dụ ${idx + 1}`);
+        speakBtn.title = `Nghe câu ví dụ ${idx + 1}`;
+        speakBtn.innerHTML = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path></svg>`;
+        speakBtn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            speakWord(ex.en, speakBtn);
+        });
+
+        enLine.appendChild(enText);
+        enLine.appendChild(speakBtn);
+        body.appendChild(enLine);
+
+        if (ex.vi) {
+            const viEl = document.createElement("div");
+            viEl.className = "example-vi";
+            viEl.textContent = ex.vi;
+            body.appendChild(viEl);
+        }
+
+        row.appendChild(num);
+        row.appendChild(body);
+        list.appendChild(row);
+    });
+
+    container.appendChild(list);
+}
+
 function renderCard(animate = true) {
     if (studyQueue.length === 0) {
         cardWord.textContent = "Chưa có từ vựng";
@@ -728,7 +812,7 @@ function renderCard(animate = true) {
     cardBackWord.textContent = `${wordObj.word} (${wordObj.pos})`;
     cardIpa.textContent = wordObj.ipa || "";
     cardMeaning.textContent = wordObj.meaning;
-    renderHighlightedExample(cardExample, wordObj.example || "Chưa có câu ví dụ.", wordObj.example ? wordObj.word : "");
+    renderCardExamples(cardExample, wordObj);
 
     const imgUrl = wordObj.image_url || wordObj.imageUrl || "";
     if (cardImageWrap && cardImage) {
@@ -783,6 +867,7 @@ cardContainer.addEventListener("click", (e) => {
     if (
         e.target.closest(".audio-btn") ||
         e.target.closest(".mini-audio-btn") ||
+        e.target.closest(".example-mini-speak") ||
         e.target.closest(".audio-controls-row") ||
         e.target.closest(".accent-pill-btn") ||
         e.target.closest(".slow-audio-btn")
@@ -826,7 +911,8 @@ document.getElementById("backAudioBtn").addEventListener("click", (e) => {
 document.getElementById("exampleAudioBtn").addEventListener("click", (e) => {
     e.stopPropagation();
     if (studyQueue[currentIndex]) {
-        speakWord(studyQueue[currentIndex].example, e.currentTarget);
+        const firstEx = getWordExamples(studyQueue[currentIndex])[0];
+        speakWord((firstEx && firstEx.en) || studyQueue[currentIndex].example, e.currentTarget);
     }
 });
 
@@ -927,8 +1013,9 @@ function runAutoPlayStep(token) {
     autoPlayTimer = setTimeout(() => {
         if (!isAutoPlaying || token !== autoPlayToken || activeTab !== "study") return;
         if (flashcard) flashcard.classList.add("flipped");
-        if (wordObj.example) {
-            speakWord(wordObj.example, document.getElementById("exampleAudioBtn"));
+        const firstEx = getWordExamples(wordObj)[0];
+        if (firstEx && firstEx.en) {
+            speakWord(firstEx.en, document.getElementById("exampleAudioBtn"));
         }
 
         autoPlayTimer = setTimeout(() => {
@@ -1315,7 +1402,8 @@ function renderQuestion() {
         if (quizMode === "cloze") {
             if (quizPromptLabel) quizPromptLabel.textContent = `Điền từ còn thiếu: "${current.meaning}"`;
             if (quizWord) {
-                renderClozeSentence(quizWord, current.example, current.word);
+                const clozeEx = (getWordExamples(current)[0] || {}).en || current.example;
+                renderClozeSentence(quizWord, clozeEx, current.word);
                 quizWord.classList.add("quiz-word-cloze");
             }
         } else {
@@ -1407,7 +1495,22 @@ function finalizeQuizAnswer(isCorrect, currentWord) {
     }
 
     feedbackMeaning.textContent = `${currentWord.word} (${currentWord.pos}): ${currentWord.meaning}`;
-    renderHighlightedExample(feedbackExample, currentWord.example || "", currentWord.word);
+    if (feedbackExample) {
+        feedbackExample.textContent = "";
+        const primaryEx = getWordExamples(currentWord)[0];
+        if (primaryEx && primaryEx.en) {
+            const enSpan = document.createElement("span");
+            enSpan.className = "feedback-example-en";
+            renderHighlightedExample(enSpan, primaryEx.en, currentWord.word);
+            feedbackExample.appendChild(enSpan);
+            if (primaryEx.vi) {
+                const viSpan = document.createElement("span");
+                viSpan.className = "feedback-example-vi";
+                viSpan.textContent = primaryEx.vi;
+                feedbackExample.appendChild(viSpan);
+            }
+        }
+    }
 
     const delay = isCorrect ? 1050 : 2100;
     quizAutoTimer = setTimeout(advanceQuiz, delay);
@@ -1733,7 +1836,7 @@ function renderWrongList() {
         card.querySelector(".wrong-word-ipa").textContent = item.ipa;
         card.querySelector(".wrong-times-badge").textContent = `Sai ${item.wrongCount} lần`;
         card.querySelector(".wrong-item-meaning").textContent = item.meaning;
-        card.querySelector(".wrong-item-example").textContent = item.example;
+        card.querySelector(".wrong-item-example").textContent = item.example || (getWordExamples(item)[0] || {}).en || "";
 
         const itemImgUrl = item.image_url || item.imageUrl;
         if (itemImgUrl) {
