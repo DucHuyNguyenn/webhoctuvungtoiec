@@ -336,6 +336,12 @@
                     </button>
                 </div>
 
+                <div class="study-tools-bar" aria-label="Công cụ học nhanh">
+                    <button class="study-tool-btn" id="autoPlayBtn" type="button" title="Tự động phát âm, lật thẻ và chuyển thẻ rảnh tay">▶ Tự phát</button>
+                    <button class="study-tool-btn" id="skipWordBtn" type="button" title="Đánh dấu đã biết để loại khỏi phiên ôn">✓ Đã biết</button>
+                    <button class="study-tool-btn" id="quickDictBtn" type="button" title="Tra nhanh 1.120+ từ & xem từ đã bỏ qua">🔍 Tra từ</button>
+                </div>
+
                 <p class="shortcut-bar" aria-hidden="true">
                     Phím tắt: <kbd>Space</kbd> lật thẻ · <kbd>S</kbd> phát âm · <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd>
                     đánh giá
@@ -354,9 +360,11 @@
                     </div>
                 </div>
 
-                <div class="quiz-mode-switch" role="tablist" aria-label="Kiểu bài kiểm tra">
+                <div class="quiz-mode-switch is-4-modes" role="tablist" aria-label="Kiểu bài kiểm tra">
                     <button class="quiz-mode-btn active" id="quizModeMcq" type="button">Trắc nghiệm</button>
-                    <button class="quiz-mode-btn" id="quizModeDictation" type="button">Nghe & Gõ từ</button>
+                    <button class="quiz-mode-btn" id="quizModeDictation" type="button">Nghe & Gõ</button>
+                    <button class="quiz-mode-btn" id="quizModeCloze" type="button">Điền câu</button>
+                    <button class="quiz-mode-btn" id="quizModeMatching" type="button">Tìm cặp</button>
                 </div>
 
                 <div class="quiz-box" id="quizBox">
@@ -404,6 +412,21 @@
                         </div>
                         <p class="feedback-meaning" id="feedbackMeaning"></p>
                         <p class="feedback-example" id="feedbackExample"></p>
+                    </div>
+                </div>
+
+                <div class="matching-box hidden" id="matchingBox">
+                    <div class="matching-header">
+                        <span class="stat-pill" id="matchingProgress">Vòng 1 · 0/6 cặp</span>
+                        <div class="matching-meta">
+                            <span class="stat-pill" id="matchingTimer">00:00</span>
+                            <span class="stat-pill" id="matchingMistakes">Sai: 0</span>
+                        </div>
+                    </div>
+                    <div class="matching-grid" id="matchingGrid"></div>
+                    <div class="matching-footer">
+                        <button class="btn-primary hidden" id="matchingNextBtn" type="button">Vòng tiếp theo →</button>
+                        <button class="btn-secondary" id="matchingRestartBtn" type="button">Chơi lại</button>
                     </div>
                 </div>
 
@@ -497,6 +520,23 @@
 
             <!-- LỊCH SỬ PHIÊN HỌC -->
             <section id="historyView" class="view-section hidden">
+                <div class="wrong-header-card heatmap-card" id="studyHeatmapCard">
+                    <div class="wrong-header-top">
+                        <div>
+                            <h2>Thống kê ôn tập & Chuỗi hoạt động</h2>
+                            <p class="wrong-sub">Tổng hợp tiến độ 28 ngày gần nhất (phong cách Study4)</p>
+                        </div>
+                        <span class="history-pill is-mastered" id="heatmapTotalPill">0 lượt học</span>
+                    </div>
+                    <div class="srs-summary-4">
+                        <div class="srs-stat-mini"><span class="srs-mini-lbl">Tổng từ</span><strong id="srsStatTotal">0</strong></div>
+                        <div class="srs-stat-mini"><span class="srs-mini-lbl">Đã học</span><strong id="srsStatStudied">0</strong></div>
+                        <div class="srs-stat-mini is-good"><span class="srs-mini-lbl">Đã nhớ</span><strong id="srsStatMastered">0</strong></div>
+                        <div class="srs-stat-mini is-due"><span class="srs-mini-lbl">Cần ôn</span><strong id="srsStatDue">0</strong></div>
+                    </div>
+                    <div class="activity-heatmap" id="activityHeatmap" aria-label="Biểu đồ hoạt động 28 ngày"></div>
+                </div>
+
                 <div class="wrong-header-card history-header-card">
                     <div class="wrong-header-top">
                         <div>
@@ -688,6 +728,45 @@
                     <button type="submit" class="btn-primary" id="submitFeedbackBtn">Gửi góp ý</button>
                 </div>
             </form>
+        </div>
+    </div>
+
+    <!-- MODAL TRA TỪ NHANH & TỪ ĐÃ BỎ QUA -->
+    <div class="modal-backdrop hidden" id="quickDictModal" role="dialog" aria-modal="true" aria-labelledby="quickDictModalTitle">
+        <div class="modal-card quick-dict-modal-card">
+            <div class="modal-header">
+                <div>
+                    <h2 id="quickDictModalTitle">Tra từ nhanh & Từ đã bỏ qua</h2>
+                    <p class="modal-sub">Tìm kiếm trong kho 1.120+ từ TOEIC hoặc khôi phục từ đã đánh dấu đã biết</p>
+                </div>
+                <button class="icon-btn" id="closeQuickDictBtn" type="button" aria-label="Đóng hộp thoại">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                        stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M18 6 6 18M6 6l12 12" />
+                    </svg>
+                </button>
+            </div>
+
+            <div class="dict-tabs" role="tablist" aria-label="Chế độ tra cứu">
+                <button class="dict-tab active" id="dictTabSearch" type="button" role="tab" aria-selected="true">Tra từ (1.120+)</button>
+                <button class="dict-tab" id="dictTabSkipped" type="button" role="tab" aria-selected="false">
+                    Từ đã bỏ qua <span class="chip-count" id="skippedCountBadge">0</span>
+                </button>
+            </div>
+
+            <div class="dict-panel" id="dictPanelSearch" role="tabpanel">
+                <div class="dict-search-wrap">
+                    <input id="quickDictInput" type="search" placeholder="Gõ từ tiếng Anh hoặc nghĩa tiếng Việt..." autocomplete="off" />
+                </div>
+                <div class="quick-dict-list" id="quickDictList"></div>
+            </div>
+
+            <div class="dict-panel hidden" id="dictPanelSkipped" role="tabpanel">
+                <div class="quick-dict-list" id="skippedWordsList"></div>
+                <div class="modal-actions">
+                    <button class="btn-secondary" id="restoreAllSkippedBtn" type="button">Khôi phục tất cả</button>
+                </div>
+            </div>
         </div>
     </div>
 

@@ -666,3 +666,208 @@
     font-weight: 800;
     color: var(--text-primary);
 }
+
+/* =========================================================
+   PRO ADMIN VOCAB MANAGER
+   ========================================================= */
+.vocab-head-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.admin-vocab-toolbar .filter-chip {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    white-space: nowrap;
+}
+
+.vocab-bulk-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    padding: 10px 14px;
+    margin-bottom: 12px;
+    border-radius: var(--radius-md);
+    background: var(--brand-50);
+    border: 1px solid var(--brand-100);
+}
+
+.vocab-bulk-bar.hidden {
+    display: none;
+}
+
+[data-theme="dark"] .vocab-bulk-bar {
+    background: rgba(99, 102, 241, 0.14);
+    border-color: rgba(129, 140, 248, 0.28);
+}
+
+.bulk-select-all {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.84rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    cursor: pointer;
+    user-select: none;
+}
+
+.bulk-select-all input[type="checkbox"],
+.vocab-card-check {
+    width: 17px;
+    height: 17px;
+    flex-shrink: 0;
+    accent-color: var(--brand-600);
+    cursor: pointer;
+}
+
+.vocab-thumb {
+    width: 48px;
+    height: 48px;
+    border-radius: var(--radius-sm);
+    object-fit: cover;
+    flex-shrink: 0;
+    border: 1px solid var(--border-subtle);
+    background: var(--bg-surface-soft);
+}
+
+[data-theme="dark"] .vocab-thumb {
+    border-color: var(--border-strong);
+    background: var(--bg-surface);
+}
+
+.vocab-example-preview {
+    font-size: 0.78rem;
+    color: var(--text-secondary);
+    margin-top: 4px;
+    font-style: italic;
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+}
+
+.vocab-audio-mini {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    height: 26px;
+    padding: 0;
+    border-radius: 50%;
+    border: 1px solid var(--border-strong);
+    background: var(--bg-surface-soft);
+    color: var(--brand-600);
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease, transform 0.16s ease;
+}
+
+.vocab-audio-mini:hover {
+    background: var(--brand-50);
+    border-color: var(--brand-500);
+    color: var(--brand-700);
+    transform: scale(1.05);
+}
+
+[data-theme="dark"] .vocab-audio-mini {
+    background: var(--bg-surface);
+    border-color: var(--border-strong);
+    color: var(--brand-500);
+}
+
+[data-theme="dark"] .vocab-audio-mini:hover {
+    background: var(--brand-100);
+    color: var(--brand-700);
+}
+
+.vocab-meta-line {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-top: 5px;
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: var(--text-muted);
+}
+
+[data-theme="dark"] .vocab-meta-line {
+    color: var(--text-secondary);
+}
+
+.bulk-import-label-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.bulk-import-textarea {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.82rem;
+    line-height: 1.55;
+    min-height: 165px;
+    resize: vertical;
+}
+
+[data-theme="dark"] .bulk-import-textarea {
+    background: var(--bg-canvas);
+    border-color: var(--border-strong);
+    color: var(--text-primary);
+}
+
+@media (max-width: 860px) {
+    .vocab-card-check {
+        width: 20px;
+        height: 20px;
+    }
+
+    .vocab-audio-mini {
+        width: 32px;
+        height: 32px;
+    }
+}
+
+@media (max-width: 520px) {
+    .vocab-head-actions {
+        width: 100%;
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+    }
+
+    .vocab-head-actions .btn-primary {
+        grid-column: 1 / -1;
+    }
+
+    .admin-vocab-toolbar .filter-chip {
+        min-height: 42px;
+        flex: 1 1 auto;
+    }
+
+    .vocab-bulk-bar {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 8px;
+    }
+
+    .vocab-bulk-bar .btn-danger-ghost {
+        width: 100%;
+        min-height: 42px;
+    }
+
+    .vocab-thumb {
+        width: 44px;
+        height: 44px;
+    }
+
+    .bulk-import-textarea {
+        font-size: 16px;
+        min-height: 150px;
+    }
+}

@@ -62,6 +62,9 @@ module.exports = async function handler(req, res) {
                 const q = String((req.query && req.query.q) || "").trim();
                 const level = String((req.query && req.query.level) || "").trim();
                 const pos = String((req.query && req.query.pos) || "").trim().toLowerCase();
+                const sort = String((req.query && req.query.sort) || "newest").trim().toLowerCase();
+                const onlyUserAdded = String((req.query && req.query.onlyUserAdded) || "") === "1";
+                const onlyWithImage = String((req.query && req.query.onlyWithImage) || "") === "1";
                 const page = Math.max(1, Number((req.query && req.query.page) || 1) || 1);
                 const limit = Math.min(100, Math.max(10, Number((req.query && req.query.limit) || 30) || 30));
                 const offset = (page - 1) * limit;
@@ -76,6 +79,12 @@ module.exports = async function handler(req, res) {
                 if (q) {
                     baseParams.push(`%${q}%`);
                     baseWhere.push(`(v.word ILIKE $${baseParams.length} OR v.meaning ILIKE $${baseParams.length} OR v.example ILIKE $${baseParams.length})`);
+                }
+                if (onlyUserAdded) {
+                    baseWhere.push(`v.created_by IS NOT NULL`);
+                }
+                if (onlyWithImage) {
+                    baseWhere.push(`v.image_url IS NOT NULL AND v.image_url <> ''`);
                 }
 
                 const baseWhereSql = baseWhere.length > 0 ? `WHERE ${baseWhere.join(" AND ")}` : "";
@@ -107,6 +116,15 @@ module.exports = async function handler(req, res) {
 
                 const whereSql = where.length > 0 ? `WHERE ${where.join(" AND ")}` : "";
 
+                const orderSql =
+                    sort === "az"
+                        ? "ORDER BY LOWER(v.word) ASC, v.id ASC"
+                        : sort === "za"
+                            ? "ORDER BY LOWER(v.word) DESC, v.id DESC"
+                            : sort === "user_added"
+                                ? "ORDER BY (v.created_by IS NOT NULL) DESC, v.id DESC"
+                                : "ORDER BY v.id DESC";
+
                 const countRes = await db.query(
                     `SELECT COUNT(*)::int AS total FROM vocab v ${whereSql}`,
                     params
@@ -120,7 +138,7 @@ module.exports = async function handler(req, res) {
                      FROM vocab v
                      LEFT JOIN users u ON u.id = v.created_by
                      ${whereSql}
-                     ORDER BY v.id DESC
+                     ${orderSql}
                      LIMIT $${params.length - 1} OFFSET $${params.length}`,
                     params
                 );

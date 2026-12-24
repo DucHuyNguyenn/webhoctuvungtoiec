@@ -3898,3 +3898,547 @@ a,
 .btn-srs {
     touch-action: manipulation;
 }
+
+/* ============================================================
+   Study4-Inspired Enhancements
+   1. Study Tools Bar (Auto-Play, Quick Dict, Shortcuts)
+   2. 4-Mode Quiz Switch & Cloze Blank
+   3. Pair Matching Mini-Game
+   4. SRS 4-Stat Summary & 14-Column Activity Heatmap
+   5. Quick Dictionary Modal List
+   ============================================================ */
+
+/* 1. Study Tools Bar below .srs-actions */
+.study-tools-bar {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-top: 10px;
+}
+
+.study-tool-btn {
+    min-height: 38px;
+    padding: 7px 10px;
+    border-radius: 99px;
+    border: 1px solid var(--border-subtle);
+    background: var(--bg-surface);
+    color: var(--text-secondary);
+    font-size: 0.78rem;
+    font-weight: 700;
+    line-height: 1.2;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    cursor: pointer;
+    box-shadow: var(--shadow-sm);
+    touch-action: manipulation;
+    transition: transform 0.16s ease, border-color 0.18s ease, background-color 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.study-tool-btn:hover:not(:disabled) {
+    border-color: var(--brand-500);
+    color: var(--brand-600);
+    background: var(--brand-50);
+    transform: translateY(-1px);
+}
+
+.study-tool-btn:active:not(:disabled) {
+    transform: translateY(0) scale(0.98);
+}
+
+.study-tool-btn:focus-visible {
+    outline: 2px solid var(--brand-500);
+    outline-offset: 2px;
+}
+
+[data-theme="dark"] .study-tool-btn:hover:not(:disabled) {
+    color: var(--brand-700);
+}
+
+@keyframes studyToolPulse {
+    0%, 100% {
+        box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.38), 0 4px 12px -4px rgba(79, 70, 229, 0.28);
+    }
+    50% {
+        box-shadow: 0 0 0 5px rgba(16, 185, 129, 0), 0 6px 16px -4px rgba(16, 185, 129, 0.36);
+    }
+}
+
+.study-tool-btn.is-active {
+    background: linear-gradient(135deg, var(--brand-600), var(--emerald-600));
+    border-color: transparent;
+    color: #ffffff;
+    animation: studyToolPulse 2s ease-in-out infinite;
+}
+
+.study-tool-btn.is-active:hover:not(:disabled) {
+    background: linear-gradient(135deg, var(--brand-700), var(--emerald-700));
+    border-color: transparent;
+    color: #ffffff;
+}
+
+[data-theme="dark"] .study-tool-btn.is-active {
+    background: linear-gradient(135deg, var(--brand-600), var(--emerald-500));
+    color: #ffffff;
+}
+
+/* 2. 4-Mode Quiz Switch */
+.quiz-mode-switch.is-4-modes {
+    grid-template-columns: repeat(4, 1fr);
+}
+
+.quiz-mode-switch.is-4-modes .quiz-mode-btn {
+    padding: 8px 6px;
+    font-size: 0.77rem;
+    line-height: 1.25;
+    text-align: center;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* 3. Cloze Blank inside #quizWord */
+#quizWord.quiz-word-cloze,
+.quiz-word-cloze {
+    font-size: clamp(1.08rem, 3.8vw, 1.32rem);
+    font-weight: 600;
+    line-height: 1.55;
+    letter-spacing: -0.01em;
+    color: var(--text-primary);
+    text-align: center;
+}
+
+.cloze-blank {
+    display: inline-block;
+    min-width: 68px;
+    padding: 1px 10px;
+    margin: 0 3px;
+    border-radius: 8px;
+    background: var(--brand-50);
+    color: var(--brand-700);
+    border-bottom: 2.5px solid var(--brand-500);
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    vertical-align: baseline;
+}
+
+[data-theme="dark"] .cloze-blank {
+    background: rgba(99, 102, 241, 0.22);
+    color: #c7d2fe;
+    border-bottom-color: var(--brand-500);
+}
+
+/* 4. Pair Matching Mini-Game */
+.matching-box {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-xl);
+    padding: 20px 18px;
+    box-shadow: var(--shadow-lg);
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.matching-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--border-subtle);
+}
+
+.matching-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+}
+
+.match-col {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+}
+
+@keyframes matchShake {
+    0%, 100% {
+        transform: translateX(0);
+    }
+    20% {
+        transform: translateX(-6px);
+    }
+    40% {
+        transform: translateX(6px);
+    }
+    60% {
+        transform: translateX(-4px);
+    }
+    80% {
+        transform: translateX(4px);
+    }
+}
+
+.match-card {
+    width: 100%;
+    min-height: 56px;
+    padding: 10px 12px;
+    border-radius: var(--radius-md);
+    border: 1.5px solid var(--border-subtle);
+    background: var(--bg-surface-soft);
+    color: var(--text-primary);
+    font-size: 0.88rem;
+    font-weight: 700;
+    line-height: 1.35;
+    text-align: center;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    cursor: pointer;
+    touch-action: manipulation;
+    box-shadow: 0 2px 0 var(--border-subtle);
+    word-break: break-word;
+    overflow-wrap: anywhere;
+    transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.16s ease, background-color 0.16s ease, color 0.16s ease, box-shadow 0.16s ease, opacity 0.25s ease;
+}
+
+.match-card:hover:not(:disabled):not(.is-matched) {
+    border-color: var(--brand-500);
+    background: var(--brand-50);
+    transform: translateY(-1px);
+}
+
+.match-card:active:not(:disabled):not(.is-matched) {
+    transform: translateY(1px) scale(0.985);
+}
+
+.match-card:focus-visible {
+    outline: 2px solid var(--brand-500);
+    outline-offset: 2px;
+}
+
+.match-card.is-selected {
+    background: var(--brand-50);
+    border-color: var(--brand-500);
+    color: var(--brand-700);
+    box-shadow: 0 0 0 3px var(--brand-100), 0 6px 16px -6px rgba(79, 70, 229, 0.34);
+    transform: translateY(-1px);
+}
+
+[data-theme="dark"] .match-card.is-selected {
+    background: rgba(99, 102, 241, 0.24);
+    border-color: var(--brand-500);
+    color: #e0e7ff;
+    box-shadow: 0 0 0 3px rgba(129, 140, 248, 0.25), 0 8px 18px -6px rgba(0, 0, 0, 0.45);
+}
+
+.match-card.is-matched {
+    background: var(--emerald-50);
+    border-color: var(--emerald-500);
+    color: var(--emerald-700);
+    box-shadow: none;
+    opacity: 0.48;
+    transform: scale(0.97);
+    pointer-events: none;
+    cursor: default;
+}
+
+.match-card.is-wrong {
+    background: var(--rose-50);
+    border-color: var(--rose-500);
+    color: var(--rose-700);
+    box-shadow: 0 0 0 3px var(--rose-100);
+    animation: matchShake 0.38s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+}
+
+.matching-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    padding-top: 8px;
+    border-top: 1px solid var(--border-subtle);
+    font-size: 0.82rem;
+    color: var(--text-secondary);
+}
+
+/* 5. SRS Summary & 14-Column Activity Heatmap */
+.heatmap-card {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-lg);
+    padding: 16px;
+    margin-bottom: 14px;
+    box-shadow: var(--shadow-sm);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.srs-summary-4 {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+}
+
+.srs-stat-mini {
+    background: var(--bg-surface-soft);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    padding: 10px 8px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    gap: 2px;
+    color: var(--text-primary);
+}
+
+.srs-stat-mini strong,
+.srs-stat-mini .stat-num {
+    font-size: 1.08rem;
+    font-weight: 800;
+    line-height: 1.15;
+}
+
+.srs-stat-mini span,
+.srs-stat-mini .stat-lbl {
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: var(--text-secondary);
+}
+
+.srs-stat-mini.is-good {
+    background: var(--emerald-50);
+    border-color: var(--emerald-100);
+    color: var(--emerald-700);
+}
+
+.srs-stat-mini.is-good span,
+.srs-stat-mini.is-good .stat-lbl {
+    color: var(--emerald-700);
+    opacity: 0.9;
+}
+
+.srs-stat-mini.is-due {
+    background: var(--rose-50);
+    border-color: var(--rose-100);
+    color: var(--rose-700);
+}
+
+.srs-stat-mini.is-due span,
+.srs-stat-mini.is-due .stat-lbl {
+    color: var(--rose-700);
+    opacity: 0.9;
+}
+
+.activity-heatmap {
+    display: grid;
+    grid-template-columns: repeat(14, 1fr);
+    gap: 5px;
+}
+
+.heatmap-cell {
+    aspect-ratio: 1;
+    border-radius: 5px;
+    border: 1px solid var(--border-subtle);
+    transition: transform 0.14s ease, box-shadow 0.14s ease;
+}
+
+.heatmap-cell:hover {
+    transform: scale(1.12);
+    box-shadow: var(--shadow-sm);
+}
+
+.heatmap-cell.lvl-0,
+.activity-heatmap .lvl-0 {
+    background: var(--bg-surface-soft);
+}
+
+.heatmap-cell.lvl-1,
+.activity-heatmap .lvl-1 {
+    background: #d1fae5;
+    border-color: rgba(16, 185, 129, 0.24);
+}
+
+.heatmap-cell.lvl-2,
+.activity-heatmap .lvl-2 {
+    background: #6ee7b7;
+    border-color: rgba(16, 185, 129, 0.36);
+}
+
+.heatmap-cell.lvl-3,
+.activity-heatmap .lvl-3 {
+    background: #10b981;
+    border-color: rgba(5, 150, 105, 0.48);
+}
+
+.heatmap-cell.lvl-4,
+.activity-heatmap .lvl-4 {
+    background: #047857;
+    border-color: rgba(4, 120, 87, 0.6);
+}
+
+[data-theme="dark"] .heatmap-cell.lvl-0,
+[data-theme="dark"] .activity-heatmap .lvl-0 {
+    background: rgba(148, 163, 184, 0.1);
+    border-color: rgba(148, 163, 184, 0.14);
+}
+
+[data-theme="dark"] .heatmap-cell.lvl-1,
+[data-theme="dark"] .activity-heatmap .lvl-1 {
+    background: rgba(16, 185, 129, 0.24);
+    border-color: rgba(16, 185, 129, 0.32);
+}
+
+[data-theme="dark"] .heatmap-cell.lvl-2,
+[data-theme="dark"] .activity-heatmap .lvl-2 {
+    background: rgba(16, 185, 129, 0.46);
+    border-color: rgba(52, 211, 153, 0.42);
+}
+
+[data-theme="dark"] .heatmap-cell.lvl-3,
+[data-theme="dark"] .activity-heatmap .lvl-3 {
+    background: rgba(16, 185, 129, 0.72);
+    border-color: rgba(52, 211, 153, 0.56);
+}
+
+[data-theme="dark"] .heatmap-cell.lvl-4,
+[data-theme="dark"] .activity-heatmap .lvl-4 {
+    background: #34d399;
+    border-color: rgba(110, 231, 183, 0.72);
+}
+
+/* 6. Quick Dictionary List */
+.quick-dict-list {
+    max-height: 52dvh;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding-right: 2px;
+    overscroll-behavior: contain;
+}
+
+.quick-dict-item {
+    background: var(--bg-surface-soft);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    padding: 11px 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    transition: border-color 0.16s ease, background-color 0.16s ease;
+}
+
+.quick-dict-item:hover {
+    border-color: rgba(99, 102, 241, 0.35);
+    background: var(--bg-surface);
+}
+
+.quick-dict-main {
+    min-width: 0;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.quick-dict-head {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+}
+
+.quick-dict-word {
+    font-size: 0.95rem;
+    font-weight: 800;
+    color: var(--text-primary);
+    word-break: break-word;
+}
+
+.quick-dict-meaning {
+    font-size: 0.84rem;
+    font-weight: 500;
+    color: var(--text-secondary);
+    line-height: 1.4;
+}
+
+.quick-dict-actions {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+}
+
+.quick-dict-item button {
+    min-height: 36px;
+    touch-action: manipulation;
+}
+
+/* Responsive adjustments for Study4 features */
+@media (max-width: 460px) {
+    .quiz-mode-switch.is-4-modes {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .quiz-mode-switch.is-4-modes .quiz-mode-btn {
+        min-height: 40px;
+        font-size: 0.78rem;
+    }
+
+    .matching-box {
+        padding: 16px 12px;
+        border-radius: 20px;
+    }
+
+    .matching-grid {
+        gap: 8px;
+    }
+
+    .match-card {
+        min-height: 52px;
+        padding: 8px 9px;
+        font-size: 0.82rem;
+    }
+}
+
+@media (max-width: 420px) {
+    .study-tools-bar {
+        gap: 6px;
+    }
+
+    .study-tool-btn {
+        padding: 6px 8px;
+        font-size: 0.72rem;
+        gap: 4px;
+    }
+
+    .srs-summary-4 {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .activity-heatmap {
+        gap: 4px;
+    }
+
+    .heatmap-cell {
+        border-radius: 4px;
+    }
+
+    .quick-dict-item {
+        padding: 10px;
+        gap: 8px;
+    }
+}

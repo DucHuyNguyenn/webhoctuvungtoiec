@@ -9,6 +9,10 @@ let vocabPage = 1;
 let vocabTotalPages = 1;
 let vocabFilterLevel = "";
 let vocabFilterPos = "";
+let currentPageWords = [];
+const selectedVocabIds = new Set();
+const adminTtsAudio = new Audio();
+let editingWordId = null;
 let userRoleFilter = "all"; // "all" | "admin" | "user" | "guest"
 let cachedUsers = [];
 let cachedOnlineGuests = [];
@@ -101,14 +105,35 @@ const posCountOther = document.getElementById("posCountOther");
 const adminVocabPrevBtn = document.getElementById("adminVocabPrevBtn");
 const adminVocabNextBtn = document.getElementById("adminVocabNextBtn");
 const adminVocabPageInfo = document.getElementById("adminVocabPageInfo");
+const adminVocabSort = document.getElementById("adminVocabSort");
+const toggleUserAddedBtn = document.getElementById("toggleUserAddedBtn");
+const toggleWithImageBtn = document.getElementById("toggleWithImageBtn");
+const vocabBulkBar = document.getElementById("vocabBulkBar");
+const bulkSelectedText = document.getElementById("bulkSelectedText");
+const selectAllVocabCheck = document.getElementById("selectAllVocabCheck");
+const bulkDeleteVocabBtn = document.getElementById("bulkDeleteVocabBtn");
+const exportVocabCsvBtn = document.getElementById("exportVocabCsvBtn");
 
 const openAddWordBtn = document.getElementById("openAddWordBtn");
 const addWordModal = document.getElementById("addWordModal");
+const addWordModalTitle = document.getElementById("addWordModalTitle");
+const editWordIdInput = document.getElementById("editWordId");
 const closeAddWordBtn = document.getElementById("closeAddWordBtn");
 const cancelAddWordBtn = document.getElementById("cancelAddWordBtn");
 const addWordForm = document.getElementById("addWordForm");
 const addWordError = document.getElementById("addWordError");
 const submitAddWordBtn = document.getElementById("submitAddWordBtn");
+
+const openBulkImportBtn = document.getElementById("openBulkImportBtn");
+const bulkImportModal = document.getElementById("bulkImportModal");
+const closeBulkImportBtn = document.getElementById("closeBulkImportBtn");
+const cancelBulkImportBtn = document.getElementById("cancelBulkImportBtn");
+const bulkImportForm = document.getElementById("bulkImportForm");
+const bulkImportText = document.getElementById("bulkImportText");
+const bulkImportLevel = document.getElementById("bulkImportLevel");
+const bulkImportPreviewCount = document.getElementById("bulkImportPreviewCount");
+const bulkImportError = document.getElementById("bulkImportError");
+const submitBulkImportBtn = document.getElementById("submitBulkImportBtn");
 const toastEl = document.getElementById("toast");
 let toastTimer = null;
 
@@ -408,14 +433,67 @@ async function loadOverview() {
     }
 }
 
+function buildVocabQueryParams(limit = 25, page = vocabPage) {
+    const q = adminVocabSearch ? adminVocabSearch.value.trim() : "";
+    const params = new URLSearchParams({
+        resource: "vocab",
+        page: String(page),
+        limit: String(limit)
+    });
+    if (q) params.set("q", q);
+    if (vocabFilterLevel) params.set("level", vocabFilterLevel);
+    if (vocabFilterPos) params.set("pos", vocabFilterPos);
+    if (adminVocabSort && adminVocabSort.value) {
+        params.set("sort", adminVocabSort.value);
+    }
+    if (toggleUserAddedBtn && toggleUserAddedBtn.classList.contains("active")) {
+        params.set("onlyUserAdded", "1");
+    }
+    if (toggleWithImageBtn && toggleWithImageBtn.classList.contains("active")) {
+        params.set("onlyWithImage", "1");
+    }
+    return params;
+}
+
+function updateBulkSelectionUI() {
+    const selectedCount = selectedVocabIds.size;
+    if (vocabBulkBar) {
+        vocabBulkBar.classList.toggle("hidden", selectedCount === 0);
+    }
+    if (bulkSelectedText) {
+        bulkSelectedText.textContent = `Đã chọn ${selectedCount} từ`;
+    }
+    if (selectAllVocabCheck) {
+        const allSelected =
+            currentPageWords.length > 0 &&
+            currentPageWords.every(w => selectedVocabIds.has(Number(w.id)));
+        selectAllVocabCheck.checked = allSelected;
+        selectAllVocabCheck.indeterminate = selectedCount > 0 && !allSelected;
+    }
+}
+
+function playAdminTts(word) {
+    const text = String(word || "").trim();
+    if (!text) return;
+    try {
+        adminTtsAudio.pause();
+        adminTtsAudio.currentTime = 0;
+        adminTtsAudio.src = `/api/tts?text=${encodeURIComponent(text)}&accent=us`;
+        const p = adminTtsAudio.play();
+        if (p && typeof p.catch === "function") {
+            p.catch(() => showToast("Không thể phát âm thanh"));
+        }
+    } catch {
+        showToast("Không thể phát âm thanh");
+    }
+}
+
 async function loadVocabList() {
-    const q = adminVocabSearch.value.trim();
+    selectedVocabIds.clear();
+    updateBulkSelectionUI();
 
     try {
-        const params = new URLSearchParams({ resource: "vocab", page: String(vocabPage), limit: "25" });
-        if (q) params.set("q", q);
-        if (vocabFilterLevel) params.set("level", vocabFilterLevel);
-        if (vocabFilterPos) params.set("pos", vocabFilterPos);
+        const params = buildVocabQueryParams(25, vocabPage);
 
         const res = await fetch(`/api/admin?${params.toString()}`, {
             headers: getAuthHeaders(),
@@ -434,41 +512,132 @@ async function loadVocabList() {
         if (posCountOther) posCountOther.textContent = pc.other ?? 0;
 
         vocabTotalPages = data.totalPages || 1;
-        adminVocabPageInfo.textContent = `Trang ${data.page} / ${vocabTotalPages} (${data.total} từ)`;
-        adminVocabPrevBtn.disabled = data.page <= 1;
-        adminVocabNextBtn.disabled = data.page >= vocabTotalPages;
+        if (adminVocabPageInfo) {
+            adminVocabPageInfo.textContent = `Trang ${data.page} / ${vocabTotalPages} (${data.total} từ)`;
+        }
+        if (adminVocabPrevBtn) adminVocabPrevBtn.disabled = data.page <= 1;
+        if (adminVocabNextBtn) adminVocabNextBtn.disabled = data.page >= vocabTotalPages;
 
+        currentPageWords = Array.isArray(data.words) ? data.words : [];
+        updateBulkSelectionUI();
+
+        if (!adminVocabList) return;
         adminVocabList.innerHTML = "";
-        if (!data.words || data.words.length === 0) {
+        if (currentPageWords.length === 0) {
             adminVocabList.innerHTML = `<div class="admin-empty-box">Không tìm thấy từ vựng phù hợp.</div>`;
             return;
         }
 
-        data.words.forEach(w => {
+        currentPageWords.forEach(w => {
+            const wordId = Number(w.id);
             const card = document.createElement("div");
-            card.className = "admin-row-card";
-            card.innerHTML = `
-                <div class="admin-row-main">
-                    <div>
-                        <div class="admin-row-title">
-                            <span class="row-word"></span>
-                            <span class="pos-tag"></span>
-                            <span class="level-tag"></span>
-                        </div>
-                        <div class="admin-row-sub"></div>
-                    </div>
-                </div>
-                <div class="admin-row-actions">
-                    <button class="btn-danger-ghost btn-sm delete-vocab-btn" type="button">Xóa</button>
-                </div>
-            `;
-            card.querySelector(".row-word").textContent = `${w.word} ${w.ipa || ""}`.trim();
-            card.querySelector(".pos-tag").textContent = w.pos || "n";
-            card.querySelector(".level-tag").textContent = w.level;
-            const author = w.created_by_username ? ` · Thêm bởi @${w.created_by_username}` : "";
-            card.querySelector(".admin-row-sub").textContent = `${w.meaning}${author}`;
+            card.className = "admin-row-card admin-vocab-card";
 
-            const delBtn = card.querySelector(".delete-vocab-btn");
+            const main = document.createElement("div");
+            main.className = "admin-row-main";
+
+            const check = document.createElement("input");
+            check.type = "checkbox";
+            check.className = "vocab-card-check";
+            check.checked = selectedVocabIds.has(wordId);
+            check.setAttribute("aria-label", `Chọn từ ${w.word || ""}`);
+            check.addEventListener("change", () => {
+                if (check.checked) {
+                    selectedVocabIds.add(wordId);
+                } else {
+                    selectedVocabIds.delete(wordId);
+                }
+                updateBulkSelectionUI();
+            });
+            main.appendChild(check);
+
+            const imgUrl = typeof w.image_url === "string" ? w.image_url.trim() : "";
+            if (imgUrl) {
+                const thumb = document.createElement("img");
+                thumb.className = "vocab-thumb";
+                thumb.src = imgUrl;
+                thumb.alt = w.word || "";
+                thumb.loading = "lazy";
+                thumb.addEventListener("error", () => thumb.remove());
+                main.appendChild(thumb);
+            }
+
+            const body = document.createElement("div");
+            body.className = "vocab-card-body";
+
+            const titleRow = document.createElement("div");
+            titleRow.className = "admin-row-title";
+
+            const wordEl = document.createElement("span");
+            wordEl.className = "row-word";
+            wordEl.textContent = w.word || "";
+            titleRow.appendChild(wordEl);
+
+            if (w.ipa) {
+                const ipaEl = document.createElement("span");
+                ipaEl.className = "vocab-ipa-inline";
+                ipaEl.textContent = w.ipa;
+                titleRow.appendChild(ipaEl);
+            }
+
+            const posEl = document.createElement("span");
+            posEl.className = "pos-tag";
+            posEl.textContent = w.pos || "n";
+            titleRow.appendChild(posEl);
+
+            const levelEl = document.createElement("span");
+            levelEl.className = "level-tag";
+            levelEl.textContent = w.level || "";
+            titleRow.appendChild(levelEl);
+
+            const audioBtn = document.createElement("button");
+            audioBtn.type = "button";
+            audioBtn.className = "vocab-audio-mini";
+            audioBtn.title = `Nghe phát âm "${w.word || ""}"`;
+            audioBtn.setAttribute("aria-label", `Nghe phát âm ${w.word || ""}`);
+            audioBtn.textContent = "🔊";
+            audioBtn.addEventListener("click", () => playAdminTts(w.word));
+            titleRow.appendChild(audioBtn);
+
+            body.appendChild(titleRow);
+
+            const meaningEl = document.createElement("div");
+            meaningEl.className = "admin-row-sub";
+            meaningEl.textContent = w.meaning || "";
+            body.appendChild(meaningEl);
+
+            const exampleStr = typeof w.example === "string" ? w.example.trim() : "";
+            if (exampleStr) {
+                const exampleEl = document.createElement("div");
+                exampleEl.className = "vocab-example-preview";
+                const em = document.createElement("em");
+                em.textContent = exampleStr;
+                exampleEl.appendChild(em);
+                body.appendChild(exampleEl);
+            }
+
+            const metaEl = document.createElement("div");
+            metaEl.className = "admin-row-sub vocab-meta-line";
+            const contributor = w.created_by_username ? `@${w.created_by_username}` : "Hệ thống";
+            metaEl.textContent = `${contributor} · #${w.id}`;
+            body.appendChild(metaEl);
+
+            main.appendChild(body);
+            card.appendChild(main);
+
+            const actions = document.createElement("div");
+            actions.className = "admin-row-actions";
+
+            const editBtn = document.createElement("button");
+            editBtn.type = "button";
+            editBtn.className = "btn-secondary btn-sm edit-vocab-btn";
+            editBtn.textContent = "Sửa";
+            editBtn.addEventListener("click", () => openEditModal(w));
+
+            const delBtn = document.createElement("button");
+            delBtn.type = "button";
+            delBtn.className = "btn-danger-ghost btn-sm delete-vocab-btn";
+            delBtn.textContent = "Xóa";
             delBtn.addEventListener("click", async () => {
                 if (!confirm(`Xóa từ "${w.word}" khỏi PostgreSQL?`)) return;
                 delBtn.disabled = true;
@@ -484,10 +653,16 @@ async function loadVocabList() {
                     } else {
                         showToast("Không xóa được từ");
                     }
+                } catch {
+                    showToast("Lỗi mạng khi xóa từ");
                 } finally {
                     delBtn.disabled = false;
                 }
             });
+
+            actions.appendChild(editBtn);
+            actions.appendChild(delBtn);
+            card.appendChild(actions);
 
             adminVocabList.appendChild(card);
         });
@@ -654,66 +829,421 @@ if (feedbackFilterBtns) {
     });
 }
 
-// Add word modal
+// Add / Edit word modal
 function openAddModal() {
-    addWordForm.reset();
-    addWordError.classList.add("hidden");
-    addWordModal.classList.remove("hidden");
+    editingWordId = null;
+    if (addWordForm) addWordForm.reset();
+    if (editWordIdInput) editWordIdInput.value = "";
+    if (addWordModalTitle) addWordModalTitle.textContent = "Thêm từ vựng mới";
+    if (submitAddWordBtn) submitAddWordBtn.textContent = "Lưu vào PostgreSQL";
+    if (addWordError) addWordError.classList.add("hidden");
+    if (addWordModal) addWordModal.classList.remove("hidden");
 }
+
+function openEditModal(w) {
+    if (!w) return;
+    editingWordId = Number(w.id) || null;
+    if (addWordForm) addWordForm.reset();
+    if (editWordIdInput) editWordIdInput.value = editingWordId ? String(editingWordId) : "";
+    if (addWordModalTitle) addWordModalTitle.textContent = "Chỉnh sửa từ vựng";
+    if (submitAddWordBtn) submitAddWordBtn.textContent = "Cập nhật từ vựng";
+    if (addWordError) addWordError.classList.add("hidden");
+
+    const inputWord = document.getElementById("inputWord");
+    const inputPos = document.getElementById("inputPos");
+    const inputIpa = document.getElementById("inputIpa");
+    const inputLevel = document.getElementById("inputLevel");
+    const inputMeaning = document.getElementById("inputMeaning");
+    const inputExample = document.getElementById("inputExample");
+    const inputImageUrl = document.getElementById("inputImageUrl");
+
+    if (inputWord) inputWord.value = w.word || "";
+    if (inputPos) {
+        const posVal = String(w.pos || "n").trim() || "n";
+        if (inputPos.tagName === "SELECT") {
+            const hasOpt = Array.from(inputPos.options).some(opt => opt.value === posVal);
+            if (!hasOpt) {
+                const opt = document.createElement("option");
+                opt.value = posVal;
+                opt.textContent = posVal;
+                inputPos.appendChild(opt);
+            }
+        }
+        inputPos.value = posVal;
+    }
+    if (inputIpa) inputIpa.value = w.ipa || "";
+    if (inputLevel) inputLevel.value = w.level || "500-600";
+    if (inputMeaning) inputMeaning.value = w.meaning || "";
+    if (inputExample) inputExample.value = w.example || "";
+    if (inputImageUrl) inputImageUrl.value = w.image_url || "";
+
+    if (addWordModal) addWordModal.classList.remove("hidden");
+}
+
 function closeAddModal() {
-    addWordModal.classList.add("hidden");
+    editingWordId = null;
+    if (editWordIdInput) editWordIdInput.value = "";
+    if (addWordModal) addWordModal.classList.add("hidden");
 }
-openAddWordBtn.addEventListener("click", openAddModal);
-closeAddWordBtn.addEventListener("click", closeAddModal);
-cancelAddWordBtn.addEventListener("click", closeAddModal);
-addWordModal.addEventListener("click", (e) => {
-    if (e.target === addWordModal) closeAddModal();
-});
 
-addWordForm.addEventListener("submit", async (e) => {
-    e.preventDefault();
-    addWordError.classList.add("hidden");
+if (openAddWordBtn) openAddWordBtn.addEventListener("click", openAddModal);
+if (closeAddWordBtn) closeAddWordBtn.addEventListener("click", closeAddModal);
+if (cancelAddWordBtn) cancelAddWordBtn.addEventListener("click", closeAddModal);
+if (addWordModal) {
+    addWordModal.addEventListener("click", (e) => {
+        if (e.target === addWordModal) closeAddModal();
+    });
+}
 
-    const payload = {
-        word: document.getElementById("inputWord").value.trim(),
-        pos: document.getElementById("inputPos").value.trim() || "n",
-        ipa: document.getElementById("inputIpa").value.trim(),
-        level: document.getElementById("inputLevel").value,
-        meaning: document.getElementById("inputMeaning").value.trim(),
-        example: document.getElementById("inputExample").value.trim(),
-        image_url: document.getElementById("inputImageUrl").value.trim() || null
-    };
+if (addWordForm) {
+    addWordForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        if (addWordError) addWordError.classList.add("hidden");
 
-    if (!payload.word || !payload.meaning) {
-        addWordError.textContent = "Vui lòng nhập đầy đủ Từ tiếng Anh và Nghĩa tiếng Việt.";
-        addWordError.classList.remove("hidden");
+        const payload = {
+            word: (document.getElementById("inputWord")?.value || "").trim(),
+            pos: (document.getElementById("inputPos")?.value || "").trim() || "n",
+            ipa: (document.getElementById("inputIpa")?.value || "").trim(),
+            level: document.getElementById("inputLevel")?.value || "500-600",
+            meaning: (document.getElementById("inputMeaning")?.value || "").trim(),
+            example: (document.getElementById("inputExample")?.value || "").trim(),
+            image_url: (document.getElementById("inputImageUrl")?.value || "").trim() || null
+        };
+
+        if (!payload.word || !payload.meaning) {
+            if (addWordError) {
+                addWordError.textContent = "Vui lòng nhập đầy đủ Từ tiếng Anh và Nghĩa tiếng Việt.";
+                addWordError.classList.remove("hidden");
+            }
+            return;
+        }
+
+        const editIdRaw = editWordIdInput ? editWordIdInput.value.trim() : "";
+        const targetEditId = editIdRaw ? Number(editIdRaw) : editingWordId;
+        const isEdit = Number.isInteger(targetEditId) && targetEditId > 0;
+
+        if (submitAddWordBtn) submitAddWordBtn.disabled = true;
+        try {
+            const url = isEdit ? `/api/vocab?id=${targetEditId}` : "/api/vocab";
+            const method = isEdit ? "PATCH" : "POST";
+            const res = await fetch(url, {
+                method,
+                headers: { "Content-Type": "application/json", ...getAuthHeaders() },
+                body: JSON.stringify(payload)
+            });
+            const data = await res.json().catch(() => ({}));
+            if (!res.ok) {
+                if (addWordError) {
+                    addWordError.textContent = data.error || (isEdit ? "Không thể cập nhật từ." : "Không thể lưu từ mới.");
+                    addWordError.classList.remove("hidden");
+                }
+                return;
+            }
+            closeAddModal();
+            const savedWord = data.word && data.word.word ? data.word.word : payload.word;
+            showToast(data.message || (isEdit ? `Đã cập nhật "${savedWord}"!` : `Đã lưu "${savedWord}" vào PostgreSQL!`));
+            loadVocabList();
+            loadOverview();
+        } catch {
+            if (addWordError) {
+                addWordError.textContent = "Lỗi kết nối server.";
+                addWordError.classList.remove("hidden");
+            }
+        } finally {
+            if (submitAddWordBtn) submitAddWordBtn.disabled = false;
+        }
+    });
+}
+
+// Bulk import modal
+function parseBulkImportLines(rawText, defaultLevel = "500-600") {
+    const validLevels = new Set(["500-600", "600-700", "700-800", "800-900"]);
+    const fallbackLevel = validLevels.has(defaultLevel) ? defaultLevel : "500-600";
+    const lines = String(rawText || "").split(/\r?\n/);
+    const items = [];
+
+    for (const rawLine of lines) {
+        const line = rawLine.trim();
+        if (!line) continue;
+
+        const sep = line.includes("|") ? "|" : (line.includes("\t") ? "\t" : null);
+        if (!sep) continue;
+
+        const parts = line.split(sep).map(s => s.trim());
+        if (parts.length < 2) continue;
+
+        let word = "";
+        let pos = "n";
+        let ipa = "";
+        let meaning = "";
+        let example = "";
+        let level = fallbackLevel;
+
+        if (parts.length === 2) {
+            [word, meaning] = parts;
+        } else if (parts.length === 3) {
+            word = parts[0];
+            if (parts[1].startsWith("/") && parts[1].endsWith("/")) {
+                ipa = parts[1];
+                meaning = parts[2];
+            } else {
+                pos = parts[1] || "n";
+                meaning = parts[2];
+            }
+        } else if (parts.length === 4) {
+            [word, pos, ipa, meaning] = parts;
+        } else {
+            [word, pos, ipa, meaning, example] = parts;
+            if (parts[5] && validLevels.has(parts[5])) {
+                level = parts[5];
+            }
+        }
+
+        word = String(word || "").trim();
+        pos = String(pos || "n").trim().slice(0, 30) || "n";
+        ipa = String(ipa || "").trim().slice(0, 120);
+        meaning = String(meaning || "").trim();
+        example = String(example || "").trim();
+
+        if (word && meaning && word.length <= 120) {
+            items.push({ word, pos, ipa, meaning, example, level });
+        }
+    }
+    return items;
+}
+
+function updateBulkImportPreview() {
+    if (!bulkImportText || !bulkImportPreviewCount) return;
+    const defaultLevel = (bulkImportLevel && bulkImportLevel.value) || vocabFilterLevel || "500-600";
+    const parsed = parseBulkImportLines(bulkImportText.value, defaultLevel);
+    bulkImportPreviewCount.textContent = `${parsed.length} từ hợp lệ`;
+}
+
+function openBulkImportModal() {
+    if (bulkImportError) bulkImportError.classList.add("hidden");
+    if (bulkImportLevel && vocabFilterLevel) {
+        bulkImportLevel.value = vocabFilterLevel;
+    }
+    updateBulkImportPreview();
+    if (bulkImportModal) bulkImportModal.classList.remove("hidden");
+}
+
+function closeBulkImportModal() {
+    if (bulkImportModal) bulkImportModal.classList.add("hidden");
+}
+
+if (openBulkImportBtn) openBulkImportBtn.addEventListener("click", openBulkImportModal);
+if (closeBulkImportBtn) closeBulkImportBtn.addEventListener("click", closeBulkImportModal);
+if (cancelBulkImportBtn) cancelBulkImportBtn.addEventListener("click", closeBulkImportModal);
+if (bulkImportModal) {
+    bulkImportModal.addEventListener("click", (e) => {
+        if (e.target === bulkImportModal) closeBulkImportModal();
+    });
+}
+if (bulkImportText) {
+    bulkImportText.addEventListener("input", updateBulkImportPreview);
+}
+if (bulkImportLevel) {
+    bulkImportLevel.addEventListener("change", updateBulkImportPreview);
+}
+
+async function handleBulkImportSubmit(e) {
+    if (e) e.preventDefault();
+    if (bulkImportError) bulkImportError.classList.add("hidden");
+
+    const defaultLevel = (bulkImportLevel && bulkImportLevel.value) || vocabFilterLevel || "500-600";
+    const parsedItems = parseBulkImportLines(bulkImportText ? bulkImportText.value : "", defaultLevel);
+    if (parsedItems.length === 0) {
+        const msg = "Không có dòng hợp lệ. Định dạng: word | pos | ipa | meaning | example (hoặc word | meaning).";
+        if (bulkImportError) {
+            bulkImportError.textContent = msg;
+            bulkImportError.classList.remove("hidden");
+        } else {
+            showToast(msg);
+        }
         return;
     }
 
-    submitAddWordBtn.disabled = true;
+    if (submitBulkImportBtn) submitBulkImportBtn.disabled = true;
     try {
         const res = await fetch("/api/vocab", {
             method: "POST",
             headers: { "Content-Type": "application/json", ...getAuthHeaders() },
-            body: JSON.stringify(payload)
+            body: JSON.stringify({ words: parsedItems })
         });
         const data = await res.json().catch(() => ({}));
         if (!res.ok) {
-            addWordError.textContent = data.error || "Không thể lưu từ mới.";
-            addWordError.classList.remove("hidden");
+            const errMsg = data.error || "Không thể nhập hàng loạt từ vựng.";
+            if (bulkImportError) {
+                bulkImportError.textContent = errMsg;
+                bulkImportError.classList.remove("hidden");
+            } else {
+                showToast(errMsg);
+            }
             return;
         }
-        closeAddModal();
-        showToast(`Đã lưu "${data.word.word}" vào PostgreSQL!`);
+        const inserted = Number(data.insertedCount ?? 0);
+        const skipped = Number(data.skippedCount ?? 0);
+        if (bulkImportText) bulkImportText.value = "";
+        updateBulkImportPreview();
+        closeBulkImportModal();
+        showToast(data.message || `Đã nhập ${inserted} từ mới (bỏ qua ${skipped} từ trùng)`);
+        vocabPage = 1;
         loadVocabList();
         loadOverview();
     } catch {
-        addWordError.textContent = "Lỗi kết nối server.";
-        addWordError.classList.remove("hidden");
+        if (bulkImportError) {
+            bulkImportError.textContent = "Lỗi kết nối server khi nhập từ.";
+            bulkImportError.classList.remove("hidden");
+        } else {
+            showToast("Lỗi kết nối server khi nhập từ.");
+        }
     } finally {
-        submitAddWordBtn.disabled = false;
+        if (submitBulkImportBtn) submitBulkImportBtn.disabled = false;
     }
-});
+}
+
+if (bulkImportForm) {
+    bulkImportForm.addEventListener("submit", handleBulkImportSubmit);
+} else if (submitBulkImportBtn) {
+    submitBulkImportBtn.addEventListener("click", handleBulkImportSubmit);
+}
+
+// Sort, Toggle Filters, Bulk Select, Bulk Delete & CSV Export
+if (adminVocabSort) {
+    adminVocabSort.addEventListener("change", () => {
+        vocabPage = 1;
+        loadVocabList();
+    });
+}
+
+if (toggleUserAddedBtn) {
+    toggleUserAddedBtn.addEventListener("click", () => {
+        toggleUserAddedBtn.classList.toggle("active");
+        vocabPage = 1;
+        loadVocabList();
+    });
+}
+
+if (toggleWithImageBtn) {
+    toggleWithImageBtn.addEventListener("click", () => {
+        toggleWithImageBtn.classList.toggle("active");
+        vocabPage = 1;
+        loadVocabList();
+    });
+}
+
+if (selectAllVocabCheck) {
+    selectAllVocabCheck.addEventListener("change", () => {
+        const shouldSelect = selectAllVocabCheck.checked;
+        currentPageWords.forEach(w => {
+            const id = Number(w.id);
+            if (shouldSelect) {
+                selectedVocabIds.add(id);
+            } else {
+                selectedVocabIds.delete(id);
+            }
+        });
+        if (adminVocabList) {
+            adminVocabList.querySelectorAll(".vocab-card-check").forEach(cb => {
+                cb.checked = shouldSelect;
+            });
+        }
+        updateBulkSelectionUI();
+    });
+}
+
+if (bulkDeleteVocabBtn) {
+    bulkDeleteVocabBtn.addEventListener("click", async () => {
+        if (selectedVocabIds.size === 0) return;
+        if (!confirm(`Xóa ${selectedVocabIds.size} từ vựng đã chọn khỏi PostgreSQL?`)) return;
+
+        bulkDeleteVocabBtn.disabled = true;
+        try {
+            const idsParam = [...selectedVocabIds].join(",");
+            const res = await fetch(`/api/vocab?ids=${encodeURIComponent(idsParam)}`, {
+                method: "DELETE",
+                headers: getAuthHeaders()
+            });
+            const data = await res.json().catch(() => ({}));
+            if (res.ok) {
+                showToast(data.message || `Đã xóa ${data.deletedCount ?? selectedVocabIds.size} từ vựng`);
+                selectedVocabIds.clear();
+                updateBulkSelectionUI();
+                loadVocabList();
+                loadOverview();
+            } else {
+                showToast(data.error || "Không xóa được các từ đã chọn");
+            }
+        } catch {
+            showToast("Lỗi mạng khi xóa hàng loạt");
+        } finally {
+            bulkDeleteVocabBtn.disabled = false;
+        }
+    });
+}
+
+function escapeCsvCell(value) {
+    const str = value === null || value === undefined ? "" : String(value);
+    if (/[",\r\n]/.test(str)) {
+        return `"${str.replace(/"/g, '""')}"`;
+    }
+    return str;
+}
+
+if (exportVocabCsvBtn) {
+    exportVocabCsvBtn.addEventListener("click", async () => {
+        exportVocabCsvBtn.disabled = true;
+        try {
+            const params = buildVocabQueryParams(100, 1);
+            const res = await fetch(`/api/admin?${params.toString()}`, {
+                headers: getAuthHeaders(),
+                cache: "no-store"
+            });
+            if (!res.ok) {
+                showToast("Không thể xuất danh sách từ vựng");
+                return;
+            }
+            const data = await res.json();
+            const words = Array.isArray(data.words) ? data.words : [];
+            if (words.length === 0) {
+                showToast("Không có từ vựng nào để xuất CSV");
+                return;
+            }
+
+            const header = ["id", "word", "pos", "ipa", "meaning", "example", "level", "created_by"];
+            const rows = [header.join(",")];
+            for (const w of words) {
+                const createdBy = w.created_by_username || w.created_by || "Hệ thống";
+                rows.push([
+                    escapeCsvCell(w.id),
+                    escapeCsvCell(w.word),
+                    escapeCsvCell(w.pos),
+                    escapeCsvCell(w.ipa),
+                    escapeCsvCell(w.meaning),
+                    escapeCsvCell(w.example),
+                    escapeCsvCell(w.level),
+                    escapeCsvCell(createdBy)
+                ].join(","));
+            }
+
+            const blob = new Blob(["\uFEFF" + rows.join("\r\n")], { type: "text/csv;charset=utf-8;" });
+            const blobUrl = URL.createObjectURL(blob);
+            const link = document.createElement("a");
+            link.href = blobUrl;
+            link.download = "toeic-vocab-export.csv";
+            document.body.appendChild(link);
+            link.click();
+            link.remove();
+            setTimeout(() => URL.revokeObjectURL(blobUrl), 1000);
+            showToast(`Đã xuất ${words.length} từ ra toeic-vocab-export.csv`);
+        } catch {
+            showToast("Lỗi mạng khi xuất CSV");
+        } finally {
+            exportVocabCsvBtn.disabled = false;
+        }
+    });
+}
 
 adminVocabSearch.addEventListener("input", () => {
     clearTimeout(searchDebounce);

@@ -188,11 +188,23 @@
                 <div class="section-card">
                     <div class="section-card-head">
                         <h3>Quản lý kho từ vựng PostgreSQL</h3>
-                        <button class="btn-primary btn-sm" id="openAddWordBtn" type="button">+ Thêm từ mới</button>
+                        <div class="vocab-head-actions">
+                            <button class="btn-secondary btn-sm" id="openBulkImportBtn" type="button">📥 Nhập nhiều từ</button>
+                            <button class="btn-secondary btn-sm" id="exportVocabCsvBtn" type="button">📤 Xuất CSV</button>
+                            <button class="btn-primary btn-sm" id="openAddWordBtn" type="button">+ Thêm từ mới</button>
+                        </div>
                     </div>
                     <div class="admin-vocab-toolbar">
                         <input id="adminVocabSearch" type="search" placeholder="Tìm từ tiếng Anh, nghĩa tiếng Việt, ví dụ..."
                             autocomplete="off" />
+                        <select id="adminVocabSort" aria-label="Sắp xếp">
+                            <option value="newest">Mới nhất</option>
+                            <option value="az">A → Z</option>
+                            <option value="za">Z → A</option>
+                            <option value="user_added">User đóng góp trước</option>
+                        </select>
+                        <button class="filter-chip" id="toggleUserAddedBtn" type="button">User đóng góp</button>
+                        <button class="filter-chip" id="toggleWithImageBtn" type="button">Có ảnh</button>
                     </div>
                     <div class="admin-filter-group">
                         <span class="admin-filter-label">Mốc điểm TOEIC:</span>
@@ -215,6 +227,13 @@
                             <button class="filter-chip" data-pos="multi" type="button">Đa loại (n/v...) <span class="chip-count" id="posCountMulti">0</span></button>
                             <button class="filter-chip" data-pos="other" type="button">Khác (prep/phrase) <span class="chip-count" id="posCountOther">0</span></button>
                         </div>
+                    </div>
+                    <div class="vocab-bulk-bar hidden" id="vocabBulkBar">
+                        <label class="bulk-select-all">
+                            <input type="checkbox" id="selectAllVocabCheck" />
+                            <span id="bulkSelectedText">Đã chọn 0 từ</span>
+                        </label>
+                        <button class="btn-danger-ghost btn-sm" id="bulkDeleteVocabBtn" type="button">Xóa các từ đã chọn</button>
                     </div>
                     <div class="admin-list" id="adminVocabList"></div>
                     <div class="admin-pagination">
@@ -259,6 +278,7 @@
                 </button>
             </div>
             <form class="add-word-form" id="addWordForm" novalidate>
+                <input type="hidden" id="editWordId" value="" />
                 <div class="form-row-2">
                     <div class="form-field">
                         <label for="inputWord">Từ tiếng Anh <span class="req">*</span></label>
@@ -308,6 +328,49 @@
                 <div class="modal-actions">
                     <button type="button" class="btn-secondary" id="cancelAddWordBtn">Hủy</button>
                     <button type="submit" class="btn-primary" id="submitAddWordBtn">Lưu vào PostgreSQL</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL NHẬP NHIỀU TỪ (BULK IMPORT) -->
+    <div class="modal-backdrop hidden" id="bulkImportModal" role="dialog" aria-modal="true"
+        aria-labelledby="bulkImportModalTitle">
+        <div class="modal-card">
+            <div class="modal-header">
+                <div>
+                    <h2 id="bulkImportModalTitle">Nhập nhiều từ vựng cùng lúc</h2>
+                    <p class="modal-sub">Mỗi dòng một từ, phân tách bằng dấu | hoặc Tab</p>
+                </div>
+                <button class="icon-btn" id="closeBulkImportBtn" type="button" aria-label="Đóng">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                        stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M18 6 6 18M6 6l12 12" />
+                    </svg>
+                </button>
+            </div>
+            <form class="add-word-form" id="bulkImportForm" novalidate>
+                <div class="form-field">
+                    <label for="bulkImportLevel">Mốc điểm TOEIC mặc định</label>
+                    <select id="bulkImportLevel">
+                        <option value="500-600">500–600</option>
+                        <option value="600-700">600–700</option>
+                        <option value="700-800">700–800</option>
+                        <option value="800-900">800–900</option>
+                    </select>
+                </div>
+                <div class="form-field">
+                    <div class="bulk-import-label-row">
+                        <label for="bulkImportText">Danh sách từ vựng <span class="req">*</span></label>
+                        <span class="history-pill" id="bulkImportPreviewCount">0 dòng hợp lệ</span>
+                    </div>
+                    <textarea class="bulk-import-textarea" id="bulkImportText" rows="7"
+                        placeholder="Mỗi dòng 1 từ theo dạng:&#10;schedule | n/v | /ˈskedʒ.uːl/ | lịch trình | The meeting is scheduled.&#10;confirm | v | /kənˈfɜːrm/ | xác nhận | Please confirm your flight."></textarea>
+                </div>
+                <p class="form-error hidden" id="bulkImportError" role="alert"></p>
+                <div class="modal-actions">
+                    <button type="button" class="btn-secondary" id="cancelBulkImportBtn">Hủy</button>
+                    <button type="submit" class="btn-primary" id="submitBulkImportBtn">Nhập vào PostgreSQL</button>
                 </div>
             </form>
         </div>
