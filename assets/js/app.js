@@ -1738,6 +1738,8 @@ function renderHighlightedExample(el, sentence, targetWord) {
 
 // --- PHÁT ÂM DUAL-ENGINE (MOBILE-PROOF /API/TTS + WEB SPEECH FALLBACK) ---
 const ttsAudio = new Audio();
+ttsAudio.preload = "auto";
+let lastTtsUrl = "";
 let activeSpeakingBtn = null;
 let speechVoices = [];
 let ttsCallToken = 0;
@@ -1832,7 +1834,12 @@ function speakWord(text, btnEl, opts = {}) {
     const url = `/api/tts?text=${encodeURIComponent(cleanText)}&accent=${currentAccent}`;
 
     setSpeakingBtn(btnEl, true);
-    ttsAudio.src = url;
+    if (lastTtsUrl === url && ttsAudio.readyState >= 2) {
+        ttsAudio.currentTime = 0;
+    } else {
+        lastTtsUrl = url;
+        ttsAudio.src = url;
+    }
     ttsAudio.playbackRate = rate;
 
     ttsAudio.onended = () => {

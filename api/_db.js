@@ -61,16 +61,35 @@ async function ensureDatabaseReady() {
 
     if (!initPromise) {
         initPromise = (async () => {
-            const schemaPath = path.join(__dirname, "..", "database", "schema.sql");
-            const schemaSql = fs.readFileSync(schemaPath, "utf8");
-            await db.query(schemaSql);
+            // Fast-path: bỏ qua chạy DDL mỗi lần cold start nếu cả 5 bảng đã tồn tại
+            const check = await db.query(`
+                SELECT
+                    to_regclass('public.vocab') AS v,
+                    to_regclass('public.users') AS u,
+                    to_regclass('public.study_sessions') AS s,
+                    to_regclass('public.user_presence') AS p,
+                    to_regclass('public.feedback') AS f
+            `);
+            const c = check.rows[0] || {};
+            const allTablesExist = Boolean(c.v && c.u && c.s && c.p && c.f);
 
-            const { rows } = await db.query("SELECT COUNT(*)::int AS count FROM vocab");
-            if (rows[0].count === 0) {
-                await seedFromVocabJson(db);
+            if (!allTablesExist) {
+                const schemaPath = path.join(__dirname, "..", "database", "schema.sql");
+                const schemaSql = fs.readFileSync(schemaPath, "utf8");
+                await db.query(schemaSql);
             }
 
-            await ensureDefaultAdmin(db);
+            const counts = await db.query(`
+                SELECT
+                    (SELECT COUNT(*)::int FROM vocab) AS vocab_count,
+                    (SELECT COUNT(*)::int FROM users WHERE role = 'admin') AS admin_count
+            `);
+            if (counts.rows[0].vocab_count === 0) {
+                await seedFromVocabJson(db);
+            }
+            if (counts.rows[0].admin_count === 0) {
+                await ensureDefaultAdmin(db);
+            }
         })().catch((err) => {
             initPromise = null;
             throw err;

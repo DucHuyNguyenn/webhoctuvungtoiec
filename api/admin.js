@@ -145,12 +145,17 @@ module.exports = async function handler(req, res) {
                         (SELECT COUNT(*)::int FROM study_sessions) AS total_sessions,
                         (SELECT COUNT(*)::int FROM feedback WHERE status = 'new') AS unread_feedback,
                         (SELECT COUNT(*)::int FROM feedback) AS total_feedback,
-                        (SELECT COUNT(*)::int FROM user_presence WHERE last_seen_at >= NOW() - INTERVAL '35 seconds') AS online_now
+                        (SELECT COUNT(DISTINCT COALESCE(user_id::text, session_key))::int FROM user_presence WHERE last_seen_at >= NOW() - INTERVAL '35 seconds') AS online_now
                 `),
                 db.query(`
                     SELECT session_key, user_id, username, display_name, role, current_view, current_band, last_seen_at
-                    FROM user_presence
-                    WHERE last_seen_at >= NOW() - INTERVAL '35 seconds'
+                    FROM (
+                        SELECT DISTINCT ON (COALESCE(user_id::text, session_key))
+                            session_key, user_id, username, display_name, role, current_view, current_band, last_seen_at
+                        FROM user_presence
+                        WHERE last_seen_at >= NOW() - INTERVAL '35 seconds'
+                        ORDER BY COALESCE(user_id::text, session_key), last_seen_at DESC
+                    ) dedup
                     ORDER BY last_seen_at DESC
                 `),
                 db.query(`

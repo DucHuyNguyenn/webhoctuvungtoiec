@@ -3887,3 +3887,14 @@ main {
 .pwa-step-box.is-warn strong {
     color: var(--amber-600);
 }
+
+
+/* Touch latency optimization on mobile browsers */
+button,
+a,
+.card-container,
+.filter-chip,
+.option-btn,
+.btn-srs {
+    touch-action: manipulation;
+}
