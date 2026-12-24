@@ -5830,3 +5830,58 @@ a,
         display: none;
     }
 }
+
+
+/* =========================================================
+   FINAL QA VISUAL POLISH (Desktop 1280px & Mobile 390px)
+   ========================================================= */
+.header-inner {
+    max-width: 840px;
+}
+
+.header-actions {
+    flex-wrap: nowrap;
+}
+
+.header-actions > *,
+.header-actions .icon-btn {
+    flex-shrink: 0;
+    white-space: nowrap;
+}
+
+#lbMyRank {
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+
+@media (max-width: 440px) {
+    .header-actions {
+        gap: 4px;
+    }
+
+    .add-word-btn,
+    .feedback-header-btn,
+    .leaderboard-header-btn,
+    .auth-header-btn,
+    .header-actions .icon-btn {
+        width: 34px;
+        height: 34px;
+        min-width: 34px;
+        min-height: 34px;
+        padding: 0;
+        justify-content: center;
+    }
+
+    .leaderboard-header-btn span {
+        display: none;
+    }
+
+    .brand-icon {
+        width: 32px;
+        height: 32px;
+    }
+
+    .brand-text h1 {
+        font-size: 0.92rem;
+    }
+}
