@@ -1,5 +1,6 @@
 const { ensureDatabaseReady, getConnectionString } = require("./_db");
 const { getAuthUser } = require("./_auth");
+const { checkRateLimit } = require("./_ratelimit");
 
 const MAX_XP_DELTA = 500;
 
@@ -84,6 +85,14 @@ module.exports = async function handler(req, res) {
     }
 
     try {
+        if (req.method === "POST" && !checkRateLimit(req, res, {
+            bucket: "leaderboard",
+            limit: 60,
+            windowMs: 60 * 1000
+        })) {
+            return;
+        }
+
         const db = await ensureDatabaseReady();
 
         if (req.method === "GET") {

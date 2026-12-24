@@ -7,6 +7,7 @@ const {
     setAuthCookie,
     clearAuthCookie
 } = require("./_auth");
+const { checkRateLimit } = require("./_ratelimit");
 
 function setCors(res) {
     res.setHeader("Access-Control-Allow-Origin", "*");
@@ -63,6 +64,14 @@ module.exports = async function handler(req, res) {
         if (req.method === "POST") {
             const body = await parseJsonBody(req);
             const action = String((req.query && req.query.action) || body.action || "").toLowerCase();
+
+            if ((action === "register" || action === "login") && !checkRateLimit(req, res, {
+                bucket: "auth",
+                limit: 20,
+                windowMs: 5 * 60 * 1000
+            })) {
+                return;
+            }
 
             if (action === "logout") {
                 clearAuthCookie(res);

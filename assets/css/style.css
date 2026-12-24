@@ -5693,7 +5693,140 @@ a,
 @media (prefers-reduced-motion: reduce) {
     #podcastBar,
     .star-card-btn.is-starred,
-    .blitz-timer.is-urgent {
+    .blitz-timer.is-urgent,
+    .srs-due-banner {
         animation: none !important;
+    }
+}
+
+/* =========================================================
+   SM-2 SRS Due Banner & Cloud Sync Pill
+   ========================================================= */
+.srs-due-banner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 14px;
+    margin-bottom: 12px;
+    border-radius: 999px;
+    background: linear-gradient(135deg, rgba(254, 243, 199, 0.92) 0%, rgba(224, 231, 255, 0.92) 100%);
+    border: 1.5px solid rgba(245, 158, 11, 0.42);
+    box-shadow: 0 6px 18px -6px rgba(245, 158, 11, 0.22), 0 0 0 0 rgba(245, 158, 11, 0.28);
+    animation: srsDuePulse 2.8s ease-in-out infinite;
+}
+
+@keyframes srsDuePulse {
+    0%, 100% {
+        border-color: rgba(245, 158, 11, 0.42);
+        box-shadow: 0 6px 18px -6px rgba(245, 158, 11, 0.22), 0 0 0 0 rgba(245, 158, 11, 0.26);
+    }
+    50% {
+        border-color: rgba(99, 102, 241, 0.52);
+        box-shadow: 0 8px 22px -6px rgba(79, 70, 229, 0.24), 0 0 0 4px rgba(245, 158, 11, 0.1);
+    }
+}
+
+.srs-due-info {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    flex: 1;
+    color: var(--text-primary);
+    font-size: 0.84rem;
+    font-weight: 700;
+    line-height: 1.3;
+}
+
+.srs-due-info > span:last-child {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.srs-due-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.8);
+    font-size: 0.9rem;
+    box-shadow: var(--shadow-sm);
+}
+
+.srs-due-banner .btn-sm {
+    flex-shrink: 0;
+    border-radius: 999px;
+    padding: 7px 14px;
+    white-space: nowrap;
+}
+
+[data-theme="dark"] .srs-due-banner {
+    background: linear-gradient(135deg, rgba(245, 158, 11, 0.16) 0%, rgba(99, 102, 241, 0.2) 100%);
+    border-color: rgba(251, 191, 36, 0.36);
+    box-shadow: 0 8px 22px -6px rgba(0, 0, 0, 0.45), 0 0 0 0 rgba(251, 191, 36, 0.18);
+}
+
+[data-theme="dark"] .srs-due-icon {
+    background: rgba(15, 23, 42, 0.65);
+}
+
+.cloud-sync-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 0.66rem;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: linear-gradient(135deg, rgba(236, 253, 245, 0.95), rgba(224, 242, 254, 0.95));
+    color: #0369a1;
+    border: 1px solid rgba(14, 165, 233, 0.24);
+    white-space: nowrap;
+    line-height: 1.3;
+}
+
+[data-theme="dark"] .cloud-sync-pill {
+    background: linear-gradient(135deg, rgba(16, 185, 129, 0.16), rgba(14, 165, 233, 0.18));
+    color: #38bdf8;
+    border-color: rgba(56, 189, 248, 0.28);
+}
+
+@media (max-width: 600px) {
+    .srs-due-banner {
+        padding: 8px 10px 8px 12px;
+        gap: 8px;
+        margin-bottom: 10px;
+    }
+
+    .srs-due-info {
+        font-size: 0.77rem;
+        gap: 6px;
+    }
+
+    .srs-due-icon {
+        width: 22px;
+        height: 22px;
+        font-size: 0.8rem;
+    }
+
+    .srs-due-banner .btn-sm {
+        padding: 6px 11px;
+        font-size: 0.74rem;
+    }
+
+    .cloud-sync-pill {
+        font-size: 0.62rem;
+        padding: 1px 6px;
+    }
+}
+
+@media (max-width: 420px) {
+    .cloud-sync-pill {
+        display: none;
     }
 }

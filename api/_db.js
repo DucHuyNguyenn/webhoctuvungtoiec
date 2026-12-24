@@ -61,17 +61,18 @@ async function ensureDatabaseReady() {
 
     if (!initPromise) {
         initPromise = (async () => {
-            // Fast-path: bỏ qua chạy DDL mỗi lần cold start nếu cả 5 bảng đã tồn tại
+            // Fast-path: bỏ qua chạy DDL mỗi lần cold start nếu cả 6 bảng đã tồn tại
             const check = await db.query(`
                 SELECT
                     to_regclass('public.vocab') AS v,
                     to_regclass('public.users') AS u,
                     to_regclass('public.study_sessions') AS s,
                     to_regclass('public.user_presence') AS p,
-                    to_regclass('public.feedback') AS f
+                    to_regclass('public.feedback') AS f,
+                    to_regclass('public.user_learning_state') AS uls
             `);
             const c = check.rows[0] || {};
-            const allTablesExist = Boolean(c.v && c.u && c.s && c.p && c.f);
+            const allTablesExist = Boolean(c.v && c.u && c.s && c.p && c.f && c.uls);
 
             if (!allTablesExist) {
                 const schemaPath = path.join(__dirname, "..", "database", "schema.sql");

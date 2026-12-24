@@ -1,5 +1,6 @@
 const { ensureDatabaseReady, getConnectionString } = require("./_db");
 const { getAuthUser } = require("./_auth");
+const { checkRateLimit } = require("./_ratelimit");
 
 const VALID_CATEGORIES = new Set(["bug", "feature", "vocab", "other"]);
 const VALID_STATUSES = new Set(["new", "resolved"]);
@@ -46,6 +47,14 @@ module.exports = async function handler(req, res) {
     }
 
     try {
+        if (req.method === "POST" && !checkRateLimit(req, res, {
+            bucket: "feedback",
+            limit: 10,
+            windowMs: 10 * 60 * 1000
+        })) {
+            return;
+        }
+
         const db = await ensureDatabaseReady();
 
         // Người dùng (hoặc khách) gửi góp ý

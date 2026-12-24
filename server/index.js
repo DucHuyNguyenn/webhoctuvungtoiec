@@ -15,6 +15,7 @@ const adminHandler = require("../api/admin");
 const feedbackHandler = require("../api/feedback");
 const ttsHandler = require("../api/tts");
 const leaderboardHandler = require("../api/leaderboard");
+const syncHandler = require("../api/sync");
 
 const PORT = Number(process.env.PORT) || 3000;
 
@@ -83,6 +84,9 @@ const server = http.createServer(async (req, res) => {
     }
     if (pathname === "/api/leaderboard") {
         return leaderboardHandler(req, res);
+    }
+    if (pathname === "/api/sync") {
+        return syncHandler(req, res);
     }
     if (pathname === "/api/health") {
         return healthHandler(req, res);

@@ -101,3 +101,16 @@ CREATE TABLE IF NOT EXISTS feedback (
 
 CREATE INDEX IF NOT EXISTS feedback_status_created_idx
     ON feedback (status, created_at DESC);
+
+-- Bảng đồng bộ trạng thái học tập của người dùng (progress, SRS, lỗi sai, ghi chú, nhật ký)
+CREATE TABLE IF NOT EXISTS user_learning_state (
+    user_id INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+    progress JSONB NOT NULL DEFAULT '{}'::jsonb,
+    srs_schedule JSONB NOT NULL DEFAULT '{}'::jsonb,
+    wrong_words JSONB NOT NULL DEFAULT '{}'::jsonb,
+    starred_ids INTEGER[] NOT NULL DEFAULT '{}',
+    skipped_ids INTEGER[] NOT NULL DEFAULT '{}',
+    notes JSONB NOT NULL DEFAULT '{}'::jsonb,
+    daily_log JSONB NOT NULL DEFAULT '{}'::jsonb,
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);

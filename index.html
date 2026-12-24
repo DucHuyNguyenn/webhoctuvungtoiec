@@ -45,6 +45,7 @@
                             <div class="brand-sub-row">
                                 <span class="brand-sub">1.100+ từ vựng 500 – 900</span>
                                 <span class="db-badge" id="dbStatusBadge" title="Nguồn dữ liệu hiện tại">Đang kết nối...</span>
+                                <span class="cloud-sync-pill hidden" id="cloudSyncPill" title="Trạng thái đồng bộ tiến độ đa thiết bị">☁️ Đã đồng bộ</span>
                             </div>
                         </div>
                     </div>
@@ -218,6 +219,13 @@
 
             <!-- CHẾ ĐỘ HỌC FLASHCARD -->
             <section id="studyView" class="view-section">
+                <div class="srs-due-banner hidden" id="srsDueBanner" role="region" aria-label="Từ đến hạn ôn tập SRS">
+                    <div class="srs-due-info">
+                        <span class="srs-due-icon" aria-hidden="true">⏰</span>
+                        <span id="srsDueCountText">Có 0 từ đến hạn ôn hôm nay (Thời điểm vàng)</span>
+                    </div>
+                    <button class="btn-primary btn-sm" id="startSrsDueBtn" type="button">Ôn ngay</button>
+                </div>
                 <div class="status-panel">
                     <div class="progress-info">
                         <span class="stat-pill" id="studyCounter">1 / 40</span>
@@ -330,17 +338,17 @@
                 <div class="srs-actions" id="srsActions">
                     <button class="btn-srs forget" data-rate="forget" type="button">
                         <span class="srs-title">Quên</span>
-                        <span class="srs-sub">Ôn lại ngay</span>
+                        <span class="srs-sub" id="srsSubForget">Ôn lại ngay</span>
                         <kbd class="kbd-hint">1</kbd>
                     </button>
                     <button class="btn-srs hard" data-rate="hard" type="button">
                         <span class="srs-title">Hơi nhớ</span>
-                        <span class="srs-sub">Cần xem thêm</span>
+                        <span class="srs-sub" id="srsSubHard">Cần xem thêm</span>
                         <kbd class="kbd-hint">2</kbd>
                     </button>
                     <button class="btn-srs easy" data-rate="easy" type="button">
                         <span class="srs-title">Thuộc lòng</span>
-                        <span class="srs-sub">Đã nắm vững</span>
+                        <span class="srs-sub" id="srsSubEasy">Đã nắm vững</span>
                         <kbd class="kbd-hint">3</kbd>
                     </button>
                 </div>

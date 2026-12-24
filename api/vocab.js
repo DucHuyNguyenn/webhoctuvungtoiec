@@ -129,8 +129,9 @@ module.exports = async function handler(req, res) {
                 }
 
                 const cleanItems = [];
+                const seenInBatch = new Set();
                 for (const item of list) {
-                    const w = String(item.word || "").trim();
+                    const w = String(item.word || "").replace(/\s+/g, " ").trim();
                     const p = String(item.pos || "n").trim().slice(0, 30) || "n";
                     const ip = String(item.ipa || "").trim().slice(0, 120);
                     const m = String(item.meaning || "").trim();
@@ -140,7 +141,9 @@ module.exports = async function handler(req, res) {
                     const lv = VALID_LEVELS.has(String(item.level || "").trim())
                         ? String(item.level).trim()
                         : "500-600";
-                    if (w && m && w.length <= 120) {
+                    const key = w.toLowerCase();
+                    if (w && m && w.length <= 120 && !seenInBatch.has(key)) {
+                        seenInBatch.add(key);
                         cleanItems.push({ word: w, pos: p, ipa: ip, meaning: m, example: ex, examples, level: lv });
                     }
                 }
@@ -154,6 +157,12 @@ module.exports = async function handler(req, res) {
                 try {
                     await client.query("BEGIN");
                     for (const it of cleanItems) {
+                        const dupCheck = await client.query(
+                            "SELECT id FROM vocab WHERE LOWER(TRIM(word)) = LOWER($1) LIMIT 1",
+                            [it.word]
+                        );
+                        if (dupCheck.rowCount > 0) continue;
+
                         const r = await client.query(
                             `INSERT INTO vocab (word, pos, ipa, meaning, example, examples, level, image_url, created_by)
                              VALUES ($1, $2, $3, $4, $5, $6::jsonb, $7, NULL, $8)
@@ -178,7 +187,7 @@ module.exports = async function handler(req, res) {
                 });
             }
 
-            const word = String(body.word || "").trim();
+            const word = String(body.word || "").replace(/\s+/g, " ").trim();
             const pos = String(body.pos || "n").trim() || "n";
             const ipa = String(body.ipa || "").trim();
             const meaning = String(body.meaning || "").trim();
@@ -211,6 +220,18 @@ module.exports = async function handler(req, res) {
                 });
             }
 
+            // Chặn trùng từ trên toàn bộ kho (bất kể mốc điểm & hoa/thường)
+            const dupRes = await db.query(
+                "SELECT id, word, level, meaning FROM vocab WHERE LOWER(TRIM(word)) = LOWER($1) LIMIT 1",
+                [word]
+            );
+            if (dupRes.rowCount > 0) {
+                const dup = dupRes.rows[0];
+                return res.status(409).json({
+                    error: `Từ "${dup.word}" đã có sẵn trong kho (mốc ${dup.level}: ${dup.meaning}) — không thể thêm trùng!`
+                });
+            }
+
             const insertRes = await db.query(
                 `INSERT INTO vocab (word, pos, ipa, meaning, example, examples, level, image_url, created_by)
                  VALUES ($1, $2, $3, $4, $5, $6::jsonb, $7, $8, $9)
@@ -239,7 +260,7 @@ module.exports = async function handler(req, res) {
             }
 
             const body = await parseJsonBody(req);
-            const word = String(body.word || "").trim();
+            const word = String(body.word || "").replace(/\s+/g, " ").trim();
             const pos = String(body.pos || "n").trim() || "n";
             const ipa = String(body.ipa || "").trim();
             const meaning = String(body.meaning || "").trim();
@@ -261,6 +282,17 @@ module.exports = async function handler(req, res) {
             }
             if (!isValidImageUrl(image_url)) {
                 return res.status(400).json({ error: "Đường dẫn ảnh không hợp lệ." });
+            }
+
+            const dupEdit = await db.query(
+                "SELECT id, word, level FROM vocab WHERE LOWER(TRIM(word)) = LOWER($1) AND id <> $2 LIMIT 1",
+                [word, id]
+            );
+            if (dupEdit.rowCount > 0) {
+                const dup = dupEdit.rows[0];
+                return res.status(409).json({
+                    error: `Từ "${dup.word}" đã tồn tại ở mốc ${dup.level} — không thể đặt trùng!`
+                });
             }
 
             const updRes = await db.query(

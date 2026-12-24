@@ -16,6 +16,7 @@ const XP_KEY = "toeic_xp_v1";
 const STARRED_KEY = "toeic_starred_v1";
 const NOTES_KEY = "toeic_notes_v1";
 const BLITZ_BEST_KEY = "toeic_blitz_best_v1";
+const SRS_KEY = "toeic_srs_v1";
 
 const XP_LEVELS = [
     { level: 1, title: "Tân binh", minXp: 0 },
@@ -45,11 +46,15 @@ const presenceSessionKey = (() => {
 })();
 let currentBand = "500-600";
 let activeTab = "study"; // "study" | "test" | "wrong" | "history"
-let practiceSource = "session"; // "session" | "wrong" | "history"
+let practiceSource = "session"; // "session" | "wrong" | "history" | "starred" | "srs_due"
 
 // Phiên 40 từ đồng bộ cho từng level: { [band]: number[] }
 let sessionsByBand = safeLoadJSON(SESSIONS_KEY, {});
 let progress = safeLoadJSON(STORAGE_KEY, {});
+let srsSchedule = (() => {
+    const raw = safeLoadJSON(SRS_KEY, {});
+    return raw && typeof raw === "object" && !Array.isArray(raw) ? raw : {};
+})();
 // Danh sách từ làm sai: { [wordId]: { id, wrongCount, addedAt } }
 let wrongWords = safeLoadJSON(WRONG_KEY, {});
 let wrongFilter = "all";
@@ -189,6 +194,15 @@ const autoPlayBtn = document.getElementById("autoPlayBtn");
 const autoPlayDefaultHTML = autoPlayBtn ? autoPlayBtn.innerHTML : "▶ Tự động phát";
 const totalMasteredText = document.getElementById("totalMasteredText");
 const dbStatusBadge = document.getElementById("dbStatusBadge");
+const cloudSyncPill = document.getElementById("cloudSyncPill");
+
+// Real SM-2 SRS Due Banner & Interval Preview DOM
+const srsDueBanner = document.getElementById("srsDueBanner");
+const srsDueCountText = document.getElementById("srsDueCountText");
+const startSrsDueBtn = document.getElementById("startSrsDueBtn");
+const srsSubForget = document.getElementById("srsSubForget");
+const srsSubHard = document.getElementById("srsSubHard");
+const srsSubEasy = document.getElementById("srsSubEasy");
 
 // Quick Search Dictionary & Skipped Manager Modal DOM
 const quickDictBtn = document.getElementById("quickDictBtn");
@@ -464,6 +478,15 @@ async function init() {
         });
         if (starredCleaned) saveStarredIds();
 
+        let srsCleaned = false;
+        Object.keys(srsSchedule).forEach(idStr => {
+            if (!vocabById.has(Number(idStr))) {
+                delete srsSchedule[idStr];
+                srsCleaned = true;
+            }
+        });
+        if (srsCleaned) saveSrsSchedule();
+
         updateAllBandStats();
         updateWrongBadges();
         updateStreakBadge();
@@ -475,6 +498,12 @@ async function init() {
         renderStudyHeatmap();
         const shouldContinue = await loadCurrentUser();
         if (!shouldContinue) return;
+        if (dbMode === "postgresql" && currentUser) {
+            await pullCloudLearningState();
+        } else {
+            setCloudSyncPill("hidden");
+        }
+        updateSrsDueBanner();
         await loadSessionHistory();
         loadBand(currentBand);
         startPresenceHeartbeat();
@@ -732,6 +761,9 @@ function getActiveWordsPool() {
     if (practiceSource === "starred") {
         return getStarredWordObjects();
     }
+    if (practiceSource === "srs_due") {
+        return getDueSrsWords();
+    }
     if (practiceSource === "history" && activeHistorySession) {
         return (activeHistorySession.word_ids || [])
             .map(id => vocabById.get(Number(id)))
@@ -746,7 +778,7 @@ function updateSessionBar() {
         return;
     }
     sessionBar.classList.remove("hidden");
-    sessionBar.classList.remove("wrong-mode", "history-mode", "starred-mode");
+    sessionBar.classList.remove("wrong-mode", "history-mode", "starred-mode", "srs-mode");
 
     if (practiceSource === "wrong") {
         const count = getActiveWordsPool().length;
@@ -762,6 +794,13 @@ function updateSessionBar() {
         exitWrongPracticeBtn.textContent = "Quay về phiên 40 từ";
         exitWrongPracticeBtn.classList.remove("hidden");
         newSessionBtn.classList.add("hidden");
+    } else if (practiceSource === "srs_due") {
+        const count = getActiveWordsPool().length;
+        sessionBar.classList.add("srs-mode");
+        sessionLabel.textContent = `Đang ôn ${count} từ đến hạn SRS · Thời điểm vàng`;
+        exitWrongPracticeBtn.textContent = "Quay về phiên 40 từ";
+        exitWrongPracticeBtn.classList.remove("hidden");
+        newSessionBtn.classList.add("hidden");
     } else if (practiceSource === "history" && activeHistorySession) {
         const count = getActiveWordsPool().length;
         sessionBar.classList.add("history-mode");
@@ -774,6 +813,7 @@ function updateSessionBar() {
         exitWrongPracticeBtn.classList.add("hidden");
         newSessionBtn.classList.remove("hidden");
     }
+    updateSrsDueBanner();
 }
 
 function loadBand(band, forceNewSession = false) {
@@ -902,6 +942,9 @@ function renderCard(animate = true) {
         studyCounter.textContent = "Thẻ 0 / 0";
         masteredCount.textContent = "Đã thuộc: 0 / 0";
         studyProgressBar.style.width = "0%";
+        if (srsSubForget) srsSubForget.textContent = "Ôn ngay";
+        if (srsSubHard) srsSubHard.textContent = "1 ngày";
+        if (srsSubEasy) srsSubEasy.textContent = "1 ngày";
         updateCardStarUI(null);
         updateCardNoteUI(null);
         return;
@@ -965,6 +1008,11 @@ function renderCard(animate = true) {
 
     const percent = Math.round(((currentIndex + 1) / studyQueue.length) * 100);
     studyProgressBar.style.width = `${percent}%`;
+
+    const previewEasy = computeSm2(srsSchedule[wordObj.id], "easy");
+    if (srsSubForget) srsSubForget.textContent = "Ôn ngay";
+    if (srsSubHard) srsSubHard.textContent = "1 ngày";
+    if (srsSubEasy) srsSubEasy.textContent = `${previewEasy.intervalDays} ngày`;
 
     updateCardStarUI(wordObj);
     updateCardNoteUI(wordObj);
@@ -1035,6 +1083,102 @@ document.getElementById("exampleAudioBtn").addEventListener("click", (e) => {
     }
 });
 
+function saveSrsSchedule() {
+    try {
+        localStorage.setItem(SRS_KEY, JSON.stringify(srsSchedule));
+    } catch {}
+}
+
+function computeSm2(prev, rate) {
+    const prevEase = Number(prev && prev.ease) || 2.5;
+    const prevReps = Number(prev && prev.reps) || 0;
+    const prevInterval = Number(prev && prev.intervalDays) || 0;
+    const now = Date.now();
+
+    if (rate === "forget") {
+        return {
+            reps: 0,
+            ease: Math.max(1.3, +(prevEase - 0.2).toFixed(2)),
+            intervalDays: 0,
+            nextReviewAt: now
+        };
+    }
+    if (rate === "hard") {
+        return {
+            reps: Math.max(1, prevReps),
+            ease: Math.max(1.3, +(prevEase - 0.1).toFixed(2)),
+            intervalDays: 1,
+            nextReviewAt: now + 86400000
+        };
+    }
+    const nextReps = prevReps + 1;
+    const intervalDays = nextReps === 1
+        ? 1
+        : nextReps === 2
+            ? 3
+            : nextReps === 3
+                ? 7
+                : Math.min(180, Math.round(Math.max(7, prevInterval) * prevEase));
+    return {
+        reps: nextReps,
+        ease: Math.min(2.8, +(prevEase + 0.1).toFixed(2)),
+        intervalDays,
+        nextReviewAt: now + intervalDays * 86400000
+    };
+}
+
+function getDueSrsWords() {
+    const now = Date.now();
+    return allVocab
+        .filter(w => {
+            if (skippedIds.has(Number(w.id))) return false;
+            const entry = srsSchedule[w.id];
+            if (!entry || typeof entry !== "object") return false;
+            const nextAt = Number(entry.nextReviewAt);
+            return Number.isFinite(nextAt) && nextAt <= now;
+        })
+        .sort((a, b) => {
+            const aAt = Number(srsSchedule[a.id].nextReviewAt) || 0;
+            const bAt = Number(srsSchedule[b.id].nextReviewAt) || 0;
+            return aAt - bAt;
+        });
+}
+
+function updateSrsDueBanner() {
+    if (!srsDueBanner) return;
+    const due = getDueSrsWords();
+    if (due.length === 0 || practiceSource === "srs_due") {
+        srsDueBanner.classList.add("hidden");
+        return;
+    }
+    if (srsDueCountText) {
+        srsDueCountText.textContent = `Có ${due.length} từ đến hạn ôn hôm nay (Thời điểm vàng)`;
+    }
+    srsDueBanner.classList.remove("hidden");
+}
+
+function startSrsDueReview() {
+    const due = getDueSrsWords();
+    if (due.length === 0) {
+        updateSrsDueBanner();
+        showToast("Hiện không có từ nào đến hạn ôn SRS!");
+        return;
+    }
+    stopAutoPlay();
+    practiceSource = "srs_due";
+    activeHistorySession = null;
+    studyQueue = [...due];
+    currentIndex = 0;
+    updateSessionBar();
+    updateSrsDueBanner();
+    renderCard(false);
+    showToast(`Bắt đầu ôn ${due.length} từ đến hạn SRS (Thời điểm vàng)`);
+}
+
+if (startSrsDueBtn) {
+    startSrsDueBtn.addEventListener("click", startSrsDueReview);
+}
+
 let isRatingAnimating = false;
 
 function rateCurrentCard(rate) {
@@ -1043,8 +1187,14 @@ function rateCurrentCard(rate) {
 
     const currentWord = studyQueue[currentIndex];
     progress[currentWord.id] = rate;
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(progress));
+    try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(progress));
+    } catch {}
+    srsSchedule[currentWord.id] = computeSm2(srsSchedule[currentWord.id], rate);
+    saveSrsSchedule();
+    updateSrsDueBanner();
     recordDailyActivity();
+    scheduleCloudSync();
     addXp(5);
 
     if (rate === "forget") {
@@ -1175,6 +1325,8 @@ function skipCurrentWord() {
     skippedIds.add(Number(currentWord.id));
     saveSkippedIds();
     updateSkippedBadge();
+    updateSrsDueBanner();
+    scheduleCloudSync();
 
     studyQueue.splice(currentIndex, 1);
     if (studyQueue.length === 0) {
@@ -1532,6 +1684,9 @@ function startQuiz() {
             switchTab("wrong");
         } else if (practiceSource === "starred") {
             showToast("Chưa có từ nào được đánh dấu sao!");
+            loadBand(currentBand, false);
+        } else if (practiceSource === "srs_due") {
+            showToast("Không còn từ nào đến hạn ôn SRS!");
             loadBand(currentBand, false);
         }
         return;
@@ -1943,9 +2098,11 @@ function showQuizResult() {
         ? "trong Sổ từ sai"
         : practiceSource === "starred"
             ? "trong danh sách từ gắn sao ⭐"
-            : practiceSource === "history" && activeHistorySession
-                ? `ở ${activeHistorySession.title}`
-                : `ở phiên ${total} từ mốc ${currentBand}`;
+            : practiceSource === "srs_due"
+                ? "trong danh sách từ đến hạn SRS"
+                : practiceSource === "history" && activeHistorySession
+                    ? `ở ${activeHistorySession.title}`
+                    : `ở phiên ${total} từ mốc ${currentBand}`;
     document.getElementById("finalScoreText").textContent = `Bạn trả lời đúng ${quizScore} / ${total} câu ${scopeText}`;
 
     // Lưu điểm cao nhất vào lịch sử phiên học
@@ -2040,12 +2197,14 @@ function addWrongWord(wordId) {
     };
     saveWrongWords();
     updateWrongBadges();
+    scheduleCloudSync();
 }
 
 function removeWrongWord(wordId, showFeedback = true) {
     delete wrongWords[wordId];
     saveWrongWords();
     updateWrongBadges();
+    scheduleCloudSync();
     if (activeTab === "wrong") {
         renderWrongList();
     }
@@ -2206,6 +2365,7 @@ document.getElementById("clearWrongBtn").addEventListener("click", () => {
         wrongWords = {};
         saveWrongWords();
         updateWrongBadges();
+        scheduleCloudSync();
         renderWrongList();
         if (practiceSource === "wrong") {
             loadBand(currentBand, false);
@@ -2555,6 +2715,7 @@ function recordDailyActivity() {
         localStorage.setItem(DAILY_LOG_KEY, JSON.stringify(dailyLog));
     } catch {}
 
+    scheduleCloudSync();
     updateStreakBadge();
     if (streakBadge) {
         streakBadge.classList.remove("streak-pop");
@@ -2638,13 +2799,16 @@ function renderStudyHeatmap() {
     let studiedCount = 0;
     let masteredCountVal = 0;
     let dueCount = 0;
+    const nowTs = Date.now();
 
     allVocab.forEach(w => {
         const rate = progress[w.id];
         const isSkipped = skippedIds.has(Number(w.id));
+        const srsEntry = srsSchedule[w.id];
+        const isSrsDue = Boolean(srsEntry && Number.isFinite(Number(srsEntry.nextReviewAt)) && Number(srsEntry.nextReviewAt) <= nowTs);
         if (rate) studiedCount++;
         if (rate === "easy" || isSkipped) masteredCountVal++;
-        if (rate === "forget" || rate === "hard" || wrongWords[w.id]) dueCount++;
+        if (isSrsDue || (!srsEntry && (rate === "forget" || rate === "hard")) || wrongWords[w.id]) dueCount++;
     });
 
     if (srsStatTotal) srsStatTotal.textContent = String(totalCount);
@@ -2794,6 +2958,8 @@ function restoreSkippedWord(wordId) {
     }
 
     updateAllBandStats();
+    updateSrsDueBanner();
+    scheduleCloudSync();
     if (activeTab === "study") renderCard(false);
     if (activeTab === "history") renderStudyHeatmap();
     renderSkippedWordsList();
@@ -2974,6 +3140,8 @@ if (restoreAllSkippedBtn) {
         }
 
         updateAllBandStats();
+        updateSrsDueBanner();
+        scheduleCloudSync();
         if (activeTab === "study") renderCard(false);
         if (activeTab === "history") renderStudyHeatmap();
         renderSkippedWordsList();
@@ -3423,13 +3591,34 @@ function insertNewWordIntoApp(savedWord) {
     renderCard(true);
 }
 
+function findDuplicateVocabWord(rawWord) {
+    const normalized = String(rawWord || "").replace(/\s+/g, " ").trim().toLowerCase();
+    if (!normalized) return null;
+    return allVocab.find(
+        w => String(w.word || "").replace(/\s+/g, " ").trim().toLowerCase() === normalized
+    ) || null;
+}
+
+if (inputWord) {
+    inputWord.addEventListener("input", () => {
+        const dup = findDuplicateVocabWord(inputWord.value);
+        if (dup) {
+            showFormError(`Từ "${dup.word}" đã có sẵn trong kho (mốc ${dup.level}: ${dup.meaning}) — không thể thêm trùng!`);
+            if (submitAddWordBtn) submitAddWordBtn.disabled = true;
+        } else {
+            showFormError("");
+            if (submitAddWordBtn) submitAddWordBtn.disabled = false;
+        }
+    });
+}
+
 if (addWordForm) {
     addWordForm.addEventListener("submit", async (e) => {
         e.preventDefault();
         showFormError("");
 
         const payload = {
-            word: inputWord.value.trim(),
+            word: inputWord.value.replace(/\s+/g, " ").trim(),
             pos: inputPos.value.trim() || "n",
             ipa: inputIpa.value.trim(),
             meaning: inputMeaning.value.trim(),
@@ -3440,6 +3629,12 @@ if (addWordForm) {
 
         if (!payload.word || !payload.meaning) {
             showFormError("Vui lòng nhập đầy đủ Từ tiếng Anh và Nghĩa tiếng Việt.");
+            return;
+        }
+
+        const existingDup = findDuplicateVocabWord(payload.word);
+        if (existingDup) {
+            showFormError(`Từ "${existingDup.word}" đã có sẵn trong kho (mốc ${existingDup.level}: ${existingDup.meaning}) — không thể thêm trùng!`);
             return;
         }
 
@@ -3479,11 +3674,9 @@ if (addWordForm) {
             throw new Error("API_UNAVAILABLE");
         } catch {
             // Fallback lưu vào localStorage khi đang chạy trên web tĩnh (GitHub Pages) hoặc chưa bật DB
-            const duplicate = allVocab.some(
-                w => w.word.toLowerCase() === payload.word.toLowerCase() && w.level === payload.level
-            );
-            if (duplicate) {
-                showFormError("Từ này đã tồn tại trong mốc điểm này rồi!");
+            const dupLocal = findDuplicateVocabWord(payload.word);
+            if (dupLocal) {
+                showFormError(`Từ "${dupLocal.word}" đã có sẵn trong kho (mốc ${dupLocal.level}) — không thể thêm trùng!`);
                 return;
             }
 
@@ -3577,8 +3770,255 @@ async function loadCurrentUser() {
     return true;
 }
 
+let cloudSyncTimer = null;
+let isCloudSyncing = false;
+let cloudSyncQueued = false;
+
+function setCloudSyncPill(state) {
+    if (!cloudSyncPill) return;
+    if (dbMode !== "postgresql" || !currentUser || state === "hidden") {
+        cloudSyncPill.classList.add("hidden");
+        return;
+    }
+    cloudSyncPill.classList.remove("hidden");
+    if (state === "syncing") {
+        cloudSyncPill.textContent = "☁️ Đang lưu...";
+        cloudSyncPill.title = "Đang đồng bộ dữ liệu học tập lên PostgreSQL...";
+    } else if (state === "error") {
+        cloudSyncPill.textContent = "☁️ Chưa đồng bộ";
+        cloudSyncPill.title = "Không thể đồng bộ lúc này — dữ liệu vẫn được lưu tạm trên máy";
+    } else {
+        cloudSyncPill.textContent = "☁️ Đã đồng bộ";
+        cloudSyncPill.title = "Tiến độ đã được đồng bộ đa thiết bị qua PostgreSQL";
+    }
+}
+
+function normalizeSrsEntry(entry) {
+    if (!entry || typeof entry !== "object") return null;
+    const nextReviewAt = Number(entry.nextReviewAt);
+    if (!Number.isFinite(nextReviewAt)) return null;
+    const reps = Math.max(0, Math.round(Number(entry.reps) || 0));
+    const easeRaw = Number(entry.ease);
+    const ease = Number.isFinite(easeRaw) ? Math.min(2.8, Math.max(1.3, +easeRaw.toFixed(2))) : 2.5;
+    const intervalDays = Math.max(0, Math.round(Number(entry.intervalDays) || 0));
+    return { reps, ease, intervalDays, nextReviewAt };
+}
+
+async function pullCloudLearningState() {
+    if (dbMode !== "postgresql" || !currentUser) return;
+    try {
+        const res = await fetch("/api/sync", {
+            headers: getAuthHeaders(),
+            cache: "no-store"
+        });
+        if (!res.ok) {
+            setCloudSyncPill("error");
+            return;
+        }
+        const data = await res.json();
+        const state = data && data.state && typeof data.state === "object" ? data.state : null;
+        if (!state) {
+            setCloudSyncPill("synced");
+            return;
+        }
+
+        const cloudSrs = state.srs_schedule && typeof state.srs_schedule === "object" && !Array.isArray(state.srs_schedule)
+            ? state.srs_schedule
+            : {};
+        const cloudWonSrsIds = new Set();
+
+        Object.entries(cloudSrs).forEach(([idStr, rawEntry]) => {
+            const numId = Number(idStr);
+            if (!vocabById.has(numId)) return;
+            const cEntry = normalizeSrsEntry(rawEntry);
+            if (!cEntry) return;
+            const lEntry = normalizeSrsEntry(srsSchedule[numId]);
+            if (
+                !lEntry ||
+                cEntry.nextReviewAt > lEntry.nextReviewAt ||
+                (cEntry.nextReviewAt === lEntry.nextReviewAt && cEntry.reps > lEntry.reps)
+            ) {
+                srsSchedule[numId] = cEntry;
+                cloudWonSrsIds.add(numId);
+            }
+        });
+
+        const rankMap = { forget: 1, hard: 2, easy: 3 };
+        const cloudProgress = state.progress && typeof state.progress === "object" && !Array.isArray(state.progress)
+            ? state.progress
+            : {};
+
+        Object.entries(cloudProgress).forEach(([idStr, rate]) => {
+            const numId = Number(idStr);
+            if (!vocabById.has(numId) || !rankMap[rate]) return;
+            const localRate = progress[numId];
+            if (
+                !localRate ||
+                cloudWonSrsIds.has(numId) ||
+                (!srsSchedule[numId] && rankMap[rate] > (rankMap[localRate] || 0))
+            ) {
+                progress[numId] = rate;
+            }
+        });
+
+        const cloudWrong = state.wrong_words && typeof state.wrong_words === "object" && !Array.isArray(state.wrong_words)
+            ? state.wrong_words
+            : {};
+
+        Object.entries(cloudWrong).forEach(([idStr, rawEntry]) => {
+            const numId = Number(idStr);
+            if (!vocabById.has(numId) || !rawEntry || typeof rawEntry !== "object") return;
+            const cCount = Math.max(1, Math.round(Number(rawEntry.wrongCount) || 1));
+            const cAt = Math.max(0, Number(rawEntry.addedAt) || Date.now());
+            const lEntry = wrongWords[numId];
+            if (!lEntry) {
+                wrongWords[numId] = { id: numId, wrongCount: cCount, addedAt: cAt };
+            } else {
+                wrongWords[numId] = {
+                    id: numId,
+                    wrongCount: Math.max(Number(lEntry.wrongCount) || 1, cCount),
+                    addedAt: Math.max(Number(lEntry.addedAt) || 0, cAt)
+                };
+            }
+        });
+
+        if (Array.isArray(state.starred_ids)) {
+            state.starred_ids.forEach(idVal => {
+                const numId = Number(idVal);
+                if (vocabById.has(numId)) starredIds.add(numId);
+            });
+        }
+
+        if (Array.isArray(state.skipped_ids)) {
+            state.skipped_ids.forEach(idVal => {
+                const numId = Number(idVal);
+                if (vocabById.has(numId)) skippedIds.add(numId);
+            });
+        }
+
+        const cloudNotes = state.notes && typeof state.notes === "object" && !Array.isArray(state.notes)
+            ? state.notes
+            : {};
+
+        Object.entries(cloudNotes).forEach(([idStr, noteVal]) => {
+            const numId = Number(idStr);
+            if (!vocabById.has(numId) || typeof noteVal !== "string" || !noteVal.trim()) return;
+            if (!wordNotes[numId] || !String(wordNotes[numId]).trim()) {
+                wordNotes[numId] = noteVal.slice(0, 300);
+            }
+        });
+
+        const cloudDailyLog = state.daily_log && typeof state.daily_log === "object" && !Array.isArray(state.daily_log)
+            ? state.daily_log
+            : {};
+
+        Object.entries(cloudDailyLog).forEach(([dateKey, countVal]) => {
+            if (!/^\d{4}-\d{2}-\d{2}$/.test(dateKey)) return;
+            const cNum = Math.max(0, Math.round(Number(countVal) || 0));
+            if (cNum > 0) {
+                dailyLog[dateKey] = Math.max(Number(dailyLog[dateKey]) || 0, cNum);
+            }
+        });
+
+        const today = getLocalDateStr();
+        const todayLogged = Number(dailyLog[today]) || 0;
+        if (todayLogged > (Number(streakData.todayCount) || 0)) {
+            streakData.todayCount = todayLogged;
+            streakData.lastDate = today;
+            if (streakData.streak < 1) streakData.streak = 1;
+            try {
+                localStorage.setItem(STREAK_KEY, JSON.stringify(streakData));
+            } catch {}
+        }
+
+        try {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(progress));
+        } catch {}
+        saveSrsSchedule();
+        saveWrongWords();
+        saveStarredIds();
+        saveSkippedIds();
+        saveWordNotes();
+        try {
+            localStorage.setItem(DAILY_LOG_KEY, JSON.stringify(dailyLog));
+        } catch {}
+
+        updateAllBandStats();
+        updateWrongBadges();
+        updateSkippedBadge();
+        updateStarredBadge();
+        updateStreakBadge();
+        renderStudyHeatmap();
+        updateSrsDueBanner();
+        setCloudSyncPill("synced");
+
+        const hasLocalData =
+            Object.keys(progress).length > 0 ||
+            Object.keys(srsSchedule).length > 0 ||
+            Object.keys(wrongWords).length > 0 ||
+            starredIds.size > 0 ||
+            skippedIds.size > 0 ||
+            Object.keys(wordNotes).length > 0 ||
+            Object.keys(dailyLog).length > 0;
+
+        if (!state.updated_at && hasLocalData) {
+            scheduleCloudSync();
+        }
+    } catch {
+        setCloudSyncPill("error");
+    }
+}
+
+async function pushCloudLearningState() {
+    if (dbMode !== "postgresql" || !currentUser) return;
+    if (isCloudSyncing) {
+        cloudSyncQueued = true;
+        return;
+    }
+    isCloudSyncing = true;
+    setCloudSyncPill("syncing");
+    try {
+        const res = await fetch("/api/sync", {
+            method: "PUT",
+            headers: { "Content-Type": "application/json", ...getAuthHeaders() },
+            body: JSON.stringify({
+                progress,
+                srs_schedule: srsSchedule,
+                wrong_words: wrongWords,
+                starred_ids: [...starredIds],
+                skipped_ids: [...skippedIds],
+                notes: wordNotes,
+                daily_log: dailyLog
+            })
+        });
+        if (res.ok) {
+            setCloudSyncPill("synced");
+        } else {
+            setCloudSyncPill("error");
+        }
+    } catch {
+        setCloudSyncPill("error");
+    } finally {
+        isCloudSyncing = false;
+        if (cloudSyncQueued) {
+            cloudSyncQueued = false;
+            scheduleCloudSync();
+        }
+    }
+}
+
+function scheduleCloudSync() {
+    if (dbMode !== "postgresql" || !currentUser) return;
+    setCloudSyncPill("syncing");
+    clearTimeout(cloudSyncTimer);
+    cloudSyncTimer = setTimeout(() => {
+        pushCloudLearningState();
+    }, 1800);
+}
+
 if (logoutBtn) {
     logoutBtn.addEventListener("click", async () => {
+        clearTimeout(cloudSyncTimer);
         try {
             await fetch("/api/auth?action=logout", {
                 method: "POST",
@@ -4014,6 +4454,7 @@ function renderStarredWordsList() {
             starredIds.delete(Number(item.id));
             saveStarredIds();
             updateStarredBadge();
+            scheduleCloudSync();
             if (studyQueue[currentIndex] && Number(studyQueue[currentIndex].id) === Number(item.id)) {
                 updateCardStarUI(studyQueue[currentIndex]);
             }
@@ -4045,6 +4486,7 @@ if (starWordBtn) {
         saveStarredIds();
         updateCardStarUI(wordObj);
         updateStarredBadge();
+        scheduleCloudSync();
         if (quickDictModal && !quickDictModal.classList.contains("hidden") && activeDictTab === "starred") {
             renderStarredWordsList();
         }
@@ -4067,22 +4509,29 @@ if (cardNoteBox) {
     cardNoteBox.addEventListener("click", (e) => e.stopPropagation());
 }
 
+let cardNoteSaveTimer = null;
+
 if (cardNoteInput) {
     cardNoteInput.addEventListener("click", (e) => e.stopPropagation());
     cardNoteInput.addEventListener("keydown", (e) => e.stopPropagation());
     cardNoteInput.addEventListener("input", () => {
         const wordObj = studyQueue[currentIndex];
         if (!wordObj) return;
+        const wordId = wordObj.id;
         const val = cardNoteInput.value;
         if (val.trim().length > 0) {
-            wordNotes[wordObj.id] = val;
+            wordNotes[wordId] = val;
         } else {
-            delete wordNotes[wordObj.id];
+            delete wordNotes[wordId];
         }
-        saveWordNotes();
         if (cardNoteToggleBtn) {
             cardNoteToggleBtn.classList.toggle("has-note", val.trim().length > 0);
         }
+        clearTimeout(cardNoteSaveTimer);
+        cardNoteSaveTimer = setTimeout(() => {
+            saveWordNotes();
+            scheduleCloudSync();
+        }, 350);
     });
 }
 
