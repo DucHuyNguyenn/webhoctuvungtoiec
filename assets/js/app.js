@@ -801,9 +801,9 @@ function renderCard(animate = true) {
     flashcard.classList.remove("flipped");
 
     if (animate) {
-        flashcard.classList.remove("card-swap");
+        flashcard.classList.remove("card-swap", "card-enter-spring", "card-exit-right", "card-exit-left", "card-exit-up");
         void flashcard.offsetWidth;
-        flashcard.classList.add("card-swap");
+        flashcard.classList.add("card-enter-spring");
     }
 
     cardPos.textContent = wordObj.pos;
@@ -916,8 +916,12 @@ document.getElementById("exampleAudioBtn").addEventListener("click", (e) => {
     }
 });
 
+let isRatingAnimating = false;
+
 function rateCurrentCard(rate) {
-    if (studyQueue.length === 0) return;
+    if (studyQueue.length === 0 || isRatingAnimating) return;
+    isRatingAnimating = true;
+
     const currentWord = studyQueue[currentIndex];
     progress[currentWord.id] = rate;
     localStorage.setItem(STORAGE_KEY, JSON.stringify(progress));
@@ -927,9 +931,85 @@ function rateCurrentCard(rate) {
         studyQueue.push(currentWord);
     }
 
-    currentIndex = (currentIndex + 1) % studyQueue.length;
-    renderCard(true);
+    const exitClass = rate === "easy" ? "card-exit-right" : rate === "forget" ? "card-exit-left" : "card-exit-up";
+    flashcard.classList.remove("card-enter-spring", "card-exit-right", "card-exit-left", "card-exit-up");
+    flashcard.classList.add(exitClass);
+
+    setTimeout(() => {
+        flashcard.classList.remove(exitClass);
+        currentIndex = (currentIndex + 1) % studyQueue.length;
+        renderCard(true);
+        isRatingAnimating = false;
+    }, 200);
 }
+
+// --- TOUCH SWIPE GESTURES CHO FLASHCARD TRÊN ĐIỆN THOẠI ---
+(() => {
+    if (!cardContainer || !flashcard) return;
+    let startX = 0;
+    let startY = 0;
+    let dx = 0;
+    let isHorizontalSwipe = false;
+    let swipeLocked = false;
+    let suppressNextClick = false;
+
+    cardContainer.addEventListener("touchstart", (e) => {
+        if (e.touches.length !== 1 || isRatingAnimating) return;
+        startX = e.touches[0].clientX;
+        startY = e.touches[0].clientY;
+        dx = 0;
+        isHorizontalSwipe = false;
+        swipeLocked = false;
+    }, { passive: true });
+
+    cardContainer.addEventListener("touchmove", (e) => {
+        if (e.touches.length !== 1 || isRatingAnimating) return;
+        const moveX = e.touches[0].clientX - startX;
+        const moveY = e.touches[0].clientY - startY;
+
+        if (!swipeLocked && (Math.abs(moveX) > 12 || Math.abs(moveY) > 12)) {
+            swipeLocked = true;
+            isHorizontalSwipe = Math.abs(moveX) > Math.abs(moveY) * 1.25;
+            if (isHorizontalSwipe) {
+                flashcard.classList.add("is-dragging");
+            }
+        }
+        if (!isHorizontalSwipe) return;
+
+        dx = moveX;
+        const rot = Math.max(-12, Math.min(12, dx * 0.065));
+        const flippedBase = flashcard.classList.contains("flipped") ? "rotateY(180deg) " : "";
+        flashcard.style.transform = `${flippedBase}translate3d(${dx}px, ${Math.abs(dx) * -0.05}px, 0) rotate(${rot}deg)`;
+        cardContainer.classList.toggle("is-swiping-right", dx > 42);
+        cardContainer.classList.toggle("is-swiping-left", dx < -42);
+    }, { passive: true });
+
+    const finishSwipe = () => {
+        if (!isHorizontalSwipe) return;
+        flashcard.classList.remove("is-dragging");
+        flashcard.style.transform = "";
+        cardContainer.classList.remove("is-swiping-right", "is-swiping-left");
+
+        if (dx > 85) {
+            suppressNextClick = true;
+            rateCurrentCard("easy");
+        } else if (dx < -85) {
+            suppressNextClick = true;
+            rateCurrentCard("forget");
+        }
+        dx = 0;
+        isHorizontalSwipe = false;
+    };
+
+    cardContainer.addEventListener("touchend", finishSwipe, { passive: true });
+    cardContainer.addEventListener("touchcancel", finishSwipe, { passive: true });
+    cardContainer.addEventListener("click", (e) => {
+        if (suppressNextClick) {
+            suppressNextClick = false;
+            e.stopImmediatePropagation();
+        }
+    }, true);
+})();
 
 document.querySelectorAll(".btn-srs").forEach(btn => {
     btn.addEventListener("click", () => {
@@ -1233,6 +1313,7 @@ function handleMatchCardClick(side, item, btnEl) {
         updateMatchingProgressUI();
 
         if (matchingMatchedCount >= matchingPairs.length) {
+            launchConfetti(55);
             stopMatchingTimer();
             if (matchingNextBtn) matchingNextBtn.classList.remove("hidden");
             showToast(`Hoàn thành ghép cặp trong ${formatMatchingTime(matchingSeconds)}!`);
@@ -1659,6 +1740,11 @@ function showQuizResult() {
     if (pct >= 80) {
         titleEl.textContent = "Xuất sắc!";
         ringEl.style.stroke = "#10b981";
+        launchConfetti(80);
+    } else if (pct >= 70) {
+        titleEl.textContent = "Rất tốt, tiếp tục phát huy!";
+        ringEl.style.stroke = "#4f46e5";
+        launchConfetti(45);
     } else if (pct >= 50) {
         titleEl.textContent = "Khá tốt, tiếp tục nhé!";
         ringEl.style.stroke = "#4f46e5";
@@ -2246,7 +2332,72 @@ function recordDailyActivity() {
     } catch {}
 
     updateStreakBadge();
+    if (streakBadge) {
+        streakBadge.classList.remove("streak-pop");
+        void streakBadge.offsetWidth;
+        streakBadge.classList.add("streak-pop");
+    }
+    if (streakData.todayCount === 20) {
+        launchConfetti(70);
+        showToast("🎉 Xuất sắc! Bạn đã hoàn thành mục tiêu 20 từ hôm nay!");
+    }
     if (activeTab === "history") renderStudyHeatmap();
+}
+
+// --- PHÁO GIẤY CHÚC MỪNG (LIGHTWEIGHT 60FPS CANVAS CONFETTI) ---
+function launchConfetti(count = 55) {
+    if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const canvas = document.createElement("canvas");
+    canvas.style.cssText = "position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:999;";
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+    document.body.appendChild(canvas);
+
+    const ctx = canvas.getContext("2d");
+    const colors = ["#6366f1", "#10b981", "#f59e0b", "#0ea5e9", "#ec4899", "#8b5cf6"];
+    const pieces = Array.from({ length: count }, () => ({
+        x: canvas.width * (0.2 + Math.random() * 0.6),
+        y: canvas.height * 0.35 + (Math.random() - 0.5) * 60,
+        vx: (Math.random() - 0.5) * 11,
+        vy: -Math.random() * 11 - 4,
+        size: 5 + Math.random() * 5,
+        rot: Math.random() * Math.PI * 2,
+        vrot: (Math.random() - 0.5) * 0.25,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        life: 1
+    }));
+
+    const start = performance.now();
+    function tick(now) {
+        const elapsed = now - start;
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        let alive = false;
+
+        for (const p of pieces) {
+            p.x += p.vx;
+            p.y += p.vy;
+            p.vy += 0.32;
+            p.rot += p.vrot;
+            p.life = Math.max(0, 1 - elapsed / 1700);
+            if (p.life > 0 && p.y < canvas.height + 20) {
+                alive = true;
+                ctx.save();
+                ctx.globalAlpha = p.life;
+                ctx.translate(p.x, p.y);
+                ctx.rotate(p.rot);
+                ctx.fillStyle = p.color;
+                ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.65);
+                ctx.restore();
+            }
+        }
+
+        if (alive && elapsed < 1800) {
+            requestAnimationFrame(tick);
+        } else {
+            canvas.remove();
+        }
+    }
+    requestAnimationFrame(tick);
 }
 
 // --- THỐNG KÊ SRS 4 CHỈ SỐ & BẢN ĐỒ NHIỆT 28 NGÀY ---
