@@ -100,6 +100,15 @@
                             </svg>
                             <span id="totalMasteredText">0/0</span>
                         </div>
+                        <button class="icon-btn help-icon-btn" id="openHelpBtn" type="button" aria-label="Trợ giúp & Hướng dẫn"
+                            title="Trợ giúp, hướng dẫn & liên hệ">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <circle cx="12" cy="12" r="10" />
+                                <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3" />
+                                <path d="M12 17h.01" />
+                            </svg>
+                        </button>
                         <button class="icon-btn" id="themeToggle" type="button" aria-label="Đổi giao diện sáng/tối"
                             title="Chế độ sáng / tối">
                             <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none"
@@ -854,6 +863,114 @@
             </div>
 
             <div class="leaderboard-list" id="leaderboardList"></div>
+        </div>
+    </div>
+
+    <!-- MODAL TRỢ GIÚP, MẸO HAY & LIÊN HỆ -->
+    <div class="modal-backdrop hidden" id="helpModal" role="dialog" aria-modal="true" aria-labelledby="helpModalTitle">
+        <div class="modal-card help-modal-card">
+            <div class="modal-header">
+                <div>
+                    <h2 id="helpModalTitle">❓ Trợ giúp & Hướng dẫn</h2>
+                    <p class="modal-sub">Xem lại hướng dẫn tương tác, mẹo hay và thông tin liên hệ</p>
+                </div>
+                <button class="icon-btn" id="closeHelpBtn" type="button" aria-label="Đóng hộp thoại">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                        stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M18 6 6 18M6 6l12 12" />
+                    </svg>
+                </button>
+            </div>
+
+            <div class="help-tour-cta">
+                <div class="help-tour-cta-text">
+                    <strong>Chưa quen cách bấm?</strong>
+                    <span>Đi qua 5 bước chỉ trực tiếp trên màn hình trong 20 giây.</span>
+                </div>
+                <button class="btn-primary btn-sm" id="replayTourBtn" type="button">▶ Chạy hướng dẫn</button>
+            </div>
+
+            <div class="help-section-title">Tính năng & Mẹo ngoài lề</div>
+            <div class="help-tips-grid">
+                <div class="help-tip-item">
+                    <span class="help-tip-icon" aria-hidden="true">🎧</span>
+                    <div>
+                        <strong>Tự phát & Podcast</strong>
+                        <p>Học rảnh tay liên tục, chỉnh tốc độ 0.75x – 1.2x và số lần lặp lại.</p>
+                    </div>
+                </div>
+                <div class="help-tip-item">
+                    <span class="help-tip-icon" aria-hidden="true">⏰</span>
+                    <div>
+                        <strong>Ôn tập SM-2 (Thời điểm vàng)</strong>
+                        <p>Tự tính ngày sắp quên và hiện nhắc ôn đúng lúc giúp nhớ lâu hơn.</p>
+                    </div>
+                </div>
+                <div class="help-tip-item">
+                    <span class="help-tip-icon" aria-hidden="true">⭐</span>
+                    <div>
+                        <strong>Gắn sao, Ghi chú & Tra từ</strong>
+                        <p>Lưu từ khó, tự viết mẹo nhớ riêng trên mặt sau thẻ và tra nhanh 1.120+ từ.</p>
+                    </div>
+                </div>
+                <div class="help-tip-item">
+                    <span class="help-tip-icon" aria-hidden="true">☁️</span>
+                    <div>
+                        <strong>Đồng bộ & Cài App điện thoại</strong>
+                        <p>Đăng nhập để đồng bộ XP/tiến độ giữa máy tính & điện thoại; cài PWA toàn màn hình.</p>
+                    </div>
+                </div>
+                <div class="help-tip-item">
+                    <span class="help-tip-icon" aria-hidden="true">⌨️</span>
+                    <div>
+                        <strong>Phím tắt & Vuốt thẻ</strong>
+                        <p>Máy tính: <kbd>Space</kbd> lật thẻ · <kbd>S</kbd> phát âm · <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> đánh giá. Điện thoại: vuốt trái/phải.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="help-section-title">Liên hệ & Mã nguồn</div>
+            <div class="help-contact-card">
+                <div class="help-contact-row">
+                    <div class="help-contact-info">
+                        <span class="help-contact-label">Email hỗ trợ</span>
+                        <a class="help-contact-link" href="mailto:huyrvt21102007@gmail.com">huyrvt21102007@gmail.com</a>
+                    </div>
+                    <button class="btn-secondary btn-sm" id="copyHelpEmailBtn" type="button">Sao chép</button>
+                </div>
+                <div class="help-contact-row">
+                    <div class="help-contact-info">
+                        <span class="help-contact-label">GitHub dự án</span>
+                        <a class="help-contact-link" href="https://github.com/DucHuyNguyenn/webhoctuvungtoiec" target="_blank" rel="noopener noreferrer">
+                            github.com/DucHuyNguyenn/webhoctuvungtoiec ↗
+                        </a>
+                    </div>
+                    <a class="btn-secondary btn-sm help-ext-btn" href="https://github.com/DucHuyNguyenn/webhoctuvungtoiec" target="_blank" rel="noopener noreferrer">Mở GitHub</a>
+                </div>
+                <div class="help-contact-footer">
+                    <button class="link-btn" id="helpOpenFeedbackBtn" type="button">💬 Hoặc gửi góp ý trực tiếp cho Admin →</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- HƯỚNG DẪN TƯƠNG TÁC SPOTLIGHT (INTERACTIVE ONBOARDING TOUR) -->
+    <div class="tour-layer hidden" id="tourLayer" aria-live="polite">
+        <div class="tour-spotlight" id="tourSpotlight" aria-hidden="true"></div>
+        <div class="tour-tooltip" id="tourTooltip" role="dialog" aria-modal="true" aria-labelledby="tourTitle">
+            <div class="tour-tooltip-top">
+                <span class="tour-step-badge" id="tourStepBadge">Bước 1 / 5</span>
+                <button class="tour-close-btn" id="tourSkipBtn" type="button" aria-label="Bỏ qua hướng dẫn">Bỏ qua</button>
+            </div>
+            <h3 class="tour-title" id="tourTitle">Chọn mốc điểm TOEIC</h3>
+            <p class="tour-desc" id="tourDesc">Chọn mục tiêu từ 500–600 đến 800–900 để bắt đầu phiên 40 từ mới.</p>
+            <div class="tour-footer">
+                <div class="tour-dots" id="tourDots" aria-hidden="true"></div>
+                <div class="tour-nav-btns">
+                    <button class="btn-secondary btn-sm hidden" id="tourPrevBtn" type="button">Quay lại</button>
+                    <button class="btn-primary btn-sm" id="tourNextBtn" type="button">Tiếp theo →</button>
+                </div>
+            </div>
         </div>
     </div>
 

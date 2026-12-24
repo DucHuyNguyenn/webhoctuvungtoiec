@@ -5109,4 +5109,258 @@ function registerSW() {
     }
 }
 
-init();
+// --- TRỢ GIÚP (HELP MODAL) & HƯỚNG DẪN TƯƠNG TÁC SPOTLIGHT (5 BƯỚC) ---
+const TOUR_DONE_KEY = "toeic_tour_done_v1";
+const HELP_EMAIL = "huyrvt21102007@gmail.com";
+
+const openHelpBtn = document.getElementById("openHelpBtn");
+const helpModal = document.getElementById("helpModal");
+const closeHelpBtn = document.getElementById("closeHelpBtn");
+const replayTourBtn = document.getElementById("replayTourBtn");
+const copyHelpEmailBtn = document.getElementById("copyHelpEmailBtn");
+const helpOpenFeedbackBtn = document.getElementById("helpOpenFeedbackBtn");
+
+const tourLayer = document.getElementById("tourLayer");
+const tourSpotlight = document.getElementById("tourSpotlight");
+const tourTooltip = document.getElementById("tourTooltip");
+const tourStepBadge = document.getElementById("tourStepBadge");
+const tourTitle = document.getElementById("tourTitle");
+const tourDesc = document.getElementById("tourDesc");
+const tourDots = document.getElementById("tourDots");
+const tourPrevBtn = document.getElementById("tourPrevBtn");
+const tourNextBtn = document.getElementById("tourNextBtn");
+const tourSkipBtn = document.getElementById("tourSkipBtn");
+
+const TOUR_STEPS = [
+    {
+        selector: "#bandSelector",
+        title: "1. Chọn mốc điểm TOEIC",
+        desc: "Chọn mục tiêu 500–600 đến 800–900. Mỗi mốc tự chia phiên 40 từ mới, học hôm sau không bị trùng."
+    },
+    {
+        selector: "#cardContainer",
+        title: "2. Chạm thẻ lật nghĩa & nghe phát âm",
+        desc: "Chạm vào thẻ để xem nghĩa và 3 ví dụ thực tế song ngữ. Bấm loa để nghe giọng US/UK hoặc tốc độ chậm 0.75x."
+    },
+    {
+        selector: "#srsActions",
+        title: "3. Đánh giá độ nhớ (hoặc vuốt thẻ)",
+        desc: "Bấm Quên / Hơi nhớ / Thuộc lòng (trên điện thoại có thể vuốt trái/phải). Hệ thống tự hẹn lịch ôn Thời điểm vàng."
+    },
+    {
+        selector: ".mode-tabs",
+        title: "4. Làm Bài Test & Sổ từ sai",
+        desc: "Học xong bấm Bài Test để thử 5 chế độ (Trắc nghiệm, Nghe & Gõ, Điền câu, Tìm cặp, ⚡ 60 giây). Từ sai tự lưu để ôn lại."
+    },
+    {
+        selector: "#openHelpBtn",
+        title: "5. Mẹo hay & Liên hệ ở ngay đây",
+        desc: "Bấm nút (?) này bất cứ lúc nào để xem phím tắt, Podcast, Đồng bộ đám mây, liên hệ tác giả hoặc chạy lại hướng dẫn!"
+    }
+];
+
+let tourStepIndex = 0;
+let isTourActive = false;
+
+function openHelpModal() {
+    if (!helpModal) return;
+    helpModal.classList.remove("hidden");
+}
+
+function closeHelpModal() {
+    if (!helpModal) return;
+    helpModal.classList.add("hidden");
+}
+
+function positionTourStep(step) {
+    if (!isTourActive || !tourSpotlight || !tourTooltip) return;
+    const target = document.querySelector(step.selector);
+    if (!target) return;
+
+    const rect = target.getBoundingClientRect();
+    const pad = 8;
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+
+    const spotLeft = Math.max(4, rect.left - pad);
+    const spotTop = Math.max(4, rect.top - pad);
+    const spotWidth = Math.min(vw - 8, rect.width + pad * 2);
+    const spotHeight = Math.min(vh - 8, rect.height + pad * 2);
+
+    tourSpotlight.style.left = `${spotLeft}px`;
+    tourSpotlight.style.top = `${spotTop}px`;
+    tourSpotlight.style.width = `${spotWidth}px`;
+    tourSpotlight.style.height = `${spotHeight}px`;
+
+    const tipRect = tourTooltip.getBoundingClientRect();
+    const tipW = tipRect.width || Math.min(350, vw - 24);
+    const tipH = tipRect.height || 185;
+
+    let tipLeft = spotLeft + spotWidth / 2 - tipW / 2;
+    tipLeft = Math.max(12, Math.min(vw - tipW - 12, tipLeft));
+
+    const spaceBelow = vh - (spotTop + spotHeight);
+    const spaceAbove = spotTop;
+    let tipTop;
+    if (spaceBelow >= tipH + 16 || spaceBelow >= spaceAbove) {
+        tipTop = Math.min(vh - tipH - 12, spotTop + spotHeight + 14);
+    } else {
+        tipTop = Math.max(12, spotTop - tipH - 14);
+    }
+
+    tourTooltip.style.left = `${tipLeft}px`;
+    tourTooltip.style.top = `${tipTop}px`;
+}
+
+function renderTourStep(idx) {
+    tourStepIndex = Math.max(0, Math.min(TOUR_STEPS.length - 1, idx));
+    const step = TOUR_STEPS[tourStepIndex];
+    const target = document.querySelector(step.selector);
+
+    if (tourStepBadge) tourStepBadge.textContent = `Bước ${tourStepIndex + 1} / ${TOUR_STEPS.length}`;
+    if (tourTitle) tourTitle.textContent = step.title;
+    if (tourDesc) tourDesc.textContent = step.desc;
+    if (tourPrevBtn) tourPrevBtn.classList.toggle("hidden", tourStepIndex === 0);
+    if (tourNextBtn) {
+        tourNextBtn.textContent = tourStepIndex === TOUR_STEPS.length - 1 ? "Bắt đầu học 🚀" : "Tiếp theo →";
+    }
+    if (tourDots) {
+        tourDots.innerHTML = "";
+        TOUR_STEPS.forEach((_, i) => {
+            const dot = document.createElement("span");
+            dot.className = `tour-dot${i === tourStepIndex ? " active" : ""}`;
+            tourDots.appendChild(dot);
+        });
+    }
+
+    if (target) {
+        target.scrollIntoView({ behavior: "smooth", block: "center", inline: "nearest" });
+    }
+    positionTourStep(step);
+    setTimeout(() => positionTourStep(step), 260);
+}
+
+function startInteractiveTour() {
+    if (!tourLayer) return;
+    closeHelpModal();
+    if (activeTab !== "study") {
+        switchTab("study");
+    }
+    isTourActive = true;
+    tourLayer.classList.remove("hidden");
+    renderTourStep(0);
+}
+
+function endInteractiveTour(completed = false) {
+    if (!tourLayer) return;
+    isTourActive = false;
+    tourLayer.classList.add("hidden");
+    try {
+        localStorage.setItem(TOUR_DONE_KEY, "1");
+    } catch {}
+    if (completed) {
+        spawnSparkleBurst(cardContainer, "easy");
+        showToast("🚀 Sẵn sàng rồi! Chạm vào thẻ để bắt đầu học ngay nhé!");
+    }
+}
+
+if (openHelpBtn) {
+    openHelpBtn.addEventListener("click", openHelpModal);
+}
+if (closeHelpBtn) {
+    closeHelpBtn.addEventListener("click", closeHelpModal);
+}
+if (helpModal) {
+    helpModal.addEventListener("click", (e) => {
+        if (e.target === helpModal) closeHelpModal();
+    });
+}
+if (replayTourBtn) {
+    replayTourBtn.addEventListener("click", startInteractiveTour);
+}
+if (copyHelpEmailBtn) {
+    copyHelpEmailBtn.addEventListener("click", async () => {
+        try {
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                await navigator.clipboard.writeText(HELP_EMAIL);
+            } else {
+                const ta = document.createElement("textarea");
+                ta.value = HELP_EMAIL;
+                document.body.appendChild(ta);
+                ta.select();
+                document.execCommand("copy");
+                ta.remove();
+            }
+            showToast(`Đã sao chép email: ${HELP_EMAIL}`);
+        } catch {
+            showToast(`Email liên hệ: ${HELP_EMAIL}`);
+        }
+    });
+}
+if (helpOpenFeedbackBtn) {
+    helpOpenFeedbackBtn.addEventListener("click", () => {
+        closeHelpModal();
+        if (typeof openFeedbackBtn !== "undefined" && openFeedbackBtn) {
+            openFeedbackBtn.click();
+        }
+    });
+}
+
+if (tourSkipBtn) {
+    tourSkipBtn.addEventListener("click", () => endInteractiveTour(false));
+}
+if (tourPrevBtn) {
+    tourPrevBtn.addEventListener("click", () => renderTourStep(tourStepIndex - 1));
+}
+if (tourNextBtn) {
+    tourNextBtn.addEventListener("click", () => {
+        if (tourStepIndex >= TOUR_STEPS.length - 1) {
+            endInteractiveTour(true);
+        } else {
+            renderTourStep(tourStepIndex + 1);
+        }
+    });
+}
+if (tourLayer) {
+    tourLayer.addEventListener("click", (e) => {
+        if (e.target === tourLayer) endInteractiveTour(false);
+    });
+}
+
+window.addEventListener("resize", () => {
+    if (isTourActive) positionTourStep(TOUR_STEPS[tourStepIndex]);
+});
+window.addEventListener("scroll", () => {
+    if (isTourActive) positionTourStep(TOUR_STEPS[tourStepIndex]);
+}, { passive: true });
+document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") {
+        if (isTourActive) {
+            endInteractiveTour(false);
+            return;
+        }
+        if (helpModal && !helpModal.classList.contains("hidden")) {
+            closeHelpModal();
+        }
+    } else if (isTourActive && e.key === "ArrowRight") {
+        e.preventDefault();
+        if (tourStepIndex >= TOUR_STEPS.length - 1) endInteractiveTour(true);
+        else renderTourStep(tourStepIndex + 1);
+    } else if (isTourActive && e.key === "ArrowLeft" && tourStepIndex > 0) {
+        e.preventDefault();
+        renderTourStep(tourStepIndex - 1);
+    }
+});
+
+init().then(() => {
+    try {
+        if (localStorage.getItem(TOUR_DONE_KEY) !== "1") {
+            setTimeout(() => {
+                const anyModalOpen = document.querySelector(".modal-backdrop:not(.hidden)");
+                if (!anyModalOpen && !isTourActive) {
+                    startInteractiveTour();
+                }
+            }, 900);
+        }
+    } catch {}
+});
