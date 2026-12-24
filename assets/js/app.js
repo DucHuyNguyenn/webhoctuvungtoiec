@@ -12,6 +12,19 @@ const ACCENT_KEY = "toeic_accent_v1";
 const STREAK_KEY = "toeic_streak_v1";
 const SKIPPED_KEY = "toeic_skipped_v1";
 const DAILY_LOG_KEY = "toeic_daily_log_v1";
+const XP_KEY = "toeic_xp_v1";
+const STARRED_KEY = "toeic_starred_v1";
+const NOTES_KEY = "toeic_notes_v1";
+const BLITZ_BEST_KEY = "toeic_blitz_best_v1";
+
+const XP_LEVELS = [
+    { level: 1, title: "Tân binh", minXp: 0 },
+    { level: 2, title: "Thực tập sinh", minXp: 100 },
+    { level: 3, title: "Nhân viên", minXp: 300 },
+    { level: 4, title: "Trưởng phòng", minXp: 700 },
+    { level: 5, title: "Giám đốc", minXp: 1400 },
+    { level: 6, title: "TOEIC Master 900+", minXp: 2500 }
+];
 
 let allVocab = [];
 let vocabById = new Map();
@@ -88,6 +101,36 @@ let autoPlayTimer = null;
 let autoPlayToken = 0;
 let activeDictTab = "search";
 
+// XP, Leaderboard, Starred, Notes, Podcast & Blitz State
+let userXp = Math.max(0, Number(safeLoadJSON(XP_KEY, 0)) || 0);
+let pendingXpDelta = 0;
+let xpSyncTimer = null;
+
+let starredIds = new Set(
+    safeLoadJSON(STARRED_KEY, [])
+        .map(Number)
+        .filter(id => !Number.isNaN(id))
+);
+let wordNotes = (() => {
+    const raw = safeLoadJSON(NOTES_KEY, {});
+    return raw && typeof raw === "object" && !Array.isArray(raw) ? raw : {};
+})();
+
+let isPodcastPlaying = false;
+let podcastIndex = 0;
+let podcastSpeed = 1.0;
+let podcastRepeat = 1;
+let podcastTimer = null;
+let podcastToken = 0;
+
+let blitzBest = Math.max(0, Number(safeLoadJSON(BLITZ_BEST_KEY, 0)) || 0);
+let blitzSecondsLeft = 60;
+let blitzTimerInterval = null;
+let blitzCombo = 0;
+let blitzCorrectCount = 0;
+let blitzAnsweredCount = 0;
+let isBlitzActive = false;
+
 // DOM Elements
 const bandBtns = document.querySelectorAll(".band-btn");
 const tabStudy = document.getElementById("tabStudy");
@@ -160,6 +203,49 @@ const quickDictList = document.getElementById("quickDictList");
 const skippedWordsList = document.getElementById("skippedWordsList");
 const skippedCountBadge = document.getElementById("skippedCountBadge");
 const restoreAllSkippedBtn = document.getElementById("restoreAllSkippedBtn");
+
+// XP & Leaderboard Modal DOM
+const headerXpText = document.getElementById("headerXpText");
+const openLeaderboardBtn = document.getElementById("openLeaderboardBtn");
+const leaderboardModal = document.getElementById("leaderboardModal");
+const closeLeaderboardBtn = document.getElementById("closeLeaderboardBtn");
+const lbMyLevel = document.getElementById("lbMyLevel");
+const lbMyXp = document.getElementById("lbMyXp");
+const lbMyRank = document.getElementById("lbMyRank");
+const lbMyXpBar = document.getElementById("lbMyXpBar");
+const lbNextLevelText = document.getElementById("lbNextLevelText");
+const leaderboardList = document.getElementById("leaderboardList");
+
+// Starred Words & Card Notes DOM
+const starWordBtn = document.getElementById("starWordBtn");
+const cardNoteToggleBtn = document.getElementById("cardNoteToggleBtn");
+const cardNoteBox = document.getElementById("cardNoteBox");
+const cardNoteInput = document.getElementById("cardNoteInput");
+const dictTabStarred = document.getElementById("dictTabStarred");
+const dictPanelStarred = document.getElementById("dictPanelStarred");
+const starredCountBadge = document.getElementById("starredCountBadge");
+const starredWordsList = document.getElementById("starredWordsList");
+const studyStarredBtn = document.getElementById("studyStarredBtn");
+const testStarredBtn = document.getElementById("testStarredBtn");
+
+// TOEIC Audio Podcast Mini-Player DOM
+const openPodcastBtn = document.getElementById("openPodcastBtn");
+const podcastBar = document.getElementById("podcastBar");
+const podcastWord = document.getElementById("podcastWord");
+const podcastMeaning = document.getElementById("podcastMeaning");
+const podcastPrevBtn = document.getElementById("podcastPrevBtn");
+const podcastPlayPauseBtn = document.getElementById("podcastPlayPauseBtn");
+const podcastNextBtn = document.getElementById("podcastNextBtn");
+const podcastSpeedBtn = document.getElementById("podcastSpeedBtn");
+const podcastRepeatBtn = document.getElementById("podcastRepeatBtn");
+const podcastCloseBtn = document.getElementById("podcastCloseBtn");
+
+// Speed Run Blitz DOM
+const quizModeBlitz = document.getElementById("quizModeBlitz");
+const blitzBar = document.getElementById("blitzBar");
+const blitzTimerEl = document.getElementById("blitzTimer");
+const blitzComboEl = document.getElementById("blitzCombo");
+const blitzBestEl = document.getElementById("blitzBest");
 
 // SRS Summary & 28-Day Activity Heatmap DOM
 const srsStatTotal = document.getElementById("srsStatTotal");
@@ -369,11 +455,23 @@ async function init() {
         });
         if (cleaned) saveWrongWords();
 
+        let starredCleaned = false;
+        [...starredIds].forEach(id => {
+            if (!vocabById.has(Number(id))) {
+                starredIds.delete(id);
+                starredCleaned = true;
+            }
+        });
+        if (starredCleaned) saveStarredIds();
+
         updateAllBandStats();
         updateWrongBadges();
         updateStreakBadge();
         updateAccentButtonUI();
         updateSkippedBadge();
+        updateStarredBadge();
+        updateHeaderXpUI();
+        updateBlitzUI();
         renderStudyHeatmap();
         const shouldContinue = await loadCurrentUser();
         if (!shouldContinue) return;
@@ -631,6 +729,9 @@ function getActiveWordsPool() {
         const list = getFilteredWrongWordObjects();
         return list.slice(0, SESSION_SIZE);
     }
+    if (practiceSource === "starred") {
+        return getStarredWordObjects();
+    }
     if (practiceSource === "history" && activeHistorySession) {
         return (activeHistorySession.word_ids || [])
             .map(id => vocabById.get(Number(id)))
@@ -645,12 +746,19 @@ function updateSessionBar() {
         return;
     }
     sessionBar.classList.remove("hidden");
-    sessionBar.classList.remove("wrong-mode", "history-mode");
+    sessionBar.classList.remove("wrong-mode", "history-mode", "starred-mode");
 
     if (practiceSource === "wrong") {
         const count = getActiveWordsPool().length;
         sessionBar.classList.add("wrong-mode");
         sessionLabel.textContent = `Đang ôn từ làm sai (${count} từ)`;
+        exitWrongPracticeBtn.textContent = "Quay về phiên 40 từ";
+        exitWrongPracticeBtn.classList.remove("hidden");
+        newSessionBtn.classList.add("hidden");
+    } else if (practiceSource === "starred") {
+        const count = getActiveWordsPool().length;
+        sessionBar.classList.add("starred-mode");
+        sessionLabel.textContent = `Đang ôn từ gắn sao ⭐ (${count} từ)`;
         exitWrongPracticeBtn.textContent = "Quay về phiên 40 từ";
         exitWrongPracticeBtn.classList.remove("hidden");
         newSessionBtn.classList.add("hidden");
@@ -794,6 +902,8 @@ function renderCard(animate = true) {
         studyCounter.textContent = "Thẻ 0 / 0";
         masteredCount.textContent = "Đã thuộc: 0 / 0";
         studyProgressBar.style.width = "0%";
+        updateCardStarUI(null);
+        updateCardNoteUI(null);
         return;
     }
 
@@ -856,6 +966,8 @@ function renderCard(animate = true) {
     const percent = Math.round(((currentIndex + 1) / studyQueue.length) * 100);
     studyProgressBar.style.width = `${percent}%`;
 
+    updateCardStarUI(wordObj);
+    updateCardNoteUI(wordObj);
     updateAllBandStats();
 }
 
@@ -870,7 +982,14 @@ cardContainer.addEventListener("click", (e) => {
         e.target.closest(".example-mini-speak") ||
         e.target.closest(".audio-controls-row") ||
         e.target.closest(".accent-pill-btn") ||
-        e.target.closest(".slow-audio-btn")
+        e.target.closest(".slow-audio-btn") ||
+        e.target.closest(".back-top-actions") ||
+        e.target.closest(".star-card-btn") ||
+        e.target.closest(".note-toggle-btn") ||
+        e.target.closest(".card-note-box") ||
+        e.target.closest("#cardNoteInput") ||
+        e.target.closest("#starWordBtn") ||
+        e.target.closest("#cardNoteToggleBtn")
     ) return;
     toggleFlip();
 });
@@ -926,6 +1045,7 @@ function rateCurrentCard(rate) {
     progress[currentWord.id] = rate;
     localStorage.setItem(STORAGE_KEY, JSON.stringify(progress));
     recordDailyActivity();
+    addXp(5);
 
     if (rate === "forget") {
         studyQueue.push(currentWord);
@@ -955,6 +1075,12 @@ function rateCurrentCard(rate) {
 
     cardContainer.addEventListener("touchstart", (e) => {
         if (e.touches.length !== 1 || isRatingAnimating) return;
+        if (
+            e.target.closest(".card-note-box") ||
+            e.target.closest("#cardNoteInput") ||
+            e.target.closest(".star-card-btn") ||
+            e.target.closest(".note-toggle-btn")
+        ) return;
         startX = e.touches[0].clientX;
         startY = e.touches[0].clientY;
         dx = 0;
@@ -1116,6 +1242,7 @@ function toggleAutoPlay() {
         showToast("Chưa có từ vựng để tự động phát");
         return;
     }
+    pausePodcast();
     isAutoPlaying = true;
     autoPlayToken++;
     const token = autoPlayToken;
@@ -1141,6 +1268,10 @@ if (autoPlayBtn) {
 }
 
 document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && leaderboardModal && !leaderboardModal.classList.contains("hidden")) {
+        closeLeaderboardModal();
+        return;
+    }
     if (e.key === "Escape" && quickDictModal && !quickDictModal.classList.contains("hidden")) {
         closeQuickDictModal();
         return;
@@ -1154,10 +1285,11 @@ document.addEventListener("keydown", (e) => {
         return;
     }
     if (activeTab !== "study") return;
+    if (leaderboardModal && !leaderboardModal.classList.contains("hidden")) return;
     if (quickDictModal && !quickDictModal.classList.contains("hidden")) return;
     if (feedbackModal && !feedbackModal.classList.contains("hidden")) return;
     if (addWordModal && !addWordModal.classList.contains("hidden")) return;
-    if (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA" || e.target.tagName === "SELECT") return;
+    if (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA" || e.target.tagName === "SELECT" || e.target.isContentEditable) return;
 
     if (e.code === "Space") {
         e.preventDefault();
@@ -1306,6 +1438,7 @@ function handleMatchCardClick(side, item, btnEl) {
 
         speakWord(leftSel.word.word, null);
         recordDailyActivity();
+        addXp(8);
 
         matchingMatchedCount++;
         matchingSelectedLeft = null;
@@ -1391,16 +1524,21 @@ function renderMatchingRound() {
 function startQuiz() {
     clearTimeout(quizAutoTimer);
     stopMatchingTimer();
+    stopBlitzTimer();
     const pool = getActiveWordsPool();
     if (pool.length === 0) {
         if (practiceSource === "wrong") {
             showToast("Sổ từ sai đang trống!");
             switchTab("wrong");
+        } else if (practiceSource === "starred") {
+            showToast("Chưa có từ nào được đánh dấu sao!");
+            loadBand(currentBand, false);
         }
         return;
     }
 
     if (quizMode === "matching") {
+        if (blitzBar) blitzBar.classList.add("hidden");
         if (quizBox) quizBox.classList.add("hidden");
         if (quizResult) quizResult.classList.add("hidden");
         if (matchingBox) matchingBox.classList.remove("hidden");
@@ -1417,6 +1555,25 @@ function startQuiz() {
     quizIndex = 0;
     quizScore = 0;
     sessionMissedWords = [];
+
+    if (quizMode === "blitz") {
+        blitzCombo = 0;
+        blitzCorrectCount = 0;
+        blitzAnsweredCount = 0;
+        blitzSecondsLeft = 60;
+        isBlitzActive = true;
+        if (blitzBar) blitzBar.classList.remove("hidden");
+        updateBlitzUI();
+        blitzTimerInterval = setInterval(() => {
+            blitzSecondsLeft--;
+            updateBlitzUI();
+            if (blitzSecondsLeft <= 0) {
+                finishBlitzQuiz();
+            }
+        }, 1000);
+    } else if (blitzBar) {
+        blitzBar.classList.add("hidden");
+    }
 
     if (quizBox) quizBox.classList.remove("hidden");
     if (quizResult) quizResult.classList.add("hidden");
@@ -1463,15 +1620,24 @@ function renderQuestion() {
     isAnswering = true;
 
     const current = quizList[quizIndex];
-    document.getElementById("testProgress").textContent = `Câu ${quizIndex + 1} / ${quizList.length}`;
-    document.getElementById("testScore").textContent = `Điểm: ${quizScore}`;
+    const progressEl = document.getElementById("testProgress");
+    const scoreEl = document.getElementById("testScore");
+    if (quizMode === "blitz") {
+        if (progressEl) progressEl.textContent = `Câu ${blitzAnsweredCount + 1} · Blitz`;
+        if (scoreEl) scoreEl.textContent = `Điểm: ${quizScore}`;
+    } else {
+        if (progressEl) progressEl.textContent = `Câu ${quizIndex + 1} / ${quizList.length}`;
+        if (scoreEl) scoreEl.textContent = `Điểm: ${quizScore}`;
+    }
 
     quizPos.textContent = current.pos || "n";
     quizLevel.textContent = current.level || currentBand;
     quizFeedback.classList.add("hidden");
     quizFeedback.classList.remove("is-correct", "is-wrong");
 
-    const percent = Math.round(((quizIndex + 1) / quizList.length) * 100);
+    const percent = quizMode === "blitz"
+        ? Math.max(0, Math.min(100, Math.round((blitzSecondsLeft / 60) * 100)))
+        : Math.round(((quizIndex + 1) / quizList.length) * 100);
     if (quizProgressBar) quizProgressBar.style.width = `${percent}%`;
     if (quizWord) quizWord.classList.remove("quiz-word-cloze");
 
@@ -1516,7 +1682,11 @@ function renderQuestion() {
 
     quizOptions.classList.remove("hidden");
     if (dictationForm) dictationForm.classList.add("hidden");
-    if (quizPromptLabel) quizPromptLabel.textContent = "Chọn nghĩa đúng của từ sau";
+    if (quizPromptLabel) {
+        quizPromptLabel.textContent = quizMode === "blitz"
+            ? "⚡ Speed Run: Chọn nhanh nghĩa đúng!"
+            : "Chọn nghĩa đúng của từ sau";
+    }
 
     quizWord.textContent = current.word;
     quizIpa.textContent = current.ipa || "";
@@ -1552,11 +1722,41 @@ function renderQuestion() {
 
 function finalizeQuizAnswer(isCorrect, currentWord) {
     recordDailyActivity();
+    const scoreEl = document.getElementById("testScore");
+
+    if (quizMode === "blitz") {
+        blitzAnsweredCount++;
+        if (isCorrect) {
+            blitzCorrectCount++;
+            blitzCombo++;
+            const mult = getBlitzMultiplier(blitzCombo);
+            quizScore += 1 * mult;
+            addXp(10);
+            if (scoreEl) scoreEl.textContent = `Điểm: ${quizScore}`;
+            if (practiceSource === "wrong" && autoRemoveWrongCheck && autoRemoveWrongCheck.checked && wrongWords[currentWord.id]) {
+                removeWrongWord(currentWord.id, false);
+            }
+        } else {
+            blitzCombo = 0;
+            addWrongWord(currentWord.id);
+            if (!sessionMissedWords.some(w => w.id === currentWord.id)) {
+                sessionMissedWords.push(currentWord);
+            }
+        }
+        updateBlitzUI();
+        if (isBlitzActive && blitzSecondsLeft > 0) {
+            const delay = isCorrect ? 280 : 650;
+            quizAutoTimer = setTimeout(advanceQuiz, delay);
+        }
+        return;
+    }
+
     quizFeedback.classList.remove("hidden", "is-correct", "is-wrong");
 
     if (isCorrect) {
         quizScore++;
-        document.getElementById("testScore").textContent = `Điểm: ${quizScore}`;
+        addXp(10);
+        if (scoreEl) scoreEl.textContent = `Điểm: ${quizScore}`;
         quizFeedback.classList.add("is-correct");
 
         if (practiceSource === "wrong" && autoRemoveWrongCheck.checked && wrongWords[currentWord.id]) {
@@ -1622,11 +1822,13 @@ const quizModeButtons = [
     { mode: "mcq", btn: quizModeMcq },
     { mode: "dictation", btn: quizModeDictation },
     { mode: "cloze", btn: quizModeCloze },
-    { mode: "matching", btn: quizModeMatching }
+    { mode: "matching", btn: quizModeMatching },
+    { mode: "blitz", btn: quizModeBlitz }
 ];
 
 function setQuizMode(mode) {
     if (quizMode === mode) return;
+    stopBlitzTimer();
     quizMode = mode;
     quizModeButtons.forEach(({ mode: m, btn }) => {
         if (btn) btn.classList.toggle("active", m === mode);
@@ -1698,6 +1900,21 @@ if (dictationForm) {
 
 function advanceQuiz() {
     clearTimeout(quizAutoTimer);
+    if (quizMode === "blitz") {
+        if (!isBlitzActive || blitzSecondsLeft <= 0) return;
+        quizIndex++;
+        if (quizIndex >= quizList.length) {
+            const pool = getActiveWordsPool();
+            if (pool.length === 0) {
+                finishBlitzQuiz();
+                return;
+            }
+            quizList = shuffleArray(pool);
+            quizIndex = 0;
+        }
+        renderQuestion();
+        return;
+    }
     quizIndex++;
     if (quizIndex < quizList.length) {
         renderQuestion();
@@ -1709,6 +1926,8 @@ function advanceQuiz() {
 nextQuestionBtn.addEventListener("click", advanceQuiz);
 
 function showQuizResult() {
+    stopBlitzTimer();
+    if (blitzBar) blitzBar.classList.add("hidden");
     document.getElementById("quizBox").classList.add("hidden");
     document.getElementById("quizResult").classList.remove("hidden");
 
@@ -1722,9 +1941,11 @@ function showQuizResult() {
 
     const scopeText = practiceSource === "wrong"
         ? "trong Sổ từ sai"
-        : practiceSource === "history" && activeHistorySession
-            ? `ở ${activeHistorySession.title}`
-            : `ở phiên ${total} từ mốc ${currentBand}`;
+        : practiceSource === "starred"
+            ? "trong danh sách từ gắn sao ⭐"
+            : practiceSource === "history" && activeHistorySession
+                ? `ở ${activeHistorySession.title}`
+                : `ở phiên ${total} từ mốc ${currentBand}`;
     document.getElementById("finalScoreText").textContent = `Bạn trả lời đúng ${quizScore} / ${total} câu ${scopeText}`;
 
     // Lưu điểm cao nhất vào lịch sử phiên học
@@ -2231,7 +2452,10 @@ bandBtns.forEach(btn => {
 function switchTab(tabName) {
     clearTimeout(quizAutoTimer);
     if (tabName !== "study") stopAutoPlay();
-    if (tabName !== "test") stopMatchingTimer();
+    if (tabName !== "test") {
+        stopMatchingTimer();
+        stopBlitzTimer();
+    }
     activeTab = tabName;
 
     const tabs = [
@@ -2643,16 +2867,22 @@ function renderSkippedWordsList() {
 }
 
 function switchDictTab(tab) {
-    activeDictTab = tab === "skipped" ? "skipped" : "search";
+    activeDictTab = tab === "skipped" ? "skipped" : tab === "starred" ? "starred" : "search";
     const isSearch = activeDictTab === "search";
+    const isSkipped = activeDictTab === "skipped";
+    const isStarred = activeDictTab === "starred";
 
     if (dictTabSearch) {
         dictTabSearch.classList.toggle("active", isSearch);
         dictTabSearch.setAttribute("aria-selected", isSearch ? "true" : "false");
     }
     if (dictTabSkipped) {
-        dictTabSkipped.classList.toggle("active", !isSearch);
-        dictTabSkipped.setAttribute("aria-selected", !isSearch ? "true" : "false");
+        dictTabSkipped.classList.toggle("active", isSkipped);
+        dictTabSkipped.setAttribute("aria-selected", isSkipped ? "true" : "false");
+    }
+    if (dictTabStarred) {
+        dictTabStarred.classList.toggle("active", isStarred);
+        dictTabStarred.setAttribute("aria-selected", isStarred ? "true" : "false");
     }
 
     const searchSection = dictPanelSearch || findExclusiveDictSection(quickDictList, quickDictInput, skippedWordsList);
@@ -2660,19 +2890,27 @@ function switchDictTab(tab) {
 
     if (searchSection && skippedSection && searchSection !== skippedSection) {
         searchSection.classList.toggle("hidden", !isSearch);
-        skippedSection.classList.toggle("hidden", isSearch);
+        skippedSection.classList.toggle("hidden", !isSkipped);
     } else {
         if (quickDictInput) quickDictInput.classList.toggle("hidden", !isSearch);
         if (quickDictList) quickDictList.classList.toggle("hidden", !isSearch);
-        if (skippedWordsList) skippedWordsList.classList.toggle("hidden", isSearch);
-        if (restoreAllSkippedBtn) restoreAllSkippedBtn.classList.toggle("hidden", isSearch);
+        if (skippedWordsList) skippedWordsList.classList.toggle("hidden", !isSkipped);
+        if (restoreAllSkippedBtn) restoreAllSkippedBtn.classList.toggle("hidden", !isSkipped);
+    }
+
+    if (dictPanelStarred) {
+        dictPanelStarred.classList.toggle("hidden", !isStarred);
+    } else if (starredWordsList) {
+        starredWordsList.classList.toggle("hidden", !isStarred);
     }
 
     if (isSearch) {
         renderQuickDictSearch();
         if (quickDictInput) setTimeout(() => quickDictInput.focus(), 40);
-    } else {
+    } else if (isSkipped) {
         renderSkippedWordsList();
+    } else {
+        renderStarredWordsList();
     }
 }
 
@@ -2681,6 +2919,7 @@ function openQuickDictModal(initialTab = "search") {
     stopAutoPlay();
     quickDictModal.classList.remove("hidden");
     updateSkippedBadge();
+    updateStarredBadge();
     switchDictTab(initialTab);
 }
 
@@ -2705,6 +2944,9 @@ if (dictTabSearch) {
 }
 if (dictTabSkipped) {
     dictTabSkipped.addEventListener("click", () => switchDictTab("skipped"));
+}
+if (dictTabStarred) {
+    dictTabStarred.addEventListener("click", () => switchDictTab("starred"));
 }
 if (quickDictInput) {
     quickDictInput.addEventListener("input", renderQuickDictSearch);
@@ -2834,6 +3076,7 @@ function pickVoiceForAccent(accent) {
 function speakWithWebSpeech(text, btnEl, opts = {}) {
     if (!("speechSynthesis" in window)) {
         setSpeakingBtn(btnEl, false);
+        if (typeof opts.onEnd === "function") opts.onEnd();
         return;
     }
     const synth = window.speechSynthesis;
@@ -2848,10 +3091,16 @@ function speakWithWebSpeech(text, btnEl, opts = {}) {
     utter.lang = currentAccent === "uk" ? "en-GB" : "en-US";
     const voice = pickVoiceForAccent(currentAccent);
     if (voice) utter.voice = voice;
-    utter.rate = opts.slow ? 0.72 : 0.95;
+    utter.rate = typeof opts.rate === "number" ? opts.rate : (opts.slow ? 0.72 : 0.95);
 
     setSpeakingBtn(btnEl, true);
-    const clear = () => setSpeakingBtn(btnEl, false);
+    let done = false;
+    const clear = () => {
+        if (done) return;
+        done = true;
+        setSpeakingBtn(btnEl, false);
+        if (typeof opts.onEnd === "function") opts.onEnd();
+    };
     utter.onend = clear;
     utter.onerror = clear;
 
@@ -2860,22 +3109,32 @@ function speakWithWebSpeech(text, btnEl, opts = {}) {
 
 function speakWord(text, btnEl, opts = {}) {
     const cleanText = String(text || "").trim();
-    if (!cleanText) return;
+    const notifyEnd = typeof opts.onEnd === "function" ? opts.onEnd : null;
+    if (!cleanText) {
+        if (notifyEnd) notifyEnd();
+        return;
+    }
 
     const token = ++ttsCallToken;
     let fallbackTriggered = false;
+    let endNotified = false;
+    const callOnEnd = () => {
+        if (endNotified) return;
+        endNotified = true;
+        if (notifyEnd) notifyEnd();
+    };
 
     const triggerFallback = () => {
         if (token !== ttsCallToken || fallbackTriggered) return;
         fallbackTriggered = true;
-        speakWithWebSpeech(cleanText, btnEl, opts);
+        speakWithWebSpeech(cleanText, btnEl, { ...opts, onEnd: callOnEnd });
     };
 
     ttsAudio.onended = null;
     ttsAudio.onerror = null;
     ttsAudio.pause();
 
-    const rate = opts.slow ? 0.75 : 1.0;
+    const rate = typeof opts.rate === "number" ? opts.rate : (opts.slow ? 0.75 : 1.0);
     const url = `/api/tts?text=${encodeURIComponent(cleanText)}&accent=${currentAccent}`;
 
     setSpeakingBtn(btnEl, true);
@@ -2888,7 +3147,10 @@ function speakWord(text, btnEl, opts = {}) {
     ttsAudio.playbackRate = rate;
 
     ttsAudio.onended = () => {
-        if (token === ttsCallToken) setSpeakingBtn(btnEl, false);
+        if (token === ttsCallToken) {
+            setSpeakingBtn(btnEl, false);
+            callOnEnd();
+        }
     };
     ttsAudio.onerror = triggerFallback;
 
@@ -3196,6 +3458,7 @@ if (addWordForm) {
                 const data = await res.json();
                 updateDbBadge("postgresql");
                 insertNewWordIntoApp(data.word);
+                addXp(25);
                 closeAddWordModal();
                 showToast(`Đã lưu "${data.word.word}" vào PostgreSQL!`);
                 return;
@@ -3234,6 +3497,7 @@ if (addWordForm) {
             localStorage.setItem(CUSTOM_WORDS_KEY, JSON.stringify(customWords));
             updateDbBadge("local");
             insertNewWordIntoApp(localWord);
+            addXp(25);
             closeAddWordModal();
             showToast(`Đã thêm "${localWord.word}" (lưu tạm trình duyệt)`);
         } finally {
@@ -3303,6 +3567,13 @@ async function loadCurrentUser() {
     }
 
     updateAuthUI();
+    if (currentUser && typeof currentUser.xp === "number" && currentUser.xp > userXp) {
+        userXp = currentUser.xp;
+        try {
+            localStorage.setItem(XP_KEY, String(userXp));
+        } catch {}
+        updateHeaderXpUI();
+    }
     return true;
 }
 
@@ -3364,6 +3635,809 @@ document.addEventListener("visibilitychange", () => {
         sendPresenceHeartbeat();
     }
 });
+
+// --- 1. XP, LEVEL & POSTGRESQL LEADERBOARD ---
+function getLevelInfo(xpVal) {
+    const xp = Math.max(0, Number(xpVal) || 0);
+    let idx = 0;
+    for (let i = 0; i < XP_LEVELS.length; i++) {
+        if (xp >= XP_LEVELS[i].minXp) {
+            idx = i;
+        }
+    }
+    const current = XP_LEVELS[idx];
+    const next = idx < XP_LEVELS.length - 1 ? XP_LEVELS[idx + 1] : null;
+    const progressPct = next
+        ? Math.min(100, Math.max(0, Math.round(((xp - current.minXp) / (next.minXp - current.minXp)) * 100)))
+        : 100;
+    const xpToNext = next ? Math.max(0, next.minXp - xp) : 0;
+    return { current, next, progressPct, xpToNext };
+}
+
+function updateHeaderXpUI() {
+    if (headerXpText) {
+        headerXpText.textContent = `${userXp} XP`;
+    }
+}
+
+async function flushXpSync() {
+    if (pendingXpDelta <= 0) return;
+    if (dbMode !== "postgresql" || !currentUser) {
+        pendingXpDelta = 0;
+        return;
+    }
+
+    const xpDelta = pendingXpDelta;
+    pendingXpDelta = 0;
+    const wordsMastered = allVocab.filter(w => progress[w.id] === "easy").length;
+
+    try {
+        const res = await fetch("/api/leaderboard", {
+            method: "POST",
+            headers: { "Content-Type": "application/json", ...getAuthHeaders() },
+            body: JSON.stringify({
+                xpDelta,
+                streak: streakData.streak || 0,
+                wordsMastered
+            })
+        });
+        if (res.ok) {
+            const data = await res.json().catch(() => null);
+            const serverXp = data && (typeof data.xp === "number" ? data.xp : data.me && typeof data.me.xp === "number" ? data.me.xp : null);
+            if (typeof serverXp === "number" && pendingXpDelta === 0 && serverXp > userXp) {
+                userXp = serverXp;
+                try {
+                    localStorage.setItem(XP_KEY, String(userXp));
+                } catch {}
+                updateHeaderXpUI();
+            }
+        }
+    } catch {
+        // Silently ignore when offline or guest
+    }
+}
+
+function addXp(delta) {
+    const amount = Math.round(Number(delta) || 0);
+    if (amount <= 0) return;
+
+    const prevLvl = getLevelInfo(userXp);
+    userXp += amount;
+    try {
+        localStorage.setItem(XP_KEY, String(userXp));
+    } catch {}
+    updateHeaderXpUI();
+
+    const nextLvl = getLevelInfo(userXp);
+    if (nextLvl.current.level > prevLvl.current.level) {
+        launchConfetti(65);
+        showToast(`🎉 Lên cấp Lv.${nextLvl.current.level} — ${nextLvl.current.title}!`);
+    }
+
+    pendingXpDelta += amount;
+    clearTimeout(xpSyncTimer);
+    xpSyncTimer = setTimeout(flushXpSync, 2000);
+}
+
+function updateLeaderboardMySummary(rankNum = null) {
+    const lvl = getLevelInfo(userXp);
+    if (lbMyLevel) {
+        lbMyLevel.textContent = `Lv.${lvl.current.level} · ${lvl.current.title}`;
+    }
+    if (lbMyXp) {
+        lbMyXp.textContent = `${userXp} XP`;
+    }
+    if (lbMyRank) {
+        lbMyRank.textContent = rankNum && rankNum > 0 ? `Hạng #${rankNum}` : "Hạng #--";
+    }
+    if (lbMyXpBar) {
+        lbMyXpBar.style.width = `${lvl.progressPct}%`;
+    }
+    if (lbNextLevelText) {
+        lbNextLevelText.textContent = lvl.next
+            ? `Còn ${lvl.xpToNext} XP để lên Lv.${lvl.next.level} (${lvl.next.title})`
+            : "Đã đạt cấp tối đa TOEIC Master 900+!";
+    }
+}
+
+function renderLeaderboardRows(rows, emptyMessage = "Chưa có dữ liệu bảng xếp hạng.") {
+    if (!leaderboardList) return;
+    leaderboardList.classList.add("lb-list");
+    leaderboardList.textContent = "";
+
+    const list = Array.isArray(rows) ? rows.slice(0, 20) : [];
+    if (list.length === 0) {
+        const empty = document.createElement("div");
+        empty.className = "dict-empty";
+        empty.textContent = emptyMessage;
+        leaderboardList.appendChild(empty);
+        return;
+    }
+
+    list.forEach((row, idx) => {
+        const rank = Number(row.rank) || idx + 1;
+        const rowXp = Math.max(0, Number(row.xp) || 0);
+        const rowStreak = Math.max(0, Number(row.streak) || 0);
+        const rowMastered = Math.max(0, Number(row.words_mastered ?? row.wordsMastered) || 0);
+        const rowLvl = getLevelInfo(rowXp);
+        const displayName = String(row.display_name || row.displayName || row.username || "Học viên");
+
+        const isMe = Boolean(
+            row.is_me ||
+            row.isMe ||
+            (currentUser && (
+                (row.id !== undefined && Number(row.id) === Number(currentUser.id)) ||
+                (row.user_id !== undefined && Number(row.user_id) === Number(currentUser.id)) ||
+                (row.username && row.username === currentUser.username)
+            ))
+        );
+
+        const item = document.createElement("div");
+        item.className = `lb-row${isMe ? " is-me" : ""}`;
+
+        const mainDiv = document.createElement("div");
+        mainDiv.className = "lb-row-main";
+
+        const rankSpan = document.createElement("span");
+        rankSpan.className = `lb-rank-badge${rank <= 3 ? ` rank-${rank}` : ""}`;
+        rankSpan.textContent = rank === 1 ? "🥇" : rank === 2 ? "🥈" : rank === 3 ? "🥉" : `#${rank}`;
+
+        const metaDiv = document.createElement("div");
+        metaDiv.className = "lb-user-meta";
+
+        const nameSpan = document.createElement("div");
+        nameSpan.className = "lb-user-name";
+        nameSpan.textContent = isMe ? `${displayName} (Bạn)` : displayName;
+
+        const subSpan = document.createElement("div");
+        subSpan.className = "lb-user-sub";
+        subSpan.textContent = `Lv.${rowLvl.current.level} ${rowLvl.current.title} · 🔥 ${rowStreak}d · ✓ ${rowMastered} từ`;
+
+        metaDiv.appendChild(nameSpan);
+        metaDiv.appendChild(subSpan);
+
+        mainDiv.appendChild(rankSpan);
+        mainDiv.appendChild(metaDiv);
+
+        const xpSpan = document.createElement("span");
+        xpSpan.className = "lb-row-xp";
+        xpSpan.textContent = `${rowXp} XP`;
+
+        item.appendChild(mainDiv);
+        item.appendChild(xpSpan);
+        leaderboardList.appendChild(item);
+    });
+}
+
+async function openLeaderboardModal() {
+    if (!leaderboardModal) return;
+    stopAutoPlay();
+    leaderboardModal.classList.remove("hidden");
+    updateLeaderboardMySummary(null);
+
+    if (leaderboardList) {
+        leaderboardList.textContent = "";
+        const loading = document.createElement("div");
+        loading.className = "dict-empty";
+        loading.textContent = "Đang tải bảng xếp hạng...";
+        leaderboardList.appendChild(loading);
+    }
+
+    try {
+        if (pendingXpDelta > 0 && dbMode === "postgresql" && currentUser) {
+            clearTimeout(xpSyncTimer);
+            await flushXpSync();
+        }
+        const res = await fetch("/api/leaderboard", {
+            headers: getAuthHeaders(),
+            cache: "no-store"
+        });
+        if (!res.ok) {
+            throw new Error(`HTTP ${res.status}`);
+        }
+        const data = await res.json();
+        const rows = Array.isArray(data)
+            ? data
+            : (data.leaderboard || data.leaders || data.users || data.entries || data.rows || []);
+
+        const meObj = data && (data.me || data.currentUser || data.myEntry);
+        if (meObj && typeof meObj.xp === "number" && meObj.xp > userXp) {
+            userXp = meObj.xp;
+            try {
+                localStorage.setItem(XP_KEY, String(userXp));
+            } catch {}
+            updateHeaderXpUI();
+        }
+
+        let myRank = Number((data && (data.myRank ?? data.rank)) || (meObj && meObj.rank)) || 0;
+        if (!myRank && currentUser && Array.isArray(rows)) {
+            const foundIdx = rows.findIndex(r =>
+                (r.id !== undefined && Number(r.id) === Number(currentUser.id)) ||
+                (r.user_id !== undefined && Number(r.user_id) === Number(currentUser.id)) ||
+                (r.username && r.username === currentUser.username)
+            );
+            if (foundIdx >= 0) myRank = Number(rows[foundIdx].rank) || foundIdx + 1;
+        }
+
+        updateLeaderboardMySummary(myRank > 0 ? myRank : null);
+        renderLeaderboardRows(rows);
+    } catch {
+        updateLeaderboardMySummary(null);
+        renderLeaderboardRows(
+            [],
+            dbMode === "postgresql"
+                ? "Không tải được bảng xếp hạng. Vui lòng thử lại sau."
+                : "Bảng xếp hạng chỉ khả dụng khi kết nối máy chủ PostgreSQL."
+        );
+    }
+}
+
+function closeLeaderboardModal() {
+    if (!leaderboardModal) return;
+    leaderboardModal.classList.add("hidden");
+}
+
+if (openLeaderboardBtn) {
+    openLeaderboardBtn.addEventListener("click", openLeaderboardModal);
+}
+if (closeLeaderboardBtn) {
+    closeLeaderboardBtn.addEventListener("click", closeLeaderboardModal);
+}
+if (leaderboardModal) {
+    leaderboardModal.addEventListener("click", (e) => {
+        if (e.target === leaderboardModal) closeLeaderboardModal();
+    });
+}
+
+// --- 2. STARRED WORDS & PERSONAL NOTES ---
+function saveStarredIds() {
+    try {
+        localStorage.setItem(STARRED_KEY, JSON.stringify([...starredIds]));
+    } catch {}
+}
+
+function saveWordNotes() {
+    try {
+        localStorage.setItem(NOTES_KEY, JSON.stringify(wordNotes));
+    } catch {}
+}
+
+function getStarredWordObjects() {
+    return [...starredIds]
+        .map(id => vocabById.get(Number(id)))
+        .filter(Boolean);
+}
+
+function updateStarredBadge() {
+    if (starredCountBadge) {
+        starredCountBadge.textContent = String(getStarredWordObjects().length);
+    }
+}
+
+function updateCardStarUI(wordObj) {
+    if (!starWordBtn) return;
+    if (!wordObj) {
+        starWordBtn.textContent = "☆";
+        starWordBtn.classList.remove("is-starred");
+        starWordBtn.setAttribute("aria-pressed", "false");
+        return;
+    }
+    const isStarred = starredIds.has(Number(wordObj.id));
+    starWordBtn.textContent = isStarred ? "★" : "☆";
+    starWordBtn.classList.toggle("is-starred", isStarred);
+    starWordBtn.setAttribute("aria-pressed", isStarred ? "true" : "false");
+    starWordBtn.title = isStarred ? "Bỏ đánh dấu sao" : "Đánh dấu từ quan trọng (⭐)";
+}
+
+function updateCardNoteUI(wordObj) {
+    if (cardNoteBox) {
+        cardNoteBox.classList.add("hidden");
+    }
+    if (!wordObj) {
+        if (cardNoteInput) cardNoteInput.value = "";
+        if (cardNoteToggleBtn) cardNoteToggleBtn.classList.remove("has-note");
+        return;
+    }
+    const saved = String(wordNotes[wordObj.id] || "");
+    const hasNote = saved.trim().length > 0;
+    if (cardNoteInput) {
+        cardNoteInput.value = saved;
+    }
+    if (cardNoteToggleBtn) {
+        cardNoteToggleBtn.classList.toggle("has-note", hasNote);
+        cardNoteToggleBtn.title = hasNote ? "Xem / sửa ghi chú cá nhân" : "Thêm ghi chú cá nhân";
+    }
+}
+
+function renderStarredWordsList() {
+    updateStarredBadge();
+    if (!starredWordsList) return;
+
+    const starredWords = getStarredWordObjects();
+    if (studyStarredBtn) studyStarredBtn.disabled = starredWords.length === 0;
+    if (testStarredBtn) testStarredBtn.disabled = starredWords.length === 0;
+
+    starredWordsList.textContent = "";
+    if (starredWords.length === 0) {
+        const empty = document.createElement("div");
+        empty.className = "dict-empty";
+        empty.textContent = "Chưa có từ nào được gắn sao ⭐. Hãy bấm ☆ ở mặt sau thẻ Flashcard để lưu từ quan trọng!";
+        starredWordsList.appendChild(empty);
+        return;
+    }
+
+    starredWords.forEach(item => {
+        const row = document.createElement("div");
+        row.className = "quick-dict-item";
+
+        const info = document.createElement("div");
+        info.className = "quick-dict-main";
+
+        const head = document.createElement("div");
+        head.className = "quick-dict-head";
+
+        const wordSpan = document.createElement("span");
+        wordSpan.className = "quick-dict-word";
+        wordSpan.textContent = item.word;
+
+        const levelSpan = document.createElement("span");
+        levelSpan.className = "level-tag";
+        levelSpan.textContent = item.level || "";
+
+        head.appendChild(wordSpan);
+        if (item.level) head.appendChild(levelSpan);
+
+        const meaningDiv = document.createElement("div");
+        meaningDiv.className = "quick-dict-meaning";
+        meaningDiv.textContent = item.meaning;
+
+        info.appendChild(head);
+        info.appendChild(meaningDiv);
+
+        const savedNote = String(wordNotes[item.id] || "").trim();
+        if (savedNote) {
+            const noteDiv = document.createElement("div");
+            noteDiv.className = "quick-dict-note";
+            noteDiv.textContent = `📝 ${savedNote}`;
+            info.appendChild(noteDiv);
+        }
+
+        const actions = document.createElement("div");
+        actions.className = "quick-dict-actions";
+        actions.appendChild(createQuickDictAudioBtn(item.word));
+
+        const unstarBtn = document.createElement("button");
+        unstarBtn.type = "button";
+        unstarBtn.className = "btn-secondary btn-sm dict-unstar-btn";
+        unstarBtn.textContent = "★ Bỏ sao";
+        unstarBtn.addEventListener("click", () => {
+            starredIds.delete(Number(item.id));
+            saveStarredIds();
+            updateStarredBadge();
+            if (studyQueue[currentIndex] && Number(studyQueue[currentIndex].id) === Number(item.id)) {
+                updateCardStarUI(studyQueue[currentIndex]);
+            }
+            renderStarredWordsList();
+            showToast(`Đã bỏ đánh dấu sao "${item.word}"`);
+        });
+        actions.appendChild(unstarBtn);
+
+        row.appendChild(info);
+        row.appendChild(actions);
+        starredWordsList.appendChild(row);
+    });
+}
+
+if (starWordBtn) {
+    starWordBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const wordObj = studyQueue[currentIndex];
+        if (!wordObj) return;
+
+        const numId = Number(wordObj.id);
+        if (starredIds.has(numId)) {
+            starredIds.delete(numId);
+            showToast(`Đã bỏ đánh dấu sao "${wordObj.word}"`);
+        } else {
+            starredIds.add(numId);
+            showToast(`⭐ Đã gắn sao "${wordObj.word}"`);
+        }
+        saveStarredIds();
+        updateCardStarUI(wordObj);
+        updateStarredBadge();
+        if (quickDictModal && !quickDictModal.classList.contains("hidden") && activeDictTab === "starred") {
+            renderStarredWordsList();
+        }
+    });
+}
+
+if (cardNoteToggleBtn) {
+    cardNoteToggleBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        if (!cardNoteBox) return;
+        const willShow = cardNoteBox.classList.contains("hidden");
+        cardNoteBox.classList.toggle("hidden", !willShow);
+        if (willShow && cardNoteInput) {
+            setTimeout(() => cardNoteInput.focus(), 40);
+        }
+    });
+}
+
+if (cardNoteBox) {
+    cardNoteBox.addEventListener("click", (e) => e.stopPropagation());
+}
+
+if (cardNoteInput) {
+    cardNoteInput.addEventListener("click", (e) => e.stopPropagation());
+    cardNoteInput.addEventListener("keydown", (e) => e.stopPropagation());
+    cardNoteInput.addEventListener("input", () => {
+        const wordObj = studyQueue[currentIndex];
+        if (!wordObj) return;
+        const val = cardNoteInput.value;
+        if (val.trim().length > 0) {
+            wordNotes[wordObj.id] = val;
+        } else {
+            delete wordNotes[wordObj.id];
+        }
+        saveWordNotes();
+        if (cardNoteToggleBtn) {
+            cardNoteToggleBtn.classList.toggle("has-note", val.trim().length > 0);
+        }
+    });
+}
+
+if (studyStarredBtn) {
+    studyStarredBtn.addEventListener("click", () => {
+        const list = getStarredWordObjects();
+        if (list.length === 0) {
+            showToast("Chưa có từ nào được gắn sao ⭐");
+            return;
+        }
+        closeQuickDictModal();
+        practiceSource = "starred";
+        studyQueue = buildStudyQueue(list);
+        currentIndex = 0;
+        switchTab("study");
+        renderCard(false);
+    });
+}
+
+if (testStarredBtn) {
+    testStarredBtn.addEventListener("click", () => {
+        const list = getStarredWordObjects();
+        if (list.length === 0) {
+            showToast("Chưa có từ nào được gắn sao ⭐");
+            return;
+        }
+        closeQuickDictModal();
+        practiceSource = "starred";
+        switchTab("test");
+    });
+}
+
+// --- 3. TOEIC AUDIO PODCAST MINI-PLAYER ---
+const PODCAST_SPEEDS = [0.75, 1.0, 1.2];
+
+function updatePodcastControlsUI() {
+    if (podcastPlayPauseBtn) {
+        podcastPlayPauseBtn.textContent = isPodcastPlaying ? "⏸" : "▶";
+        podcastPlayPauseBtn.setAttribute("aria-label", isPodcastPlaying ? "Tạm dừng Podcast" : "Phát Podcast");
+        podcastPlayPauseBtn.title = isPodcastPlaying ? "Tạm dừng" : "Phát";
+    }
+    if (podcastSpeedBtn) {
+        podcastSpeedBtn.textContent = `${podcastSpeed === 1 ? "1.0" : podcastSpeed}x`;
+    }
+    if (podcastRepeatBtn) {
+        podcastRepeatBtn.textContent = `${podcastRepeat}x`;
+    }
+}
+
+function updatePodcastDisplay(wordObj, total = 0) {
+    if (podcastWord) {
+        podcastWord.textContent = wordObj
+            ? (total > 0 ? `${wordObj.word} (${podcastIndex + 1}/${total})` : wordObj.word)
+            : "Chưa có từ";
+    }
+    if (podcastMeaning) {
+        podcastMeaning.textContent = wordObj ? wordObj.meaning : "—";
+    }
+}
+
+function cancelPodcastPlayback() {
+    podcastToken++;
+    clearTimeout(podcastTimer);
+    podcastTimer = null;
+    ttsCallToken++;
+    ttsAudio.onended = null;
+    ttsAudio.onerror = null;
+    ttsAudio.pause();
+    if ("speechSynthesis" in window) {
+        try {
+            window.speechSynthesis.cancel();
+        } catch {}
+    }
+    setSpeakingBtn(null, false);
+}
+
+function podcastWait(ms, token) {
+    return new Promise((resolve) => {
+        clearTimeout(podcastTimer);
+        podcastTimer = setTimeout(() => {
+            resolve(isPodcastPlaying && token === podcastToken);
+        }, ms);
+    });
+}
+
+function speakForPodcast(text, rate, token) {
+    return new Promise((resolve) => {
+        if (!isPodcastPlaying || token !== podcastToken) {
+            resolve(false);
+            return;
+        }
+        const clean = String(text || "").trim();
+        if (!clean) {
+            resolve(true);
+            return;
+        }
+        let settled = false;
+        let safetyTimer = null;
+        const finish = () => {
+            if (settled) return;
+            settled = true;
+            clearTimeout(safetyTimer);
+            resolve(isPodcastPlaying && token === podcastToken);
+        };
+        safetyTimer = setTimeout(finish, Math.max(4500, clean.length * 160 + 2500));
+        speakWord(clean, null, { rate, onEnd: finish });
+    });
+}
+
+async function runPodcastLoop(token) {
+    while (isPodcastPlaying && token === podcastToken) {
+        const pool = getActiveWordsPool();
+        if (pool.length === 0) {
+            pausePodcast();
+            showToast("Chưa có từ vựng để phát Podcast");
+            return;
+        }
+        if (podcastIndex < 0 || podcastIndex >= pool.length) {
+            podcastIndex = 0;
+        }
+
+        const wordObj = pool[podcastIndex];
+        updatePodcastDisplay(wordObj, pool.length);
+
+        for (let r = 0; r < podcastRepeat; r++) {
+            const okSpeak = await speakForPodcast(wordObj.word, podcastSpeed, token);
+            if (!okSpeak) return;
+            if (r < podcastRepeat - 1) {
+                const okGap = await podcastWait(450, token);
+                if (!okGap) return;
+            }
+        }
+
+        if (!(await podcastWait(1100, token))) return;
+
+        const firstEx = getWordExamples(wordObj)[0];
+        if (firstEx && firstEx.en) {
+            if (!(await speakForPodcast(firstEx.en, podcastSpeed, token))) return;
+        }
+
+        if (!(await podcastWait(1400, token))) return;
+
+        const latestPool = getActiveWordsPool();
+        if (latestPool.length === 0) {
+            pausePodcast();
+            return;
+        }
+        podcastIndex = (podcastIndex + 1) % latestPool.length;
+    }
+}
+
+function startPodcast() {
+    const pool = getActiveWordsPool();
+    if (pool.length === 0) {
+        showToast("Chưa có từ vựng để phát Podcast");
+        return;
+    }
+    stopAutoPlay();
+    cancelPodcastPlayback();
+    isPodcastPlaying = true;
+    const token = podcastToken;
+    updatePodcastControlsUI();
+    runPodcastLoop(token);
+}
+
+function pausePodcast() {
+    if (!isPodcastPlaying && !podcastTimer) return;
+    isPodcastPlaying = false;
+    cancelPodcastPlayback();
+    updatePodcastControlsUI();
+}
+
+function closePodcast() {
+    pausePodcast();
+    if (podcastBar) podcastBar.classList.add("hidden");
+}
+
+if (openPodcastBtn) {
+    openPodcastBtn.addEventListener("click", () => {
+        stopAutoPlay();
+        if (podcastBar) podcastBar.classList.remove("hidden");
+        const pool = getActiveWordsPool();
+        if (pool.length === 0) {
+            updatePodcastDisplay(null, 0);
+            showToast("Chưa có từ vựng để phát Podcast");
+            return;
+        }
+        if (podcastIndex < 0 || podcastIndex >= pool.length) podcastIndex = 0;
+        updatePodcastDisplay(pool[podcastIndex], pool.length);
+        startPodcast();
+    });
+}
+
+if (podcastPlayPauseBtn) {
+    podcastPlayPauseBtn.addEventListener("click", () => {
+        if (isPodcastPlaying) {
+            pausePodcast();
+        } else {
+            startPodcast();
+        }
+    });
+}
+
+if (podcastPrevBtn) {
+    podcastPrevBtn.addEventListener("click", () => {
+        const pool = getActiveWordsPool();
+        if (pool.length === 0) return;
+        podcastIndex = (podcastIndex - 1 + pool.length) % pool.length;
+        updatePodcastDisplay(pool[podcastIndex], pool.length);
+        if (isPodcastPlaying) {
+            startPodcast();
+        } else {
+            cancelPodcastPlayback();
+        }
+    });
+}
+
+if (podcastNextBtn) {
+    podcastNextBtn.addEventListener("click", () => {
+        const pool = getActiveWordsPool();
+        if (pool.length === 0) return;
+        podcastIndex = (podcastIndex + 1) % pool.length;
+        updatePodcastDisplay(pool[podcastIndex], pool.length);
+        if (isPodcastPlaying) {
+            startPodcast();
+        } else {
+            cancelPodcastPlayback();
+        }
+    });
+}
+
+if (podcastSpeedBtn) {
+    podcastSpeedBtn.addEventListener("click", () => {
+        const idx = PODCAST_SPEEDS.indexOf(podcastSpeed);
+        podcastSpeed = PODCAST_SPEEDS[(idx + 1) % PODCAST_SPEEDS.length];
+        updatePodcastControlsUI();
+    });
+}
+
+if (podcastRepeatBtn) {
+    podcastRepeatBtn.addEventListener("click", () => {
+        podcastRepeat = podcastRepeat === 1 ? 2 : 1;
+        updatePodcastControlsUI();
+    });
+}
+
+if (podcastCloseBtn) {
+    podcastCloseBtn.addEventListener("click", closePodcast);
+}
+
+// --- 4. SPEED RUN BLITZ MODE ---
+function getBlitzMultiplier(combo) {
+    if (combo >= 10) return 5;
+    if (combo >= 5) return 3;
+    if (combo >= 2) return 2;
+    return 1;
+}
+
+function stopBlitzTimer() {
+    clearInterval(blitzTimerInterval);
+    blitzTimerInterval = null;
+    isBlitzActive = false;
+}
+
+function updateBlitzUI() {
+    if (blitzTimerEl) {
+        const safeSecs = Math.max(0, blitzSecondsLeft);
+        blitzTimerEl.textContent = `⏱ ${safeSecs}s`;
+        blitzTimerEl.classList.toggle("is-urgent", safeSecs <= 10);
+    }
+    if (blitzComboEl) {
+        if (blitzCombo >= 2) {
+            blitzComboEl.classList.remove("hidden");
+            blitzComboEl.textContent = `🔥 Combo x${getBlitzMultiplier(blitzCombo)}`;
+        } else {
+            blitzComboEl.classList.add("hidden");
+        }
+    }
+    if (blitzBestEl) {
+        blitzBestEl.textContent = `Kỷ lục: ${blitzBest}`;
+    }
+}
+
+function finishBlitzQuiz() {
+    clearTimeout(quizAutoTimer);
+    stopBlitzTimer();
+    isAnswering = false;
+
+    const isNewBest = quizScore > blitzBest;
+    if (isNewBest) {
+        blitzBest = quizScore;
+        try {
+            localStorage.setItem(BLITZ_BEST_KEY, String(blitzBest));
+        } catch {}
+    }
+    updateBlitzUI();
+
+    const bonusXp = quizScore > 0 ? quizScore * 2 : 0;
+    if (bonusXp > 0) {
+        addXp(bonusXp);
+    }
+    if (quizScore > 0 || isNewBest) {
+        launchConfetti(isNewBest ? 85 : 55);
+    }
+
+    if (blitzBar) blitzBar.classList.add("hidden");
+    const qBox = document.getElementById("quizBox");
+    const qRes = document.getElementById("quizResult");
+    if (qBox) qBox.classList.add("hidden");
+    if (qRes) qRes.classList.remove("hidden");
+
+    const total = blitzAnsweredCount;
+    const wrong = Math.max(0, total - blitzCorrectCount);
+    const pct = total > 0 ? Math.round((blitzCorrectCount / total) * 100) : 0;
+
+    const resultPercentEl = document.getElementById("resultPercent");
+    const resultCorrectEl = document.getElementById("resultCorrectNum");
+    const resultWrongEl = document.getElementById("resultWrongNum");
+    const finalScoreEl = document.getElementById("finalScoreText");
+    const titleEl = document.getElementById("resultTitle");
+    const ringEl = document.getElementById("resultRingCircle");
+
+    if (resultPercentEl) resultPercentEl.textContent = `${pct}%`;
+    if (resultCorrectEl) resultCorrectEl.textContent = String(blitzCorrectCount);
+    if (resultWrongEl) resultWrongEl.textContent = String(wrong);
+    if (titleEl) titleEl.textContent = isNewBest ? "🏆 Kỷ lục Blitz mới!" : "⚡ Hết giờ Speed Run Blitz!";
+    if (finalScoreEl) {
+        finalScoreEl.textContent = `Bạn đạt ${quizScore} điểm Blitz (${blitzCorrectCount}/${total} câu đúng) · Kỷ lục: ${blitzBest}${bonusXp > 0 ? ` · +${bonusXp} bonus XP` : ""}`;
+    }
+    if (ringEl) {
+        ringEl.style.stroke = pct >= 70 ? "#10b981" : "#4f46e5";
+        const circumference = 2 * Math.PI * 50;
+        ringEl.style.strokeDashoffset = circumference;
+        requestAnimationFrame(() => {
+            ringEl.style.strokeDashoffset = circumference * (1 - pct / 100);
+        });
+    }
+
+    const missedBox = document.getElementById("resultMissedBox");
+    const missedList = document.getElementById("resultMissedList");
+    if (missedBox && missedList) {
+        missedList.textContent = "";
+        if (sessionMissedWords.length > 0) {
+            missedBox.classList.remove("hidden");
+            sessionMissedWords.forEach(w => {
+                const chip = document.createElement("span");
+                chip.className = "missed-chip";
+                chip.textContent = `${w.word} — ${w.meaning}`;
+                missedList.appendChild(chip);
+            });
+        } else {
+            missedBox.classList.add("hidden");
+        }
+    }
+}
 
 // --- SERVICE WORKER ---
 function registerSW() {

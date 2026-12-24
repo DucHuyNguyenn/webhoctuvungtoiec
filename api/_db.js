@@ -88,6 +88,20 @@ async function ensureDatabaseReady() {
                         `ALTER TABLE vocab ADD COLUMN IF NOT EXISTS examples JSONB NOT NULL DEFAULT '[]'::jsonb`
                     );
                 }
+
+                const userXpCheck = await db.query(`
+                    SELECT column_name
+                    FROM information_schema.columns
+                    WHERE table_name = 'users' AND column_name = 'xp'
+                `);
+                if (userXpCheck.rowCount === 0) {
+                    await db.query(`
+                        ALTER TABLE users ADD COLUMN IF NOT EXISTS xp INTEGER NOT NULL DEFAULT 0;
+                        ALTER TABLE users ADD COLUMN IF NOT EXISTS streak INTEGER NOT NULL DEFAULT 0;
+                        ALTER TABLE users ADD COLUMN IF NOT EXISTS words_mastered INTEGER NOT NULL DEFAULT 0;
+                        CREATE INDEX IF NOT EXISTS users_xp_idx ON users (xp DESC);
+                    `);
+                }
             }
 
             const counts = await db.query(`

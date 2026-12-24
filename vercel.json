@@ -44,6 +44,9 @@
     "api/feedback.js": {
       "includeFiles": "{database/schema.sql,data/vocab.json}"
     },
+    "api/leaderboard.js": {
+      "includeFiles": "{database/schema.sql,data/vocab.json}"
+    },
     "api/health.js": {
       "includeFiles": "{database/schema.sql,data/vocab.json}"
     }
