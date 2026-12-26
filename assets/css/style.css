@@ -612,9 +612,25 @@ main {
     background: linear-gradient(90deg, #4f46e5, #0ea5e9);
 }
 
+.card-front {
+    transform: rotateY(0deg);
+}
+
 .card-back {
     transform: rotateY(180deg);
     background: linear-gradient(180deg, var(--bg-surface-tint) 0%, var(--bg-surface) 60%);
+}
+
+.card:not(.flipped) .card-back {
+    pointer-events: none;
+}
+
+.card.flipped .card-front {
+    pointer-events: none;
+}
+
+.card.flipped .card-back {
+    pointer-events: auto;
 }
 
 .card-back::before {
@@ -4718,7 +4734,7 @@ a,
 }
 
 .card.card-enter-spring {
-    animation: cardEnterSpring 0.36s cubic-bezier(0.22, 1.28, 0.36, 1) both;
+    animation: cardEnterSpring 0.36s cubic-bezier(0.22, 1.28, 0.36, 1) backwards;
 }
 
 @keyframes cardExitRight {
@@ -6404,6 +6420,7 @@ a,
     .bg-decoration::after,
     .card-face::before,
     .card-back::before,
+    .card.card-enter-spring,
     .card.flipped .example-row,
     .card.flipped #cardMeaning,
     .floating-fx-pop,

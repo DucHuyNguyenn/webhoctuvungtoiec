@@ -934,6 +934,26 @@ function renderCardExamples(container, wordObj) {
     container.appendChild(list);
 }
 
+let cardEnterCleanupTimer = null;
+
+function clearCardEnterAnimation() {
+    if (cardEnterCleanupTimer) {
+        clearTimeout(cardEnterCleanupTimer);
+        cardEnterCleanupTimer = null;
+    }
+    if (flashcard) {
+        flashcard.classList.remove("card-swap", "card-enter-spring");
+    }
+}
+
+if (flashcard) {
+    flashcard.addEventListener("animationend", (e) => {
+        if (e.target === flashcard && e.animationName === "cardEnterSpring") {
+            clearCardEnterAnimation();
+        }
+    });
+}
+
 function renderCard(animate = true) {
     if (studyQueue.length === 0) {
         cardWord.textContent = "Chưa có từ vựng";
@@ -955,11 +975,13 @@ function renderCard(animate = true) {
 
     const wordObj = studyQueue[currentIndex];
     flashcard.classList.remove("flipped");
+    clearCardEnterAnimation();
+    flashcard.classList.remove("card-exit-right", "card-exit-left", "card-exit-up");
 
     if (animate) {
-        flashcard.classList.remove("card-swap", "card-enter-spring", "card-exit-right", "card-exit-left", "card-exit-up");
         void flashcard.offsetWidth;
         flashcard.classList.add("card-enter-spring");
+        cardEnterCleanupTimer = setTimeout(clearCardEnterAnimation, 420);
     }
 
     cardPos.textContent = wordObj.pos;
@@ -1023,6 +1045,7 @@ function renderCard(animate = true) {
 }
 
 function toggleFlip() {
+    clearCardEnterAnimation();
     if (cardContainer) {
         cardContainer.style.setProperty("--tilt-x", "0deg");
         cardContainer.style.setProperty("--tilt-y", "0deg");
@@ -1274,6 +1297,7 @@ function rateCurrentCard(rate) {
             swipeLocked = true;
             isHorizontalSwipe = Math.abs(moveX) > Math.abs(moveY) * 1.25;
             if (isHorizontalSwipe) {
+                clearCardEnterAnimation();
                 flashcard.classList.add("is-dragging");
             }
         }
@@ -1295,9 +1319,11 @@ function rateCurrentCard(rate) {
 
         if (dx > 85) {
             suppressNextClick = true;
+            setTimeout(() => { suppressNextClick = false; }, 350);
             rateCurrentCard("easy");
         } else if (dx < -85) {
             suppressNextClick = true;
+            setTimeout(() => { suppressNextClick = false; }, 350);
             rateCurrentCard("forget");
         }
         dx = 0;

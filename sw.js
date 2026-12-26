@@ -1,4 +1,4 @@
-const CACHE_NAME = "toeic-pwa-v24";
+const CACHE_NAME = "toeic-pwa-v25";
 const ASSETS = [
     "./",
     "./index.html",
