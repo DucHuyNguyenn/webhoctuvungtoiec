@@ -1,12 +1,12 @@
-const CACHE_NAME = "toeic-pwa-v25";
+const CACHE_NAME = "toeic-pwa-v26";
 const ASSETS = [
     "./",
     "./index.html",
     "./login.html",
     "./admin.html",
-    "./assets/css/style.css",
+    "./assets/css/style.css?v=25",
     "./assets/css/pages.css",
-    "./assets/js/app.js",
+    "./assets/js/app.js?v=25",
     "./assets/js/login.js",
     "./assets/js/admin.js",
     "./assets/js/pwa-install.js",
@@ -49,10 +49,13 @@ self.addEventListener("fetch", (e) => {
         return;
     }
 
+    const isSameOrigin = url.origin === self.location.origin;
+    const req = isSameOrigin ? new Request(e.request, { cache: "no-cache" }) : e.request;
+
     e.respondWith(
-        fetch(e.request)
+        fetch(req)
             .then(res => {
-                if (res && res.status === 200 && url.origin === self.location.origin) {
+                if (res && res.status === 200 && isSameOrigin) {
                     const clone = res.clone();
                     caches.open(CACHE_NAME).then(cache => cache.put(e.request, clone));
                 }
