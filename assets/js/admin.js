@@ -1195,25 +1195,36 @@ if (exportVocabCsvBtn) {
     exportVocabCsvBtn.addEventListener("click", async () => {
         exportVocabCsvBtn.disabled = true;
         try {
-            const params = buildVocabQueryParams(100, 1);
-            const res = await fetch(`/api/admin?${params.toString()}`, {
-                headers: getAuthHeaders(),
-                cache: "no-store"
-            });
-            if (!res.ok) {
-                showToast("Không thể xuất danh sách từ vựng");
-                return;
-            }
-            const data = await res.json();
-            const words = Array.isArray(data.words) ? data.words : [];
-            if (words.length === 0) {
+            const allWords = [];
+            let page = 1;
+            let totalPages = 1;
+
+            do {
+                const params = buildVocabQueryParams(100, page);
+                const res = await fetch(`/api/admin?${params.toString()}`, {
+                    headers: getAuthHeaders(),
+                    cache: "no-store"
+                });
+                if (!res.ok) {
+                    showToast("Không thể xuất danh sách từ vựng");
+                    return;
+                }
+                const data = await res.json();
+                const batch = Array.isArray(data.words) ? data.words : [];
+                allWords.push(...batch);
+                totalPages = Math.max(1, Number(data.totalPages) || 1);
+                if (batch.length === 0) break;
+                page++;
+            } while (page <= totalPages && page <= 100);
+
+            if (allWords.length === 0) {
                 showToast("Không có từ vựng nào để xuất CSV");
                 return;
             }
 
             const header = ["id", "word", "pos", "ipa", "meaning", "example", "level", "created_by"];
             const rows = [header.join(",")];
-            for (const w of words) {
+            for (const w of allWords) {
                 const createdBy = w.created_by_username || w.created_by || "Hệ thống";
                 rows.push([
                     escapeCsvCell(w.id),
@@ -1236,7 +1247,7 @@ if (exportVocabCsvBtn) {
             link.click();
             link.remove();
             setTimeout(() => URL.revokeObjectURL(blobUrl), 1000);
-            showToast(`Đã xuất ${words.length} từ ra toeic-vocab-export.csv`);
+            showToast(`Đã xuất ${allWords.length} từ ra toeic-vocab-export.csv`);
         } catch {
             showToast("Lỗi mạng khi xuất CSV");
         } finally {

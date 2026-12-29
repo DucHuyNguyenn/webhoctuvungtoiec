@@ -17,6 +17,146 @@ const STARRED_KEY = "toeic_starred_v1";
 const NOTES_KEY = "toeic_notes_v1";
 const BLITZ_BEST_KEY = "toeic_blitz_best_v1";
 const SRS_KEY = "toeic_srs_v1";
+const SYNC_OWNER_KEY = "toeic_sync_owner_v1";
+const SYNC_TS_KEY = "toeic_sync_ts_v1";
+const DAILY_GOAL_KEY = "toeic_daily_goal_v1";
+const HAPTICS_KEY = "toeic_haptics_v1";
+
+const VALID_DAILY_GOALS = [10, 20, 30, 50];
+let dailyGoal = (() => {
+    try {
+        const saved = Number(localStorage.getItem(DAILY_GOAL_KEY) || 20);
+        return VALID_DAILY_GOALS.includes(saved) ? saved : 20;
+    } catch {
+        return 20;
+    }
+})();
+let hapticsEnabled = (() => {
+    try {
+        return localStorage.getItem(HAPTICS_KEY) !== "0";
+    } catch {
+        return true;
+    }
+})();
+
+// --- MOBILE-NATIVE PWA HELPERS (Haptics, Wake Lock, MediaSession) ---
+let activeWakeLock = null;
+let hasLocalDirtySync = false;
+
+function hapticFeedback(pattern = 10, kind = "light") {
+    if (!hapticsEnabled) return;
+    const inferredKind =
+        kind !== "light"
+            ? kind
+            : Array.isArray(pattern)
+                ? (pattern.length >= 3 && pattern[0] >= 25 ? "error" : "success")
+                : (Number(pattern) >= 16 ? "medium" : "light");
+
+    if (window.TOEICNative && typeof window.TOEICNative.haptic === "function") {
+        window.TOEICNative.haptic(inferredKind, pattern);
+        return;
+    }
+    if (typeof navigator === "undefined" || typeof navigator.vibrate !== "function") return;
+    try {
+        navigator.vibrate(pattern);
+    } catch {}
+}
+
+function shouldKeepScreenAwake() {
+    return Boolean(isAutoPlaying || isPodcastPlaying || isBlitzActive);
+}
+
+async function syncWakeLockState() {
+    if (typeof navigator === "undefined" || !("wakeLock" in navigator) || !navigator.wakeLock) return;
+    if (shouldKeepScreenAwake() && document.visibilityState === "visible") {
+        if (activeWakeLock && !activeWakeLock.released) return;
+        try {
+            const sentinel = await navigator.wakeLock.request("screen");
+            activeWakeLock = sentinel;
+            sentinel.addEventListener("release", () => {
+                if (activeWakeLock === sentinel) activeWakeLock = null;
+            });
+        } catch {}
+    } else if (activeWakeLock) {
+        try {
+            await activeWakeLock.release();
+        } catch {}
+        activeWakeLock = null;
+    }
+}
+
+document.addEventListener("visibilitychange", () => {
+    syncWakeLockState();
+});
+
+function updatePodcastMediaSession(wordObj, playing = true) {
+    if (typeof navigator === "undefined" || !("mediaSession" in navigator) || !navigator.mediaSession) return;
+    try {
+        if (wordObj && typeof MediaMetadata === "function") {
+            navigator.mediaSession.metadata = new MediaMetadata({
+                title: wordObj.word || "TOEIC Master",
+                artist: wordObj.meaning || "TOEIC Podcast",
+                album: `TOEIC ${wordObj.level || currentBand}${wordObj.ipa ? " · " + wordObj.ipa : ""}`,
+                artwork: [
+                    { src: "assets/icons/icon-192.png", sizes: "192x192", type: "image/png" },
+                    { src: "assets/icons/icon-512.png", sizes: "512x512", type: "image/png" }
+                ]
+            });
+        }
+        navigator.mediaSession.playbackState = playing ? "playing" : "paused";
+        navigator.mediaSession.setActionHandler("play", () => {
+            if (!isPodcastPlaying) startPodcast();
+        });
+        navigator.mediaSession.setActionHandler("pause", () => {
+            pausePodcast();
+        });
+        navigator.mediaSession.setActionHandler("previoustrack", () => {
+            if (podcastPrevBtn) podcastPrevBtn.click();
+        });
+        navigator.mediaSession.setActionHandler("nexttrack", () => {
+            if (podcastNextBtn) podcastNextBtn.click();
+        });
+    } catch {}
+}
+
+function clearPodcastMediaSession() {
+    if (typeof navigator === "undefined" || !("mediaSession" in navigator) || !navigator.mediaSession) return;
+    try {
+        navigator.mediaSession.playbackState = "none";
+        navigator.mediaSession.metadata = null;
+    } catch {}
+}
+
+function applyPwaShortcutAction() {
+    try {
+        const params = new URLSearchParams(window.location.search);
+        const action = (params.get("action") || "").toLowerCase();
+        if (!action) return;
+
+        if (action === "srs_due") {
+            switchTab("study");
+            if (getDueSrsWords().length > 0) startSrsDueReview();
+        } else if (action === "blitz") {
+            switchTab("test");
+            setQuizMode("blitz");
+        } else if (action === "wrong") {
+            switchTab("wrong");
+        } else if (action === "podcast") {
+            switchTab("study");
+            if (openPodcastBtn) openPodcastBtn.click();
+        } else if (action === "test") {
+            switchTab("test");
+        } else if (action === "profile") {
+            switchTab("profile");
+        }
+
+        // Dọn query param sau khi điều hướng để reload không lặp lại hành động
+        params.delete("action");
+        const nextQuery = params.toString();
+        const nextUrl = window.location.pathname + (nextQuery ? `?${nextQuery}` : "") + window.location.hash;
+        window.history.replaceState({}, "", nextUrl);
+    } catch {}
+}
 
 const XP_LEVELS = [
     { level: 1, title: "Tân binh", minXp: 0 },
@@ -142,6 +282,7 @@ const tabStudy = document.getElementById("tabStudy");
 const tabTest = document.getElementById("tabTest");
 const tabWrong = document.getElementById("tabWrong");
 const tabHistory = document.getElementById("tabHistory");
+const tabProfile = document.getElementById("tabProfile");
 const wrongTabBadge = document.getElementById("wrongTabBadge");
 const historyTabBadge = document.getElementById("historyTabBadge");
 
@@ -149,6 +290,7 @@ const studyView = document.getElementById("studyView");
 const testView = document.getElementById("testView");
 const wrongView = document.getElementById("wrongView");
 const historyView = document.getElementById("historyView");
+const profileView = document.getElementById("profileView");
 
 // Auth Header DOM
 const openLoginLink = document.getElementById("openLoginLink");
@@ -389,6 +531,12 @@ function applyTheme(theme) {
     localStorage.setItem(THEME_KEY, theme);
     if (metaThemeColor) {
         metaThemeColor.setAttribute("content", theme === "dark" ? "#0b1120" : "#4f46e5");
+    }
+    if (window.TOEICNative && typeof window.TOEICNative.syncStatusBar === "function") {
+        window.TOEICNative.syncStatusBar(theme);
+    }
+    if (typeof updateProfileSettingsUI === "function") {
+        updateProfileSettingsUI();
     }
 }
 
@@ -776,7 +924,7 @@ function getActiveWordsPool() {
 }
 
 function updateSessionBar() {
-    if (activeTab === "wrong" || activeTab === "history") {
+    if (activeTab === "wrong" || activeTab === "history" || activeTab === "profile") {
         sessionBar.classList.add("hidden");
         return;
     }
@@ -1053,6 +1201,7 @@ function toggleFlip() {
     }
     flashcard.classList.remove("is-tilting");
     flashcard.classList.toggle("flipped");
+    hapticFeedback(10);
 }
 
 cardContainer.addEventListener("click", (e) => {
@@ -1228,6 +1377,7 @@ function rateCurrentCard(rate) {
     recordDailyActivity();
     scheduleCloudSync();
     addXp(5);
+    hapticFeedback(rate === "easy" ? 18 : rate === "forget" ? [15, 35, 15] : 12);
 
     if (rate === "forget") {
         studyQueue.push(currentWord);
@@ -1404,6 +1554,7 @@ function stopAutoPlay() {
         autoPlayBtn.classList.remove("is-active");
         autoPlayBtn.innerHTML = autoPlayDefaultHTML;
     }
+    syncWakeLockState();
 }
 
 function runAutoPlayStep(token) {
@@ -1455,6 +1606,7 @@ function toggleAutoPlay() {
         autoPlayBtn.classList.add("is-active");
         autoPlayBtn.textContent = "⏹ Dừng";
     }
+    syncWakeLockState();
     runAutoPlayStep(token);
 }
 
@@ -1644,6 +1796,7 @@ function handleMatchCardClick(side, item, btnEl) {
         speakWord(leftSel.word.word, null);
         recordDailyActivity();
         addXp(8);
+        hapticFeedback(16);
         spawnSparkleBurst(rightSel.el, "easy");
         spawnFloatingFx("+8 XP", "fx-easy", rightSel.el);
 
@@ -1653,6 +1806,7 @@ function handleMatchCardClick(side, item, btnEl) {
         updateMatchingProgressUI();
 
         if (matchingMatchedCount >= matchingPairs.length) {
+            hapticFeedback([20, 40, 20]);
             launchConfetti(55);
             stopMatchingTimer();
             if (matchingNextBtn) matchingNextBtn.classList.remove("hidden");
@@ -1661,6 +1815,7 @@ function handleMatchCardClick(side, item, btnEl) {
     } else {
         matchingLocked = true;
         matchingMistakes++;
+        hapticFeedback([25, 40, 25]);
         addWrongWord(leftSel.id);
         updateMatchingProgressUI();
 
@@ -1772,6 +1927,7 @@ function startQuiz() {
         blitzAnsweredCount = 0;
         blitzSecondsLeft = 60;
         isBlitzActive = true;
+        syncWakeLockState();
         if (blitzBar) blitzBar.classList.remove("hidden");
         updateBlitzUI();
         blitzTimerInterval = setInterval(() => {
@@ -1939,6 +2095,7 @@ function finalizeQuizAnswer(isCorrect, currentWord) {
         if (isCorrect) {
             blitzCorrectCount++;
             blitzCombo++;
+            hapticFeedback(blitzCombo >= 5 ? [14, 24, 14] : 14);
             const mult = getBlitzMultiplier(blitzCombo);
             quizScore += 1 * mult;
             addXp(10);
@@ -1948,6 +2105,7 @@ function finalizeQuizAnswer(isCorrect, currentWord) {
             }
         } else {
             blitzCombo = 0;
+            hapticFeedback([25, 35, 25]);
             addWrongWord(currentWord.id);
             if (!sessionMissedWords.some(w => w.id === currentWord.id)) {
                 sessionMissedWords.push(currentWord);
@@ -1966,6 +2124,7 @@ function finalizeQuizAnswer(isCorrect, currentWord) {
     if (isCorrect) {
         quizScore++;
         addXp(10);
+        hapticFeedback(15);
         if (scoreEl) scoreEl.textContent = `Điểm: ${quizScore}`;
         quizFeedback.classList.add("is-correct");
 
@@ -1976,6 +2135,7 @@ function finalizeQuizAnswer(isCorrect, currentWord) {
             feedbackBadge.textContent = "Chính xác!";
         }
     } else {
+        hapticFeedback([25, 40, 25]);
         addWrongWord(currentWord.id);
         if (!sessionMissedWords.some(w => w.id === currentWord.id)) {
             sessionMissedWords.push(currentWord);
@@ -2680,7 +2840,8 @@ function switchTab(tabName) {
         { name: "study", btn: tabStudy, view: studyView },
         { name: "test", btn: tabTest, view: testView },
         { name: "wrong", btn: tabWrong, view: wrongView },
-        { name: "history", btn: tabHistory, view: historyView }
+        { name: "history", btn: tabHistory, view: historyView },
+        { name: "profile", btn: tabProfile, view: profileView }
     ];
 
     tabs.forEach(t => {
@@ -2707,6 +2868,8 @@ function switchTab(tabName) {
     } else if (tabName === "history") {
         renderStudyHeatmap();
         renderHistoryList();
+    } else if (tabName === "profile") {
+        renderProfileView();
     }
 }
 
@@ -2715,6 +2878,9 @@ tabTest.addEventListener("click", () => switchTab("test"));
 tabWrong.addEventListener("click", () => switchTab("wrong"));
 if (tabHistory) {
     tabHistory.addEventListener("click", () => switchTab("history"));
+}
+if (tabProfile) {
+    tabProfile.addEventListener("click", () => switchTab("profile"));
 }
 
 // --- CHUỖI NGÀY HỌC LIÊN TIẾP (DAILY STREAK) ---
@@ -2748,7 +2914,11 @@ function loadStreakData() {
 
 function updateStreakBadge() {
     if (!streakBadge) return;
-    streakBadge.textContent = `🔥 ${streakData.streak} ngày · ${streakData.todayCount}/20`;
+    streakBadge.textContent = `🔥 ${streakData.streak} ngày · ${streakData.todayCount}/${dailyGoal}`;
+    streakBadge.title = `Chuỗi ngày học liên tiếp & mục tiêu ${dailyGoal} từ/ngày`;
+    if (activeTab === "profile" && typeof renderProfileView === "function") {
+        renderProfileView();
+    }
 }
 
 function recordDailyActivity() {
@@ -2780,11 +2950,13 @@ function recordDailyActivity() {
         void streakBadge.offsetWidth;
         streakBadge.classList.add("streak-pop");
     }
-    if (streakData.todayCount === 20) {
+    if (streakData.todayCount === dailyGoal) {
+        hapticFeedback([25, 45, 25, 45, 40], "success");
         launchConfetti(70);
-        showToast("🎉 Xuất sắc! Bạn đã hoàn thành mục tiêu 20 từ hôm nay!");
+        showToast(`🎉 Xuất sắc! Bạn đã hoàn thành mục tiêu ${dailyGoal} từ hôm nay!`);
     }
     if (activeTab === "history") renderStudyHeatmap();
+    if (activeTab === "profile") renderProfileView();
 }
 
 // --- PHÁO GIẤY CHÚC MỪNG (UPGRADED MULTI-SHAPE 60FPS CANVAS CONFETTI) ---
@@ -3429,8 +3601,12 @@ let speechVoices = [];
 let ttsCallToken = 0;
 
 function updateAccentButtonUI() {
-    if (!accentToggleBtn) return;
-    accentToggleBtn.textContent = currentAccent === "uk" ? "🇬🇧 UK" : "🇺🇸 US";
+    if (accentToggleBtn) {
+        accentToggleBtn.textContent = currentAccent === "uk" ? "🇬🇧 UK" : "🇺🇸 US";
+    }
+    if (typeof updateProfileSettingsUI === "function") {
+        updateProfileSettingsUI();
+    }
 }
 
 function loadSpeechVoices() {
@@ -3957,6 +4133,9 @@ function updateAuthUI() {
             userRoleTag.classList.toggle("is-admin", isAdmin);
         }
     }
+    if (typeof renderProfileView === "function") {
+        renderProfileView();
+    }
 }
 
 async function loadCurrentUser() {
@@ -4051,110 +4230,198 @@ async function pullCloudLearningState() {
             return;
         }
 
-        const cloudSrs = state.srs_schedule && typeof state.srs_schedule === "object" && !Array.isArray(state.srs_schedule)
-            ? state.srs_schedule
-            : {};
-        const cloudWonSrsIds = new Set();
+        const currentUserId = String(currentUser.id);
+        let storedOwner = "";
+        let lastSyncedTs = 0;
+        try {
+            storedOwner = localStorage.getItem(SYNC_OWNER_KEY) || "";
+            lastSyncedTs = Number(localStorage.getItem(SYNC_TS_KEY) || 0) || 0;
+        } catch {}
+        const cloudUpdatedTs = state.updated_at ? Date.parse(state.updated_at) || 0 : 0;
+        const isDifferentOwner = Boolean(storedOwner && storedOwner !== currentUserId);
+        const cloudIsAuthoritative =
+            Boolean(state.updated_at) &&
+            (isDifferentOwner ||
+                (!storedOwner && cloudUpdatedTs > 0) ||
+                (!hasLocalDirtySync && cloudUpdatedTs > lastSyncedTs));
 
-        Object.entries(cloudSrs).forEach(([idStr, rawEntry]) => {
-            const numId = Number(idStr);
-            if (!vocabById.has(numId)) return;
-            const cEntry = normalizeSrsEntry(rawEntry);
-            if (!cEntry) return;
-            const lEntry = normalizeSrsEntry(srsSchedule[numId]);
-            if (
-                !lEntry ||
-                cEntry.nextReviewAt > lEntry.nextReviewAt ||
-                (cEntry.nextReviewAt === lEntry.nextReviewAt && cEntry.reps > lEntry.reps)
-            ) {
-                srsSchedule[numId] = cEntry;
-                cloudWonSrsIds.add(numId);
-            }
-        });
+        if (cloudIsAuthoritative) {
+            const nextProgress = {};
+            const rankMap = { forget: 1, hard: 2, easy: 3 };
+            const cloudProgress = state.progress && typeof state.progress === "object" && !Array.isArray(state.progress)
+                ? state.progress
+                : {};
+            Object.entries(cloudProgress).forEach(([idStr, rate]) => {
+                const numId = Number(idStr);
+                if (vocabById.has(numId) && rankMap[rate]) nextProgress[numId] = rate;
+            });
+            progress = nextProgress;
 
-        const rankMap = { forget: 1, hard: 2, easy: 3 };
-        const cloudProgress = state.progress && typeof state.progress === "object" && !Array.isArray(state.progress)
-            ? state.progress
-            : {};
+            const nextSrs = {};
+            const cloudSrs = state.srs_schedule && typeof state.srs_schedule === "object" && !Array.isArray(state.srs_schedule)
+                ? state.srs_schedule
+                : {};
+            Object.entries(cloudSrs).forEach(([idStr, rawEntry]) => {
+                const numId = Number(idStr);
+                const cEntry = normalizeSrsEntry(rawEntry);
+                if (vocabById.has(numId) && cEntry) nextSrs[numId] = cEntry;
+            });
+            srsSchedule = nextSrs;
 
-        Object.entries(cloudProgress).forEach(([idStr, rate]) => {
-            const numId = Number(idStr);
-            if (!vocabById.has(numId) || !rankMap[rate]) return;
-            const localRate = progress[numId];
-            if (
-                !localRate ||
-                cloudWonSrsIds.has(numId) ||
-                (!srsSchedule[numId] && rankMap[rate] > (rankMap[localRate] || 0))
-            ) {
-                progress[numId] = rate;
-            }
-        });
-
-        const cloudWrong = state.wrong_words && typeof state.wrong_words === "object" && !Array.isArray(state.wrong_words)
-            ? state.wrong_words
-            : {};
-
-        Object.entries(cloudWrong).forEach(([idStr, rawEntry]) => {
-            const numId = Number(idStr);
-            if (!vocabById.has(numId) || !rawEntry || typeof rawEntry !== "object") return;
-            const cCount = Math.max(1, Math.round(Number(rawEntry.wrongCount) || 1));
-            const cAt = Math.max(0, Number(rawEntry.addedAt) || Date.now());
-            const lEntry = wrongWords[numId];
-            if (!lEntry) {
-                wrongWords[numId] = { id: numId, wrongCount: cCount, addedAt: cAt };
-            } else {
-                wrongWords[numId] = {
+            const nextWrong = {};
+            const cloudWrong = state.wrong_words && typeof state.wrong_words === "object" && !Array.isArray(state.wrong_words)
+                ? state.wrong_words
+                : {};
+            Object.entries(cloudWrong).forEach(([idStr, rawEntry]) => {
+                const numId = Number(idStr);
+                if (!vocabById.has(numId) || !rawEntry || typeof rawEntry !== "object") return;
+                nextWrong[numId] = {
                     id: numId,
-                    wrongCount: Math.max(Number(lEntry.wrongCount) || 1, cCount),
-                    addedAt: Math.max(Number(lEntry.addedAt) || 0, cAt)
+                    wrongCount: Math.max(1, Math.round(Number(rawEntry.wrongCount) || 1)),
+                    addedAt: Math.max(0, Number(rawEntry.addedAt) || Date.now())
                 };
-            }
-        });
+            });
+            wrongWords = nextWrong;
 
-        if (Array.isArray(state.starred_ids)) {
-            state.starred_ids.forEach(idVal => {
-                const numId = Number(idVal);
-                if (vocabById.has(numId)) starredIds.add(numId);
+            starredIds = new Set(
+                Array.isArray(state.starred_ids)
+                    ? state.starred_ids.map(Number).filter(n => vocabById.has(n))
+                    : []
+            );
+            skippedIds = new Set(
+                Array.isArray(state.skipped_ids)
+                    ? state.skipped_ids.map(Number).filter(n => vocabById.has(n))
+                    : []
+            );
+
+            const nextNotes = {};
+            const cloudNotes = state.notes && typeof state.notes === "object" && !Array.isArray(state.notes)
+                ? state.notes
+                : {};
+            Object.entries(cloudNotes).forEach(([idStr, noteVal]) => {
+                const numId = Number(idStr);
+                if (vocabById.has(numId) && typeof noteVal === "string" && noteVal.trim()) {
+                    nextNotes[numId] = noteVal.slice(0, 300);
+                }
+            });
+            wordNotes = nextNotes;
+
+            const nextDaily = {};
+            const cloudDailyLog = state.daily_log && typeof state.daily_log === "object" && !Array.isArray(state.daily_log)
+                ? state.daily_log
+                : {};
+            Object.entries(cloudDailyLog).forEach(([dateKey, countVal]) => {
+                if (!/^\d{4}-\d{2}-\d{2}$/.test(dateKey)) return;
+                const cNum = Math.max(0, Math.round(Number(countVal) || 0));
+                if (cNum > 0) nextDaily[dateKey] = cNum;
+            });
+            dailyLog = nextDaily;
+        } else {
+            const cloudSrs = state.srs_schedule && typeof state.srs_schedule === "object" && !Array.isArray(state.srs_schedule)
+                ? state.srs_schedule
+                : {};
+            const cloudWonSrsIds = new Set();
+
+            Object.entries(cloudSrs).forEach(([idStr, rawEntry]) => {
+                const numId = Number(idStr);
+                if (!vocabById.has(numId)) return;
+                const cEntry = normalizeSrsEntry(rawEntry);
+                if (!cEntry) return;
+                const lEntry = normalizeSrsEntry(srsSchedule[numId]);
+                if (
+                    !lEntry ||
+                    cEntry.nextReviewAt > lEntry.nextReviewAt ||
+                    (cEntry.nextReviewAt === lEntry.nextReviewAt && cEntry.reps > lEntry.reps)
+                ) {
+                    srsSchedule[numId] = cEntry;
+                    cloudWonSrsIds.add(numId);
+                }
+            });
+
+            const rankMap = { forget: 1, hard: 2, easy: 3 };
+            const cloudProgress = state.progress && typeof state.progress === "object" && !Array.isArray(state.progress)
+                ? state.progress
+                : {};
+
+            Object.entries(cloudProgress).forEach(([idStr, rate]) => {
+                const numId = Number(idStr);
+                if (!vocabById.has(numId) || !rankMap[rate]) return;
+                const localRate = progress[numId];
+                if (
+                    !localRate ||
+                    cloudWonSrsIds.has(numId) ||
+                    (!srsSchedule[numId] && rankMap[rate] > (rankMap[localRate] || 0))
+                ) {
+                    progress[numId] = rate;
+                }
+            });
+
+            const cloudWrong = state.wrong_words && typeof state.wrong_words === "object" && !Array.isArray(state.wrong_words)
+                ? state.wrong_words
+                : {};
+
+            Object.entries(cloudWrong).forEach(([idStr, rawEntry]) => {
+                const numId = Number(idStr);
+                if (!vocabById.has(numId) || !rawEntry || typeof rawEntry !== "object") return;
+                const cCount = Math.max(1, Math.round(Number(rawEntry.wrongCount) || 1));
+                const cAt = Math.max(0, Number(rawEntry.addedAt) || Date.now());
+                const lEntry = wrongWords[numId];
+                if (!lEntry) {
+                    wrongWords[numId] = { id: numId, wrongCount: cCount, addedAt: cAt };
+                } else {
+                    wrongWords[numId] = {
+                        id: numId,
+                        wrongCount: Math.max(Number(lEntry.wrongCount) || 1, cCount),
+                        addedAt: Math.max(Number(lEntry.addedAt) || 0, cAt)
+                    };
+                }
+            });
+
+            if (Array.isArray(state.starred_ids)) {
+                state.starred_ids.forEach(idVal => {
+                    const numId = Number(idVal);
+                    if (vocabById.has(numId)) starredIds.add(numId);
+                });
+            }
+
+            if (Array.isArray(state.skipped_ids)) {
+                state.skipped_ids.forEach(idVal => {
+                    const numId = Number(idVal);
+                    if (vocabById.has(numId)) skippedIds.add(numId);
+                });
+            }
+
+            const cloudNotes = state.notes && typeof state.notes === "object" && !Array.isArray(state.notes)
+                ? state.notes
+                : {};
+
+            Object.entries(cloudNotes).forEach(([idStr, noteVal]) => {
+                const numId = Number(idStr);
+                if (!vocabById.has(numId) || typeof noteVal !== "string" || !noteVal.trim()) return;
+                if (!wordNotes[numId] || !String(wordNotes[numId]).trim()) {
+                    wordNotes[numId] = noteVal.slice(0, 300);
+                }
+            });
+
+            const cloudDailyLog = state.daily_log && typeof state.daily_log === "object" && !Array.isArray(state.daily_log)
+                ? state.daily_log
+                : {};
+
+            Object.entries(cloudDailyLog).forEach(([dateKey, countVal]) => {
+                if (!/^\d{4}-\d{2}-\d{2}$/.test(dateKey)) return;
+                const cNum = Math.max(0, Math.round(Number(countVal) || 0));
+                if (cNum > 0) {
+                    dailyLog[dateKey] = Math.max(Number(dailyLog[dateKey]) || 0, cNum);
+                }
             });
         }
-
-        if (Array.isArray(state.skipped_ids)) {
-            state.skipped_ids.forEach(idVal => {
-                const numId = Number(idVal);
-                if (vocabById.has(numId)) skippedIds.add(numId);
-            });
-        }
-
-        const cloudNotes = state.notes && typeof state.notes === "object" && !Array.isArray(state.notes)
-            ? state.notes
-            : {};
-
-        Object.entries(cloudNotes).forEach(([idStr, noteVal]) => {
-            const numId = Number(idStr);
-            if (!vocabById.has(numId) || typeof noteVal !== "string" || !noteVal.trim()) return;
-            if (!wordNotes[numId] || !String(wordNotes[numId]).trim()) {
-                wordNotes[numId] = noteVal.slice(0, 300);
-            }
-        });
-
-        const cloudDailyLog = state.daily_log && typeof state.daily_log === "object" && !Array.isArray(state.daily_log)
-            ? state.daily_log
-            : {};
-
-        Object.entries(cloudDailyLog).forEach(([dateKey, countVal]) => {
-            if (!/^\d{4}-\d{2}-\d{2}$/.test(dateKey)) return;
-            const cNum = Math.max(0, Math.round(Number(countVal) || 0));
-            if (cNum > 0) {
-                dailyLog[dateKey] = Math.max(Number(dailyLog[dateKey]) || 0, cNum);
-            }
-        });
 
         const today = getLocalDateStr();
         const todayLogged = Number(dailyLog[today]) || 0;
-        if (todayLogged > (Number(streakData.todayCount) || 0)) {
+        if (todayLogged > (Number(streakData.todayCount) || 0) || cloudIsAuthoritative) {
             streakData.todayCount = todayLogged;
-            streakData.lastDate = today;
-            if (streakData.streak < 1) streakData.streak = 1;
+            streakData.lastDate = todayLogged > 0 ? today : streakData.lastDate;
+            if (todayLogged > 0 && streakData.streak < 1) streakData.streak = 1;
             try {
                 localStorage.setItem(STREAK_KEY, JSON.stringify(streakData));
             } catch {}
@@ -4162,6 +4429,10 @@ async function pullCloudLearningState() {
 
         try {
             localStorage.setItem(STORAGE_KEY, JSON.stringify(progress));
+            localStorage.setItem(SYNC_OWNER_KEY, currentUserId);
+            if (cloudUpdatedTs > 0) {
+                localStorage.setItem(SYNC_TS_KEY, String(cloudUpdatedTs));
+            }
         } catch {}
         saveSrsSchedule();
         saveWrongWords();
@@ -4172,6 +4443,7 @@ async function pullCloudLearningState() {
             localStorage.setItem(DAILY_LOG_KEY, JSON.stringify(dailyLog));
         } catch {}
 
+        hasLocalDirtySync = false;
         updateAllBandStats();
         updateWrongBadges();
         updateSkippedBadge();
@@ -4221,6 +4493,13 @@ async function pushCloudLearningState() {
             })
         });
         if (res.ok) {
+            const data = await res.json().catch(() => ({}));
+            hasLocalDirtySync = false;
+            try {
+                localStorage.setItem(SYNC_OWNER_KEY, String(currentUser.id));
+                const syncedTs = data && data.updated_at ? Date.parse(data.updated_at) || Date.now() : Date.now();
+                localStorage.setItem(SYNC_TS_KEY, String(syncedTs));
+            } catch {}
             setCloudSyncPill("synced");
         } else {
             setCloudSyncPill("error");
@@ -4238,6 +4517,7 @@ async function pushCloudLearningState() {
 
 function scheduleCloudSync() {
     if (dbMode !== "postgresql" || !currentUser) return;
+    hasLocalDirtySync = true;
     setCloudSyncPill("syncing");
     clearTimeout(cloudSyncTimer);
     cloudSyncTimer = setTimeout(() => {
@@ -4255,8 +4535,28 @@ if (logoutBtn) {
                 body: JSON.stringify({ session_key: presenceSessionKey })
             });
         } catch {}
-        localStorage.removeItem(AUTH_TOKEN_KEY);
-        localStorage.removeItem(HISTORY_KEY);
+        const userScopedKeys = [
+            AUTH_TOKEN_KEY,
+            STORAGE_KEY,
+            SESSIONS_KEY,
+            WRONG_KEY,
+            HISTORY_KEY,
+            STREAK_KEY,
+            SKIPPED_KEY,
+            DAILY_LOG_KEY,
+            XP_KEY,
+            STARRED_KEY,
+            NOTES_KEY,
+            BLITZ_BEST_KEY,
+            SRS_KEY,
+            SYNC_OWNER_KEY,
+            SYNC_TS_KEY
+        ];
+        userScopedKeys.forEach((k) => {
+            try {
+                localStorage.removeItem(k);
+            } catch {}
+        });
         window.location.replace("login.html");
     });
 }
@@ -4892,6 +5192,7 @@ async function runPodcastLoop(token) {
 
         const wordObj = pool[podcastIndex];
         updatePodcastDisplay(wordObj, pool.length);
+        updatePodcastMediaSession(wordObj, true);
 
         for (let r = 0; r < podcastRepeat; r++) {
             const okSpeak = await speakForPodcast(wordObj.word, podcastSpeed, token);
@@ -4931,6 +5232,7 @@ function startPodcast() {
     isPodcastPlaying = true;
     const token = podcastToken;
     updatePodcastControlsUI();
+    syncWakeLockState();
     runPodcastLoop(token);
 }
 
@@ -4939,10 +5241,14 @@ function pausePodcast() {
     isPodcastPlaying = false;
     cancelPodcastPlayback();
     updatePodcastControlsUI();
+    syncWakeLockState();
+    const pool = getActiveWordsPool();
+    updatePodcastMediaSession(pool[podcastIndex] || null, false);
 }
 
 function closePodcast() {
     pausePodcast();
+    clearPodcastMediaSession();
     if (podcastBar) podcastBar.classList.add("hidden");
 }
 
@@ -5031,6 +5337,7 @@ function stopBlitzTimer() {
     clearInterval(blitzTimerInterval);
     blitzTimerInterval = null;
     isBlitzActive = false;
+    syncWakeLockState();
 }
 
 function updateBlitzUI() {
@@ -5074,6 +5381,7 @@ function finishBlitzQuiz() {
         addXp(bonusXp);
     }
     if (quizScore > 0 || isNewBest) {
+        hapticFeedback(isNewBest ? [25, 45, 25, 45, 40] : [20, 40, 20]);
         launchConfetti(isNewBest ? 85 : 55);
     }
 
@@ -5131,7 +5439,13 @@ function finishBlitzQuiz() {
 // --- SERVICE WORKER ---
 function registerSW() {
     if ("serviceWorker" in navigator) {
-        navigator.serviceWorker.register("sw.js").catch(console.error);
+        navigator.serviceWorker.register("sw.js")
+            .then((reg) => {
+                if (reg && typeof reg.update === "function") {
+                    reg.update().catch(() => {});
+                }
+            })
+            .catch(console.error);
     }
 }
 
@@ -5379,6 +5693,8 @@ document.addEventListener("keydown", (e) => {
 });
 
 init().then(() => {
+    renderProfileView();
+    applyPwaShortcutAction();
     try {
         if (localStorage.getItem(TOUR_DONE_KEY) !== "1") {
             setTimeout(() => {
@@ -5390,3 +5706,362 @@ init().then(() => {
         }
     } catch {}
 });
+
+// --- TAB CÁ NHÂN & CÀI ĐẶT APP (PROFILE HUB + BACKUP/RESTORE JSON) ---
+var profileUiReady = false;
+const profileAvatar = document.getElementById("profileAvatar");
+const profileDisplayName = document.getElementById("profileDisplayName");
+const profileRoleBadge = document.getElementById("profileRoleBadge");
+const profileSubText = document.getElementById("profileSubText");
+const profileXpStat = document.getElementById("profileXpStat");
+const profileLevelSub = document.getElementById("profileLevelSub");
+const profileStreakStat = document.getElementById("profileStreakStat");
+const profileTodaySub = document.getElementById("profileTodaySub");
+const profileMasteredStat = document.getElementById("profileMasteredStat");
+const profileDueSub = document.getElementById("profileDueSub");
+const profileLeaderboardBtn = document.getElementById("profileLeaderboardBtn");
+const profileAdminBtn = document.getElementById("profileAdminBtn");
+const profileLoginBtn = document.getElementById("profileLoginBtn");
+const profileLogoutBtn = document.getElementById("profileLogoutBtn");
+const profileGoalText = document.getElementById("profileGoalText");
+const profileGoalPct = document.getElementById("profileGoalPct");
+const profileGoalBar = document.getElementById("profileGoalBar");
+const dailyGoalBtns = document.getElementById("dailyGoalBtns");
+const profileThemeBtn = document.getElementById("profileThemeBtn");
+const profileThemeLabel = document.getElementById("profileThemeLabel");
+const profileThemePill = document.getElementById("profileThemePill");
+const profileAccentBtn = document.getElementById("profileAccentBtn");
+const profileAccentLabel = document.getElementById("profileAccentLabel");
+const profileAccentPill = document.getElementById("profileAccentPill");
+const profileHapticsToggle = document.getElementById("profileHapticsToggle");
+const profileReminderBtn = document.getElementById("profileReminderBtn");
+const profileReminderSub = document.getElementById("profileReminderSub");
+const profileReminderPill = document.getElementById("profileReminderPill");
+const profileAddWordBtn = document.getElementById("profileAddWordBtn");
+const profileDictBtn = document.getElementById("profileDictBtn");
+const exportBackupBtn = document.getElementById("exportBackupBtn");
+const importBackupBtn = document.getElementById("importBackupBtn");
+const importBackupInput = document.getElementById("importBackupInput");
+const profileInstallBtn = document.getElementById("profileInstallBtn");
+const profileFeedbackBtn = document.getElementById("profileFeedbackBtn");
+const profileHelpBtn = document.getElementById("profileHelpBtn");
+profileUiReady = true;
+
+function updateProfileSettingsUI() {
+    if (!profileUiReady) return;
+    const isDark = document.documentElement.getAttribute("data-theme") === "dark";
+    if (profileThemeLabel) profileThemeLabel.textContent = isDark ? "Đang dùng: Chế độ Tối" : "Đang dùng: Chế độ Sáng";
+    if (profileThemePill) profileThemePill.textContent = isDark ? "🌙 Tối" : "☀️ Sáng";
+
+    const isUk = currentAccent === "uk";
+    if (profileAccentLabel) profileAccentLabel.textContent = isUk ? "Anh - Anh (UK)" : "Anh - Mỹ (US)";
+    if (profileAccentPill) profileAccentPill.textContent = isUk ? "🇬🇧 UK" : "🇺🇸 US";
+
+    if (profileHapticsToggle) profileHapticsToggle.checked = hapticsEnabled;
+
+    if (window.TOEICNative && typeof window.TOEICNative.getReminderConfig === "function") {
+        const cfg = window.TOEICNative.getReminderConfig();
+        const timeStr = `${String(cfg.hour).padStart(2, "0")}:${String(cfg.minute).padStart(2, "0")}`;
+        if (profileReminderPill) {
+            profileReminderPill.textContent = cfg.enabled ? "Đang bật" : "Tắt";
+            profileReminderPill.classList.toggle("is-on", cfg.enabled);
+        }
+        if (profileReminderSub) {
+            profileReminderSub.textContent = cfg.enabled
+                ? `Đã bật lúc ${timeStr} hằng ngày`
+                : "Chưa bật · Giữ chuỗi streak không bị đứt";
+        }
+    }
+
+    if (dailyGoalBtns) {
+        dailyGoalBtns.querySelectorAll(".goal-pill").forEach((btn) => {
+            btn.classList.toggle("active", Number(btn.dataset.goal) === dailyGoal);
+        });
+    }
+}
+
+function renderProfileView() {
+    if (!profileUiReady) return;
+    const isLoggedIn = Boolean(currentUser);
+    const isAdmin = Boolean(currentUser && currentUser.role === "admin");
+    const displayName = isLoggedIn ? (currentUser.display_name || currentUser.username) : "Chế độ Khách";
+
+    if (profileAvatar) profileAvatar.textContent = displayName.charAt(0).toUpperCase();
+    if (profileDisplayName) profileDisplayName.textContent = displayName;
+    if (profileRoleBadge) {
+        profileRoleBadge.textContent = isAdmin ? "Admin" : isLoggedIn ? "User" : "Khách";
+        profileRoleBadge.classList.toggle("is-admin", isAdmin);
+    }
+    if (profileSubText) {
+        profileSubText.textContent = isLoggedIn
+            ? `@${currentUser.username} · Đồng bộ đa thiết bị đang bật ☁️`
+            : "Đăng nhập để đồng bộ tiến độ giữa điện thoại & máy tính";
+    }
+
+    if (profileAdminBtn) profileAdminBtn.classList.toggle("hidden", !isAdmin);
+    if (profileLoginBtn) profileLoginBtn.classList.toggle("hidden", isLoggedIn || dbMode !== "postgresql");
+    if (profileLogoutBtn) profileLogoutBtn.classList.toggle("hidden", !isLoggedIn);
+
+    const lvl = getLevelInfo(userXp);
+    if (profileXpStat) profileXpStat.textContent = `${userXp} XP`;
+    if (profileLevelSub) profileLevelSub.textContent = `Lv.${lvl.level} · ${lvl.title}`;
+
+    const todayDone = Number(streakData.todayCount) || 0;
+    const goalPct = Math.min(100, Math.round((todayDone / dailyGoal) * 100));
+    if (profileStreakStat) profileStreakStat.textContent = `🔥 ${streakData.streak} ngày`;
+    if (profileTodaySub) profileTodaySub.textContent = `Hôm nay: ${todayDone}/${dailyGoal} từ`;
+    if (profileGoalText) {
+        profileGoalText.textContent =
+            todayDone >= dailyGoal
+                ? `Tuyệt vời! Bạn đã đạt mục tiêu ${todayDone}/${dailyGoal} từ hôm nay 🎉`
+                : `Hôm nay: ${todayDone} / ${dailyGoal} từ (còn ${dailyGoal - todayDone} từ)`;
+    }
+    if (profileGoalPct) profileGoalPct.textContent = `${goalPct}%`;
+    if (profileGoalBar) profileGoalBar.style.width = `${goalPct}%`;
+
+    const masteredCountVal = Object.values(progress).filter((r) => r === "easy").length;
+    const dueCountVal = getDueSrsWords().length;
+    if (profileMasteredStat) profileMasteredStat.textContent = `${masteredCountVal}/${allVocab.length || 0}`;
+    if (profileDueSub) {
+        profileDueSub.textContent = dueCountVal > 0 ? `${dueCountVal} từ đến hạn ôn` : "Không có từ quá hạn";
+    }
+
+    updateProfileSettingsUI();
+}
+
+if (dailyGoalBtns) {
+    dailyGoalBtns.querySelectorAll(".goal-pill").forEach((btn) => {
+        btn.addEventListener("click", () => {
+            const nextGoal = Number(btn.dataset.goal);
+            if (!VALID_DAILY_GOALS.includes(nextGoal)) return;
+            dailyGoal = nextGoal;
+            try {
+                localStorage.setItem(DAILY_GOAL_KEY, String(dailyGoal));
+            } catch {}
+            hapticFeedback(12, "light");
+            updateStreakBadge();
+            renderProfileView();
+            showToast(`Đã đặt mục tiêu ${dailyGoal} từ mỗi ngày`);
+        });
+    });
+}
+
+if (profileThemeBtn) {
+    profileThemeBtn.addEventListener("click", () => {
+        const current = document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light";
+        applyTheme(current === "dark" ? "light" : "dark");
+        hapticFeedback(10, "light");
+    });
+}
+
+if (profileAccentBtn) {
+    profileAccentBtn.addEventListener("click", () => {
+        currentAccent = currentAccent === "us" ? "uk" : "us";
+        try {
+            localStorage.setItem(ACCENT_KEY, currentAccent);
+        } catch {}
+        updateAccentButtonUI();
+        hapticFeedback(10, "light");
+        showToast(currentAccent === "uk" ? "Đã chọn giọng Anh-Anh (UK)" : "Đã chọn giọng Anh-Mỹ (US)");
+    });
+}
+
+if (profileHapticsToggle) {
+    profileHapticsToggle.addEventListener("change", () => {
+        hapticsEnabled = Boolean(profileHapticsToggle.checked);
+        try {
+            localStorage.setItem(HAPTICS_KEY, hapticsEnabled ? "1" : "0");
+        } catch {}
+        if (hapticsEnabled) hapticFeedback(15, "medium");
+        showToast(hapticsEnabled ? "Đã bật rung phản hồi (Haptics)" : "Đã tắt rung phản hồi");
+    });
+}
+
+if (profileReminderBtn) {
+    profileReminderBtn.addEventListener("click", async () => {
+        if (!window.TOEICNative || typeof window.TOEICNative.setDailyReminder !== "function") {
+            showToast("Tính năng nhắc học sẵn sàng trên bản App điện thoại!");
+            return;
+        }
+        const cfg = window.TOEICNative.getReminderConfig();
+        const nextEnabled = !cfg.enabled;
+        const result = await window.TOEICNative.setDailyReminder(nextEnabled, 20, 0);
+        updateProfileSettingsUI();
+        showToast(result.message || (nextEnabled ? "Đã bật nhắc học" : "Đã tắt nhắc học"));
+    });
+}
+
+if (profileLeaderboardBtn) {
+    profileLeaderboardBtn.addEventListener("click", () => openLeaderboardModal());
+}
+if (profileAddWordBtn) {
+    profileAddWordBtn.addEventListener("click", () => openAddWordModal());
+}
+if (profileDictBtn) {
+    profileDictBtn.addEventListener("click", () => openQuickDictModal("search"));
+}
+if (profileFeedbackBtn) {
+    profileFeedbackBtn.addEventListener("click", () => openFeedbackModal());
+}
+if (profileHelpBtn) {
+    profileHelpBtn.addEventListener("click", () => openHelpModal());
+}
+if (profileLogoutBtn && logoutBtn) {
+    profileLogoutBtn.addEventListener("click", () => logoutBtn.click());
+}
+if (profileInstallBtn) {
+    profileInstallBtn.addEventListener("click", () => {
+        const nativeInstallBtn = document.getElementById("installAppBtn");
+        if (nativeInstallBtn) {
+            nativeInstallBtn.click();
+        } else {
+            showToast("Mở menu trình duyệt → Thêm vào Màn hình chính để cài App!");
+        }
+    });
+}
+
+if (exportBackupBtn) {
+    exportBackupBtn.addEventListener("click", () => {
+        try {
+            const payload = {
+                app: "toeic-master",
+                version: 1,
+                exportedAt: new Date().toISOString(),
+                data: {
+                    progress,
+                    srs_schedule: srsSchedule,
+                    wrong_words: wrongWords,
+                    starred_ids: [...starredIds],
+                    skipped_ids: [...skippedIds],
+                    notes: wordNotes,
+                    daily_log: dailyLog,
+                    streak: streakData,
+                    xp: userXp,
+                    blitz_best: blitzBest,
+                    daily_goal: dailyGoal
+                }
+            };
+            const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = `toeic-master-backup-${getLocalDateStr()}.json`;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+            hapticFeedback(15, "success");
+            showToast("Đã tải file sao lưu tiến độ học!");
+        } catch {
+            showToast("Không thể xuất file sao lưu");
+        }
+    });
+}
+
+if (importBackupBtn && importBackupInput) {
+    importBackupBtn.addEventListener("click", () => {
+        importBackupInput.value = "";
+        importBackupInput.click();
+    });
+
+    importBackupInput.addEventListener("change", async () => {
+        const file = importBackupInput.files && importBackupInput.files[0];
+        if (!file) return;
+        if (file.size > 2 * 1024 * 1024) {
+            showToast("File sao lưu vượt quá 2MB.");
+            return;
+        }
+        try {
+            const text = await file.text();
+            const parsed = JSON.parse(text);
+            const data = parsed && parsed.app === "toeic-master" && parsed.data && typeof parsed.data === "object"
+                ? parsed.data
+                : null;
+            if (!data) {
+                showToast("File JSON không đúng định dạng backup TOEIC Master.");
+                return;
+            }
+
+            if (data.progress && typeof data.progress === "object" && !Array.isArray(data.progress)) {
+                Object.entries(data.progress).forEach(([idStr, rate]) => {
+                    const id = Number(idStr);
+                    if (vocabById.has(id) && (rate === "forget" || rate === "hard" || rate === "easy")) {
+                        progress[id] = rate;
+                    }
+                });
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(progress));
+            }
+            if (data.srs_schedule && typeof data.srs_schedule === "object" && !Array.isArray(data.srs_schedule)) {
+                Object.entries(data.srs_schedule).forEach(([idStr, entry]) => {
+                    const id = Number(idStr);
+                    const norm = normalizeSrsEntry(entry);
+                    if (vocabById.has(id) && norm) srsSchedule[id] = norm;
+                });
+                saveSrsSchedule();
+            }
+            if (data.wrong_words && typeof data.wrong_words === "object" && !Array.isArray(data.wrong_words)) {
+                Object.entries(data.wrong_words).forEach(([idStr, entry]) => {
+                    const id = Number(idStr);
+                    if (vocabById.has(id) && entry && typeof entry === "object") {
+                        wrongWords[id] = {
+                            id,
+                            wrongCount: Math.max(1, Math.round(Number(entry.wrongCount) || 1)),
+                            addedAt: Math.max(0, Number(entry.addedAt) || Date.now())
+                        };
+                    }
+                });
+                saveWrongWords();
+            }
+            if (Array.isArray(data.starred_ids)) {
+                data.starred_ids.forEach((v) => {
+                    const id = Number(v);
+                    if (vocabById.has(id)) starredIds.add(id);
+                });
+                saveStarredIds();
+            }
+            if (Array.isArray(data.skipped_ids)) {
+                data.skipped_ids.forEach((v) => {
+                    const id = Number(v);
+                    if (vocabById.has(id)) skippedIds.add(id);
+                });
+                saveSkippedIds();
+            }
+            if (data.notes && typeof data.notes === "object" && !Array.isArray(data.notes)) {
+                Object.entries(data.notes).forEach(([idStr, noteVal]) => {
+                    const id = Number(idStr);
+                    if (vocabById.has(id) && typeof noteVal === "string" && noteVal.trim()) {
+                        wordNotes[id] = noteVal.slice(0, 300);
+                    }
+                });
+                saveWordNotes();
+            }
+            if (data.daily_log && typeof data.daily_log === "object" && !Array.isArray(data.daily_log)) {
+                Object.entries(data.daily_log).forEach(([k, val]) => {
+                    if (/^\d{4}-\d{2}-\d{2}$/.test(k)) {
+                        const n = Math.max(0, Math.round(Number(val) || 0));
+                        if (n > 0) dailyLog[k] = Math.max(Number(dailyLog[k]) || 0, n);
+                    }
+                });
+                localStorage.setItem(DAILY_LOG_KEY, JSON.stringify(dailyLog));
+            }
+            if (VALID_DAILY_GOALS.includes(Number(data.daily_goal))) {
+                dailyGoal = Number(data.daily_goal);
+                localStorage.setItem(DAILY_GOAL_KEY, String(dailyGoal));
+            }
+
+            updateAllBandStats();
+            updateWrongBadges();
+            updateSkippedBadge();
+            updateStarredBadge();
+            updateStreakBadge();
+            updateSrsDueBanner();
+            renderStudyHeatmap();
+            renderProfileView();
+            scheduleCloudSync();
+            hapticFeedback([20, 40, 20], "success");
+            showToast("Khôi phục dữ liệu học tập thành công!");
+        } catch {
+            showToast("Không đọc được file sao lưu JSON.");
+        }
+    });
+}

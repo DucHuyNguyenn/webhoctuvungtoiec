@@ -1,14 +1,47 @@
 {
+    "id": "./index.html",
     "name": "TOEIC Master 500-900",
     "short_name": "TOEIC Master",
-    "description": "Học 1.120+ từ vựng TOEIC 500–900 với Flashcard, Bài Test, Nghe & Gõ từ US/UK và Lịch sử phiên học",
+    "description": "Học 2.120+ từ vựng TOEIC 500–900 với Flashcard SM-2, 5 chế độ Test, Podcast US/UK và đồng bộ đám mây",
     "start_url": "./index.html",
     "scope": "./",
     "display": "standalone",
+    "display_override": ["standalone", "minimal-ui"],
     "orientation": "portrait-primary",
     "background_color": "#0b1120",
     "theme_color": "#4f46e5",
+    "lang": "vi",
     "categories": ["education", "productivity"],
+    "shortcuts": [
+        {
+            "name": "Ôn từ đến hạn (SM-2)",
+            "short_name": "Ôn ngay",
+            "description": "Mở ngay danh sách từ đến hạn ôn tập hôm nay",
+            "url": "./index.html?action=srs_due",
+            "icons": [{ "src": "./assets/icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+        },
+        {
+            "name": "Quiz tốc độ 60 giây",
+            "short_name": "Blitz 60s",
+            "description": "Vào thẳng chế độ kiểm tra tốc độ 60 giây",
+            "url": "./index.html?action=blitz",
+            "icons": [{ "src": "./assets/icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+        },
+        {
+            "name": "Nghe Podcast từ vựng",
+            "short_name": "Podcast",
+            "description": "Mở trình nghe thụ động US/UK liên tục",
+            "url": "./index.html?action=podcast",
+            "icons": [{ "src": "./assets/icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+        },
+        {
+            "name": "Sổ từ làm sai",
+            "short_name": "Từ sai",
+            "description": "Ôn lại các từ bạn từng làm sai",
+            "url": "./index.html?action=wrong",
+            "icons": [{ "src": "./assets/icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+        }
+    ],
     "icons": [
         {
             "src": "./assets/icons/icon-192.png",

@@ -1,6 +1,6 @@
 # TOEIC Master — Flashcard, Quiz & Admin Portal (500–900)
 
-Ứng dụng học **1.120+ từ vựng TOEIC (500–900)** full-stack với **PostgreSQL (Local & Neon on Vercel)**, phát âm **US/UK MP3**, chế độ **Nghe & Gõ từ (Dictation)**, **Lịch sử phiên học không trùng lặp**, **Phân quyền Admin/User**, **Admin Portal độc lập**, **Hộp thư Góp ý** và hỗ trợ cài thành **App điện thoại Android & iOS (PWA / Capacitor)**.
+Ứng dụng học **2.120+ từ vựng TOEIC (500–900)** full-stack với **PostgreSQL (Local & Neon on Vercel)**, phát âm **US/UK MP3**, chế độ **Nghe & Gõ từ (Dictation)**, **Lịch sử phiên học không trùng lặp**, **Phân quyền Admin/User**, **Admin Portal độc lập**, **Hộp thư Góp ý** và hỗ trợ cài thành **App điện thoại Android & iOS (PWA / Capacitor)**.
 
 ## Tính năng chính
 
@@ -30,7 +30,7 @@ webhoctuvungtoiec/
 │   ├── js/                  # app.js, login.js, admin.js, pwa-install.js
 │   └── icons/               # icon.svg, icon-192.png, icon-512.png, apple-touch-icon.png
 ├── data/
-│   └── vocab.json           # Bộ dữ liệu gốc 1.120 từ TOEIC
+│   └── vocab.json           # Bộ dữ liệu gốc 2.120 từ TOEIC
 ├── api/                     # Vercel Serverless Functions (dùng chung với server local)
 │   ├── _db.js, _auth.js
 │   ├── auth.js, vocab.js, sessions.js, presence.js, admin.js, feedback.js, tts.js, health.js
@@ -48,7 +48,7 @@ webhoctuvungtoiec/
 ```bash
 npm install
 cp .env.example .env         # Điền mật khẩu PostgreSQL vào DATABASE_URL
-npm run db:init              # Tạo DB, bảng & seed 1.120 từ
+npm run db:init              # Tạo DB, bảng & seed 2.120 từ
 npm start                    # Chạy tại http://localhost:3000
 ```
 
@@ -56,4 +56,4 @@ npm start                    # Chạy tại http://localhost:3000
 
 1. Import repo vào [vercel.com/new](https://vercel.com/new).
 2. Trong tab **Storage** → tạo **Neon Postgres** miễn phí và nối vào project.
-3. Deploy — API sẽ tự khởi tạo toàn bộ bảng, tài khoản Admin mặc định và 1.120 từ ở lần truy cập đầu tiên.
+3. Deploy — API sẽ tự khởi tạo toàn bộ bảng, tài khoản Admin mặc định (khi cấu hình `ADMIN_USERNAME` & `ADMIN_PASSWORD`) và 2.120 từ ở lần truy cập đầu tiên.

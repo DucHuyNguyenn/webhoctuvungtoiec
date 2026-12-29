@@ -61,7 +61,7 @@ async function ensureDatabaseReady() {
 
     if (!initPromise) {
         initPromise = (async () => {
-            // Fast-path: bỏ qua chạy DDL mỗi lần cold start nếu cả 6 bảng đã tồn tại
+            // Fast-path: bỏ qua chạy DDL mỗi lần cold start nếu cả 7 bảng đã tồn tại
             const check = await db.query(`
                 SELECT
                     to_regclass('public.vocab') AS v,
@@ -69,10 +69,11 @@ async function ensureDatabaseReady() {
                     to_regclass('public.study_sessions') AS s,
                     to_regclass('public.user_presence') AS p,
                     to_regclass('public.feedback') AS f,
-                    to_regclass('public.user_learning_state') AS uls
+                    to_regclass('public.user_learning_state') AS uls,
+                    to_regclass('public.app_meta') AS meta
             `);
             const c = check.rows[0] || {};
-            const allTablesExist = Boolean(c.v && c.u && c.s && c.p && c.f && c.uls);
+            const allTablesExist = Boolean(c.v && c.u && c.s && c.p && c.f && c.uls && c.meta);
 
             if (!allTablesExist) {
                 const schemaPath = path.join(__dirname, "..", "database", "schema.sql");
@@ -108,10 +109,23 @@ async function ensureDatabaseReady() {
             const counts = await db.query(`
                 SELECT
                     (SELECT COUNT(*)::int FROM vocab) AS vocab_count,
-                    (SELECT COUNT(*)::int FROM users WHERE role = 'admin') AS admin_count
+                    (SELECT COUNT(*)::int FROM users WHERE role = 'admin') AS admin_count,
+                    (SELECT value FROM app_meta WHERE key = 'vocab_seed_count' LIMIT 1) AS vocab_seed_count
             `);
-            if (counts.rows[0].vocab_count < 2120) {
+            const vocabCount = counts.rows[0].vocab_count || 0;
+            const bundledCount = getBundledVocabCount();
+            const recordedSeedCount = Number(counts.rows[0].vocab_seed_count || 0);
+
+            if (vocabCount === 0 || (bundledCount > 0 && recordedSeedCount !== bundledCount)) {
                 await seedFromVocabJson(db);
+                if (bundledCount > 0) {
+                    await db.query(
+                        `INSERT INTO app_meta (key, value, updated_at)
+                         VALUES ('vocab_seed_count', $1, NOW())
+                         ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value, updated_at = NOW()`,
+                        [String(bundledCount)]
+                    );
+                }
             }
             const missingRes = await db.query(`
                 SELECT COUNT(*)::int AS missing
@@ -134,9 +148,27 @@ async function ensureDatabaseReady() {
     return db;
 }
 
+function getBundledVocabCount() {
+    const vocabPath = path.join(__dirname, "..", "data", "vocab.json");
+    if (!fs.existsSync(vocabPath)) return 0;
+    try {
+        const items = JSON.parse(fs.readFileSync(vocabPath, "utf8"));
+        return Array.isArray(items) ? items.length : 0;
+    } catch {
+        return 0;
+    }
+}
+
 async function ensureDefaultAdmin(db) {
-    const adminUsername = (process.env.ADMIN_USERNAME || "adminhuydeptrai").trim();
-    const adminPassword = (process.env.ADMIN_PASSWORD || "Huy2110*").trim();
+    const adminUsername = (process.env.ADMIN_USERNAME || "").trim();
+    const adminPassword = (process.env.ADMIN_PASSWORD || "").trim();
+
+    if (!adminUsername || !adminPassword) {
+        console.warn(
+            "[auth] Chưa có tài khoản Admin và chưa thiết lập ADMIN_USERNAME / ADMIN_PASSWORD trong biến môi trường — bỏ qua tự tạo Admin mặc định."
+        );
+        return;
+    }
 
     const existing = await db.query(
         "SELECT id, role FROM users WHERE LOWER(username) = LOWER($1) LIMIT 1",
@@ -153,7 +185,7 @@ async function ensureDefaultAdmin(db) {
         `INSERT INTO users (username, display_name, email, password_hash, role)
          VALUES ($1, $2, NULL, $3, 'admin')
          ON CONFLICT (LOWER(username)) DO UPDATE SET role = 'admin'`,
-        [adminUsername, "Admin Huy", hashPassword(adminPassword)]
+        [adminUsername, "Admin", hashPassword(adminPassword)]
     );
 }
 

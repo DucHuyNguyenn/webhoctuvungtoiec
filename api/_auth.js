@@ -1,11 +1,17 @@
 const crypto = require("crypto");
 
+let warnedMissingAuthSecret = false;
+
 function getAuthSecret() {
-    const raw =
-        process.env.AUTH_SECRET ||
-        process.env.DATABASE_URL ||
-        process.env.POSTGRES_URL ||
-        "toeic-master-local-dev-secret-v1";
+    if (process.env.AUTH_SECRET && process.env.AUTH_SECRET.trim()) {
+        return crypto.createHash("sha256").update(`toeic-auth:${process.env.AUTH_SECRET.trim()}`).digest("hex");
+    }
+    const fallback = process.env.DATABASE_URL || process.env.POSTGRES_URL || "";
+    if (!warnedMissingAuthSecret) {
+        warnedMissingAuthSecret = true;
+        console.warn("[auth] Chưa cấu hình AUTH_SECRET — hãy đặt AUTH_SECRET ngẫu nhiên mạnh trong biến môi trường.");
+    }
+    const raw = fallback || "toeic-master-local-dev-secret-v1";
     return crypto.createHash("sha256").update(`toeic-auth:${raw}`).digest("hex");
 }
 

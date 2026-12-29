@@ -17,8 +17,8 @@
     <link rel="icon" type="image/svg+xml" href="assets/icons/icon.svg" />
     <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png" />
     <link rel="manifest" href="manifest.json" />
-    <link rel="stylesheet" href="assets/css/style.css?v=25" />
-    <link rel="stylesheet" href="assets/css/pages.css" />
+    <link rel="stylesheet" href="assets/css/style.css?v=27" />
+    <link rel="stylesheet" href="assets/css/pages.css?v=27" />
 </head>
 
 <body>
@@ -43,7 +43,7 @@
                         <div class="brand-text">
                             <h1>TOEIC Master</h1>
                             <div class="brand-sub-row">
-                                <span class="brand-sub">2.100+ từ vựng 500 – 900</span>
+                                <span class="brand-sub">2.120+ từ vựng 500 – 900</span>
                                 <span class="db-badge" id="dbStatusBadge" title="Nguồn dữ liệu hiện tại">Đang kết nối...</span>
                                 <span class="cloud-sync-pill hidden" id="cloudSyncPill" title="Trạng thái đồng bộ tiến độ đa thiết bị">☁️ Đã đồng bộ</span>
                             </div>
@@ -183,6 +183,14 @@
                     </svg>
                     <span>Lịch sử</span>
                     <span class="tab-badge history-badge hidden" id="historyTabBadge">0</span>
+                </button>
+                <button class="tab-btn" id="tabProfile" role="tab" aria-selected="false">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                        stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+                        <circle cx="12" cy="7" r="4" />
+                    </svg>
+                    <span>Cá nhân</span>
                 </button>
             </div>
         </nav>
@@ -620,6 +628,201 @@
                     <p>Khi bạn bắt đầu học hoặc đổi bộ 40 từ mới, hệ thống sẽ tự động lưu lại vào lịch sử tại đây.</p>
                 </div>
             </section>
+
+            <!-- TAB CÁ NHÂN & CÀI ĐẶT APP (MOBILE-FIRST HUB) -->
+            <section id="profileView" class="view-section hidden">
+                <div class="profile-hero-card">
+                    <div class="profile-hero-top">
+                        <div class="profile-avatar-lg" id="profileAvatar">K</div>
+                        <div class="profile-hero-info">
+                            <div class="profile-name-row">
+                                <h2 id="profileDisplayName">Chế độ Khách</h2>
+                                <span class="user-role-tag" id="profileRoleBadge">Khách</span>
+                            </div>
+                            <p class="profile-sub" id="profileSubText">Đăng nhập để đồng bộ tiến độ giữa điện thoại & máy tính</p>
+                        </div>
+                    </div>
+
+                    <div class="profile-stats-grid">
+                        <div class="profile-stat-box">
+                            <span class="profile-stat-lbl">Cấp độ & XP</span>
+                            <strong class="profile-stat-val" id="profileXpStat">0 XP</strong>
+                            <span class="profile-stat-sub" id="profileLevelSub">Lv.1 · Tân binh</span>
+                        </div>
+                        <div class="profile-stat-box">
+                            <span class="profile-stat-lbl">Chuỗi học</span>
+                            <strong class="profile-stat-val" id="profileStreakStat">🔥 0 ngày</strong>
+                            <span class="profile-stat-sub" id="profileTodaySub">Hôm nay: 0/20 từ</span>
+                        </div>
+                        <div class="profile-stat-box">
+                            <span class="profile-stat-lbl">Đã thuộc</span>
+                            <strong class="profile-stat-val" id="profileMasteredStat">0</strong>
+                            <span class="profile-stat-sub" id="profileDueSub">0 từ đến hạn ôn</span>
+                        </div>
+                    </div>
+
+                    <div class="profile-hero-actions">
+                        <button class="btn-primary btn-sm" id="profileLeaderboardBtn" type="button">🏆 Bảng xếp hạng</button>
+                        <a class="btn-secondary btn-sm hidden" id="profileAdminBtn" href="admin.html">Trang Admin ↗</a>
+                        <a class="btn-secondary btn-sm" id="profileLoginBtn" href="login.html">Đăng nhập / Đăng ký</a>
+                        <button class="btn-danger-ghost btn-sm hidden" id="profileLogoutBtn" type="button">Đăng xuất</button>
+                    </div>
+                </div>
+
+                <!-- MỤC TIÊU HỌC MỖI NGÀY -->
+                <div class="profile-card">
+                    <div class="profile-card-head">
+                        <div>
+                            <h3>🎯 Mục tiêu học mỗi ngày</h3>
+                            <p class="profile-card-sub" id="profileGoalText">Hôm nay: 0 / 20 từ</p>
+                        </div>
+                        <span class="history-pill is-mastered" id="profileGoalPct">0%</span>
+                    </div>
+                    <div class="progress-track" aria-hidden="true">
+                        <div class="progress-fill" id="profileGoalBar"></div>
+                    </div>
+                    <div class="goal-pills" id="dailyGoalBtns" role="group" aria-label="Chọn mục tiêu số từ mỗi ngày">
+                        <button class="goal-pill" data-goal="10" type="button">10 từ</button>
+                        <button class="goal-pill active" data-goal="20" type="button">20 từ</button>
+                        <button class="goal-pill" data-goal="30" type="button">30 từ</button>
+                        <button class="goal-pill" data-goal="50" type="button">50 từ</button>
+                    </div>
+                </div>
+
+                <!-- CÀI ĐẶT ỨNG DỤNG -->
+                <div class="profile-card">
+                    <h3>⚙️ Cài đặt ứng dụng</h3>
+                    <div class="profile-menu-list">
+                        <button class="profile-menu-item" id="profileThemeBtn" type="button">
+                            <div class="profile-menu-left">
+                                <span class="profile-menu-icon" aria-hidden="true">🌓</span>
+                                <div>
+                                    <strong>Giao diện Sáng / Tối</strong>
+                                    <span id="profileThemeLabel">Đang dùng: Sáng</span>
+                                </div>
+                            </div>
+                            <span class="profile-menu-pill" id="profileThemePill">Đổi</span>
+                        </button>
+
+                        <button class="profile-menu-item" id="profileAccentBtn" type="button">
+                            <div class="profile-menu-left">
+                                <span class="profile-menu-icon" aria-hidden="true">🔊</span>
+                                <div>
+                                    <strong>Giọng phát âm mặc định</strong>
+                                    <span id="profileAccentLabel">Anh - Mỹ (US)</span>
+                                </div>
+                            </div>
+                            <span class="profile-menu-pill" id="profileAccentPill">🇺🇸 US</span>
+                        </button>
+
+                        <label class="profile-menu-item profile-toggle-row">
+                            <div class="profile-menu-left">
+                                <span class="profile-menu-icon" aria-hidden="true">📳</span>
+                                <div>
+                                    <strong>Rung phản hồi (Haptics)</strong>
+                                    <span>Rung nhẹ khi lật thẻ, đánh giá & làm Quiz</span>
+                                </div>
+                            </div>
+                            <input type="checkbox" class="app-switch" id="profileHapticsToggle" checked />
+                        </label>
+
+                        <button class="profile-menu-item" id="profileReminderBtn" type="button">
+                            <div class="profile-menu-left">
+                                <span class="profile-menu-icon" aria-hidden="true">🔔</span>
+                                <div>
+                                    <strong>Nhắc ôn tập mỗi ngày (20:00)</strong>
+                                    <span id="profileReminderSub">Chưa bật · Giữ chuỗi streak không bị đứt</span>
+                                </div>
+                            </div>
+                            <span class="profile-menu-pill" id="profileReminderPill">Tắt</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- CÔNG CỤ & DỮ LIỆU CÁ NHÂN -->
+                <div class="profile-card">
+                    <h3>🧰 Công cụ & Dữ liệu</h3>
+                    <div class="profile-menu-list">
+                        <button class="profile-menu-item" id="profileAddWordBtn" type="button">
+                            <div class="profile-menu-left">
+                                <span class="profile-menu-icon" aria-hidden="true">➕</span>
+                                <div>
+                                    <strong>Thêm từ vựng mới</strong>
+                                    <span>Đóng góp từ TOEIC mới vào kho dữ liệu</span>
+                                </div>
+                            </div>
+                            <span class="profile-menu-chevron" aria-hidden="true">›</span>
+                        </button>
+
+                        <button class="profile-menu-item" id="profileDictBtn" type="button">
+                            <div class="profile-menu-left">
+                                <span class="profile-menu-icon" aria-hidden="true">🔍</span>
+                                <div>
+                                    <strong>Tra từ nhanh · Gắn sao · Đã bỏ qua</strong>
+                                    <span>Tìm kiếm trong 2.120+ từ TOEIC</span>
+                                </div>
+                            </div>
+                            <span class="profile-menu-chevron" aria-hidden="true">›</span>
+                        </button>
+
+                        <button class="profile-menu-item" id="exportBackupBtn" type="button">
+                            <div class="profile-menu-left">
+                                <span class="profile-menu-icon" aria-hidden="true">📤</span>
+                                <div>
+                                    <strong>Sao lưu tiến độ (File JSON)</strong>
+                                    <span>Tải bản backup SRS, Sổ từ sai, Ghi chú, Streak</span>
+                                </div>
+                            </div>
+                            <span class="profile-menu-chevron" aria-hidden="true">›</span>
+                        </button>
+
+                        <button class="profile-menu-item" id="importBackupBtn" type="button">
+                            <div class="profile-menu-left">
+                                <span class="profile-menu-icon" aria-hidden="true">📥</span>
+                                <div>
+                                    <strong>Khôi phục tiến độ (Import JSON)</strong>
+                                    <span>Nạp lại dữ liệu từ file backup đã lưu</span>
+                                </div>
+                            </div>
+                            <span class="profile-menu-chevron" aria-hidden="true">›</span>
+                        </button>
+                        <input type="file" id="importBackupInput" accept="application/json,.json" class="hidden" />
+
+                        <button class="profile-menu-item" id="profileInstallBtn" type="button">
+                            <div class="profile-menu-left">
+                                <span class="profile-menu-icon" aria-hidden="true">📲</span>
+                                <div>
+                                    <strong>Cài App lên màn hình chính</strong>
+                                    <span>Hướng dẫn cài đặt nhanh cho Android & iOS</span>
+                                </div>
+                            </div>
+                            <span class="profile-menu-chevron" aria-hidden="true">›</span>
+                        </button>
+
+                        <button class="profile-menu-item" id="profileFeedbackBtn" type="button">
+                            <div class="profile-menu-left">
+                                <span class="profile-menu-icon" aria-hidden="true">💬</span>
+                                <div>
+                                    <strong>Gửi góp ý cho Admin</strong>
+                                    <span>Báo lỗi, đề xuất tính năng hoặc góp ý từ vựng</span>
+                                </div>
+                            </div>
+                            <span class="profile-menu-chevron" aria-hidden="true">›</span>
+                        </button>
+
+                        <button class="profile-menu-item" id="profileHelpBtn" type="button">
+                            <div class="profile-menu-left">
+                                <span class="profile-menu-icon" aria-hidden="true">❓</span>
+                                <div>
+                                    <strong>Trợ giúp & Chạy lại hướng dẫn</strong>
+                                    <span>Xem 5 bước làm quen nhanh, phím tắt & liên hệ</span>
+                                </div>
+                            </div>
+                            <span class="profile-menu-chevron" aria-hidden="true">›</span>
+                        </button>
+                    </div>
+                </div>
+            </section>
         </main>
     </div>
 
@@ -976,8 +1179,9 @@
 
     <div class="toast hidden" id="toast" role="status" aria-live="polite"></div>
 
-    <script src="assets/js/app.js?v=25"></script>
-    <script src="assets/js/pwa-install.js"></script>
+    <script src="assets/js/native-bridge.js?v=27"></script>
+    <script src="assets/js/app.js?v=27"></script>
+    <script src="assets/js/pwa-install.js?v=27"></script>
 </body>
 
 </html>

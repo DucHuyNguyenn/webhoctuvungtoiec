@@ -13,17 +13,27 @@ Web đã đạt chuẩn PWA đầy đủ (icon PNG 192/512, `apple-touch-icon` 1
 ---
 
 ## Cách 2: Đóng gói file cài đặt Native `.apk` (Android) & `.ipa` (iOS) bằng Capacitor
-Dự án đã có sẵn file [capacitor.config.json](../capacitor.config.json) kết nối trực tiếp tới backend Vercel + Neon PostgreSQL (`https://webhoctuvungtoiecchomeomeo.vercel.app`).
+Dự án đã có sẵn:
+- [capacitor.config.json](../capacitor.config.json) trỏ `webDir` vào `www/` sạch và kết nối backend Vercel + Neon PostgreSQL (`https://webhoctuvungtoiecchomeomeo.vercel.app`).
+- Script `npm run mobile:build` ([scripts/build-www.js](../scripts/build-www.js)) chỉ đóng gói file frontend (`index.html`, `login.html`, `admin.html`, `assets/`, `data/vocab.json`) — tuyệt đối không lộ `api/`, `database/`, `.env`.
+- Cầu nối native [assets/js/native-bridge.js](../assets/js/native-bridge.js) tự động kích hoạt **Haptics**, **StatusBar**, **nút Back Android**, và **Local Notifications nhắc học hằng ngày** khi cài thêm các plugin Capacitor.
 
 ### Build Android (`.apk` / `.aab`) trên Windows/macOS:
 Yêu cầu: đã cài **Android Studio** & **JDK 17+**.
 ```bash
-npm install @capacitor/core @capacitor/cli @capacitor/android
+npm install @capacitor/core @capacitor/cli @capacitor/android @capacitor/app @capacitor/haptics @capacitor/status-bar @capacitor/local-notifications
+npm run mobile:build
 npx cap add android
 npx cap sync android
 npx cap open android
 ```
 Trong Android Studio → menu **Build → Build Bundle(s) / APK(s) → Build APK(s)** để xuất file `.apk` cài thẳng vào điện thoại Android hoặc đăng Google Play.
+
+Mỗi lần sửa code frontend sau đó, chỉ cần chạy:
+```bash
+npm run mobile:build
+npx cap sync android
+```
 
 ### Build iOS (`.ipa`) trên macOS:
 Yêu cầu: máy **Mac** đã cài **Xcode** & **CocoaPods** (iOS chỉ build được trên macOS).

@@ -1,15 +1,18 @@
-const CACHE_NAME = "toeic-pwa-v27";
+const CACHE_NAME = "toeic-pwa-v29";
+const TTS_CACHE_NAME = "toeic-tts-cache-v1";
+const MAX_TTS_ENTRIES = 400;
 const ASSETS = [
     "./",
     "./index.html",
     "./login.html",
     "./admin.html",
-    "./assets/css/style.css?v=25",
-    "./assets/css/pages.css",
-    "./assets/js/app.js?v=25",
-    "./assets/js/login.js",
-    "./assets/js/admin.js",
-    "./assets/js/pwa-install.js",
+    "./assets/css/style.css?v=27",
+    "./assets/css/pages.css?v=27",
+    "./assets/js/native-bridge.js?v=27",
+    "./assets/js/app.js?v=27",
+    "./assets/js/login.js?v=27",
+    "./assets/js/admin.js?v=27",
+    "./assets/js/pwa-install.js?v=27",
     "./assets/icons/icon.svg",
     "./assets/icons/icon-192.png",
     "./assets/icons/icon-512.png",
@@ -17,6 +20,17 @@ const ASSETS = [
     "./data/vocab.json",
     "./manifest.json"
 ];
+
+async function trimTtsCache() {
+    try {
+        const cache = await caches.open(TTS_CACHE_NAME);
+        const keys = await cache.keys();
+        if (keys.length > MAX_TTS_ENTRIES) {
+            const removeCount = keys.length - MAX_TTS_ENTRIES;
+            await Promise.all(keys.slice(0, removeCount).map((req) => cache.delete(req)));
+        }
+    } catch {}
+}
 
 self.addEventListener("install", (e) => {
     self.skipWaiting();
@@ -36,20 +50,42 @@ self.addEventListener("install", (e) => {
 self.addEventListener("activate", (e) => {
     e.waitUntil(
         caches.keys()
-            .then(keys => Promise.all(keys.filter(k => k !== CACHE_NAME).map(k => caches.delete(k))))
+            .then(keys =>
+                Promise.all(
+                    keys
+                        .filter(k => k !== CACHE_NAME && k !== TTS_CACHE_NAME)
+                        .map(k => caches.delete(k))
+                )
+            )
             .then(() => self.clients.claim())
     );
 });
 
 self.addEventListener("fetch", (e) => {
     const url = new URL(e.request.url);
+    const isSameOrigin = url.origin === self.location.origin;
 
-    // Không bao giờ cache các request API hoặc non-GET
+    // Cache riêng audio phát âm /api/tts để nghe được cả khi offline (giới hạn 400 file)
+    if (e.request.method === "GET" && isSameOrigin && url.pathname === "/api/tts") {
+        e.respondWith(
+            caches.open(TTS_CACHE_NAME).then(async (cache) => {
+                const cached = await cache.match(e.request);
+                if (cached) return cached;
+                const res = await fetch(e.request);
+                if (res && res.ok && (res.headers.get("content-type") || "").startsWith("audio/")) {
+                    cache.put(e.request, res.clone()).then(trimTtsCache).catch(() => {});
+                }
+                return res;
+            })
+        );
+        return;
+    }
+
+    // Không bao giờ cache các request API dữ liệu hoặc non-GET
     if (e.request.method !== "GET" || url.pathname.startsWith("/api/")) {
         return;
     }
 
-    const isSameOrigin = url.origin === self.location.origin;
     const req = isSameOrigin ? new Request(e.request, { cache: "no-cache" }) : e.request;
 
     e.respondWith(

@@ -114,3 +114,10 @@ CREATE TABLE IF NOT EXISTS user_learning_state (
     daily_log JSONB NOT NULL DEFAULT '{}'::jsonb,
     updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+
+-- Metadata hệ thống (ví dụ: theo dõi số lượng từ seed để không tự seed lại khi Admin xóa từ)
+CREATE TABLE IF NOT EXISTS app_meta (
+    key VARCHAR(80) PRIMARY KEY,
+    value TEXT NOT NULL,
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
