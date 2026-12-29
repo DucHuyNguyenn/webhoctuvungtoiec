@@ -110,7 +110,7 @@ async function ensureDatabaseReady() {
                     (SELECT COUNT(*)::int FROM vocab) AS vocab_count,
                     (SELECT COUNT(*)::int FROM users WHERE role = 'admin') AS admin_count
             `);
-            if (counts.rows[0].vocab_count === 0) {
+            if (counts.rows[0].vocab_count < 2120) {
                 await seedFromVocabJson(db);
             }
             const missingRes = await db.query(`
@@ -165,12 +165,22 @@ async function seedFromVocabJson(db) {
     const items = JSON.parse(raw);
     if (!Array.isArray(items) || items.length === 0) return 0;
 
+    const existingRes = await db.query("SELECT LOWER(word) AS w FROM vocab");
+    const existingSet = new Set(existingRes.rows.map((r) => String(r.w || "").trim().toLowerCase()));
+    const missingItems = items.filter((item) => {
+        const key = String(item && item.word ? item.word : "").trim().toLowerCase();
+        if (!key || existingSet.has(key)) return false;
+        existingSet.add(key);
+        return true;
+    });
+    if (missingItems.length === 0) return 0;
+
     const client = await db.connect();
     try {
         await client.query("BEGIN");
         const chunkSize = 200;
-        for (let i = 0; i < items.length; i += chunkSize) {
-            const chunk = items.slice(i, i + chunkSize);
+        for (let i = 0; i < missingItems.length; i += chunkSize) {
+            const chunk = missingItems.slice(i, i + chunkSize);
             const values = [];
             const placeholders = chunk.map((item, idx) => {
                 const base = idx * 8;
@@ -195,7 +205,7 @@ async function seedFromVocabJson(db) {
             );
         }
         await client.query("COMMIT");
-        return items.length;
+        return missingItems.length;
     } catch (err) {
         await client.query("ROLLBACK");
         throw err;
