@@ -17,8 +17,8 @@
     <link rel="icon" type="image/svg+xml" href="assets/icons/icon.svg" />
     <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png" />
     <link rel="manifest" href="manifest.json" />
-    <link rel="stylesheet" href="assets/css/style.css?v=27" />
-    <link rel="stylesheet" href="assets/css/pages.css?v=27" />
+    <link rel="stylesheet" href="assets/css/style.css?v=28" />
+    <link rel="stylesheet" href="assets/css/pages.css?v=28" />
 </head>
 
 <body>
@@ -43,7 +43,7 @@
                         <div class="brand-text">
                             <h1>TOEIC Master</h1>
                             <div class="brand-sub-row">
-                                <span class="brand-sub">2.120+ từ vựng 500 – 900</span>
+                                <span class="brand-sub">2.240+ từ vựng 500 – 900</span>
                                 <span class="db-badge" id="dbStatusBadge" title="Nguồn dữ liệu hiện tại">Đang kết nối...</span>
                                 <span class="cloud-sync-pill hidden" id="cloudSyncPill" title="Trạng thái đồng bộ tiến độ đa thiết bị">☁️ Đã đồng bộ</span>
                             </div>
@@ -374,7 +374,7 @@
                     <button class="study-tool-btn" id="autoPlayBtn" type="button" title="Tự động phát âm, lật thẻ và chuyển thẻ rảnh tay">▶ Tự phát</button>
                     <button class="study-tool-btn" id="openPodcastBtn" type="button" title="Nghe thụ động liên tục như Podcast">🎧 Podcast</button>
                     <button class="study-tool-btn" id="skipWordBtn" type="button" title="Đánh dấu đã biết để loại khỏi phiên ôn">✓ Đã biết</button>
-                    <button class="study-tool-btn" id="quickDictBtn" type="button" title="Tra nhanh 2.120+ từ & xem từ đã bỏ qua">🔍 Tra từ</button>
+                    <button class="study-tool-btn" id="quickDictBtn" type="button" title="Tra nhanh 2.240+ từ & xem từ đã bỏ qua">🔍 Tra từ</button>
                 </div>
 
                 <p class="shortcut-bar" aria-hidden="true">
@@ -759,7 +759,7 @@
                                 <span class="profile-menu-icon" aria-hidden="true">🔍</span>
                                 <div>
                                     <strong>Tra từ nhanh · Gắn sao · Đã bỏ qua</strong>
-                                    <span>Tìm kiếm trong 2.120+ từ TOEIC</span>
+                                    <span>Tìm kiếm trong 2.240+ từ TOEIC</span>
                                 </div>
                             </div>
                             <span class="profile-menu-chevron" aria-hidden="true">›</span>
@@ -991,7 +991,7 @@
             <div class="modal-header">
                 <div>
                     <h2 id="quickDictModalTitle">Tra từ nhanh & Từ đã bỏ qua</h2>
-                    <p class="modal-sub">Tìm kiếm trong kho 2.120+ từ TOEIC hoặc khôi phục từ đã đánh dấu đã biết</p>
+                    <p class="modal-sub">Tìm kiếm trong kho 2.240+ từ TOEIC hoặc khôi phục từ đã đánh dấu đã biết</p>
                 </div>
                 <button class="icon-btn" id="closeQuickDictBtn" type="button" aria-label="Đóng hộp thoại">
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
@@ -1002,7 +1002,7 @@
             </div>
 
             <div class="auth-switch-tabs is-3-tabs" role="tablist" aria-label="Chế độ tra cứu">
-                <button class="auth-switch-btn active" id="dictTabSearch" type="button" role="tab" aria-selected="true">Tra từ (2.120+)</button>
+                <button class="auth-switch-btn active" id="dictTabSearch" type="button" role="tab" aria-selected="true">Tra từ (2.240+)</button>
                 <button class="auth-switch-btn" id="dictTabSkipped" type="button" role="tab" aria-selected="false">
                     Từ đã bỏ qua <span class="chip-count" id="skippedCountBadge">0</span>
                 </button>
@@ -1113,7 +1113,7 @@
                     <span class="help-tip-icon" aria-hidden="true">⭐</span>
                     <div>
                         <strong>Gắn sao, Ghi chú & Tra từ</strong>
-                        <p>Lưu từ khó, tự viết mẹo nhớ riêng trên mặt sau thẻ và tra nhanh 2.120+ từ.</p>
+                        <p>Lưu từ khó, tự viết mẹo nhớ riêng trên mặt sau thẻ và tra nhanh 2.240+ từ.</p>
                     </div>
                 </div>
                 <div class="help-tip-item">
@@ -1179,9 +1179,11 @@
 
     <div class="toast hidden" id="toast" role="status" aria-live="polite"></div>
 
-    <script src="assets/js/native-bridge.js?v=27"></script>
-    <script src="assets/js/app.js?v=27"></script>
-    <script src="assets/js/pwa-install.js?v=27"></script>
+    <script src="assets/js/native-bridge.js?v=28"></script>
+    <script src="assets/js/app.js?v=28"></script>
+    <script src="assets/js/word-family.js?v=28"></script>
+    <script src="assets/js/account-modal.js?v=28"></script>
+    <script src="assets/js/pwa-install.js?v=28"></script>
 </body>
 
 </html>

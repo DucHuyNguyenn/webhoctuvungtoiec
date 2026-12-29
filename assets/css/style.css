@@ -7372,3 +7372,176 @@ a,
         font-size: 0.86rem;
     }
 }
+
+/* =========================================================
+   WORD FAMILY CHIPS (CARD BACK) & ACCOUNT MODAL MESSAGES
+   ========================================================= */
+.card-back .back-content .word-family-box,
+.word-family-box {
+    margin-top: 8px;
+    width: 100%;
+    padding: 9px 11px;
+    border-radius: var(--radius-md);
+    background: var(--bg-surface-soft);
+    border: 1px solid var(--border-subtle);
+    text-align: left;
+}
+
+.word-family-box.hidden {
+    display: none;
+}
+
+.word-family-title {
+    display: block;
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 6px;
+}
+
+.word-family-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.word-family-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 0.76rem;
+    line-height: 1.25;
+    padding: 4px 9px;
+    border-radius: 99px;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    color: var(--text-primary);
+    cursor: pointer;
+    max-width: 100%;
+    transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease, transform 0.14s ease, box-shadow 0.16s ease;
+}
+
+.word-family-chip:hover {
+    background: var(--brand-50);
+    border-color: var(--brand-500);
+    color: var(--brand-700);
+    box-shadow: var(--shadow-sm);
+}
+
+.word-family-chip:active {
+    transform: scale(0.96);
+}
+
+.word-family-chip:focus-visible {
+    outline: 2px solid var(--brand-500);
+    outline-offset: 2px;
+}
+
+.wf-word {
+    font-weight: 700;
+    color: inherit;
+}
+
+.wf-pos {
+    font-size: 0.68rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    background: var(--bg-surface-soft);
+    border: 1px solid var(--border-subtle);
+    border-radius: 99px;
+    padding: 1px 5px;
+    line-height: 1.2;
+}
+
+.word-family-chip:hover .wf-pos {
+    color: var(--brand-600);
+    border-color: var(--brand-100);
+    background: var(--bg-surface);
+}
+
+[data-theme="dark"] .word-family-box {
+    background: rgba(26, 37, 64, 0.72);
+    border-color: var(--border-subtle);
+}
+
+[data-theme="dark"] .word-family-chip {
+    background: var(--bg-surface);
+    border-color: var(--border-strong);
+    color: var(--text-primary);
+}
+
+[data-theme="dark"] .word-family-chip:hover {
+    background: var(--brand-50);
+    border-color: var(--brand-500);
+    color: var(--brand-700);
+}
+
+[data-theme="dark"] .wf-pos {
+    background: rgba(148, 163, 184, 0.12);
+    border-color: var(--border-subtle);
+    color: var(--text-secondary);
+}
+
+[data-theme="dark"] .word-family-chip:hover .wf-pos {
+    background: rgba(99, 102, 241, 0.18);
+    border-color: var(--brand-100);
+    color: var(--brand-700);
+}
+
+.account-form-msg,
+.account-success-msg {
+    font-size: 0.8rem;
+    font-weight: 600;
+    padding: 8px 11px;
+    border-radius: var(--radius-sm);
+    line-height: 1.4;
+}
+
+.account-form-msg {
+    color: var(--rose-600);
+    background: var(--rose-50);
+    border: 1px solid var(--rose-100);
+}
+
+.account-success-msg,
+.account-form-msg.is-success {
+    color: var(--emerald-700);
+    background: var(--emerald-50);
+    border: 1px solid var(--emerald-100);
+}
+
+.account-form-msg.hidden,
+.account-success-msg.hidden {
+    display: none;
+}
+
+[data-theme="dark"] .account-form-msg {
+    color: var(--rose-700);
+    background: var(--rose-50);
+    border-color: var(--rose-100);
+}
+
+[data-theme="dark"] .account-success-msg,
+[data-theme="dark"] .account-form-msg.is-success {
+    color: var(--emerald-700);
+    background: var(--emerald-50);
+    border-color: var(--emerald-100);
+}
+
+@media (max-width: 480px) {
+    .card-back .back-content .word-family-box,
+    .word-family-box {
+        padding: 8px 9px;
+    }
+
+    .word-family-chips {
+        gap: 5px;
+    }
+
+    .word-family-chip {
+        font-size: 0.73rem;
+        padding: 4px 8px;
+    }
+}

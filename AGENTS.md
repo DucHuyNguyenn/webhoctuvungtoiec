@@ -4,7 +4,7 @@ Instructions and reusable workflows ("skills") for AI coding agents working on t
 
 ## 1. Project Overview
 
-- **What it is**: Full-stack TOEIC vocabulary learning web app (**2,120 words**, 4 bands `500-600`, `600-700`, `700-800`, `800-900`, 3 bilingual examples per word) with Flashcard 3D + SM-2 SRS, 5 Quiz modes (MCQ, Dictation, Cloze, Matching, 60s Speed Blitz), Audio Podcast mini-player, Wrong Words notebook, Session History, Starred Words & Notes, XP/Leaderboard, Cloud Sync, Feedback Inbox, Admin Portal, and PWA/Capacitor mobile support.
+- **What it is**: Full-stack TOEIC vocabulary learning web app (**2,240 words**, 4 bands `500-600`, `600-700`, `700-800`, `800-900`, 3 bilingual examples per word) with Flashcard 3D + SM-2 SRS, 5 Quiz modes (MCQ, Dictation, Cloze, Matching, 60s Speed Blitz), Audio Podcast mini-player, Wrong Words notebook, Session History, Starred Words & Notes, XP/Leaderboard, Cloud Sync, Feedback Inbox, Admin Portal, and PWA/Capacitor mobile support.
 - **UI language**: Vietnamese (keep all user-facing copy, toasts, errors, and labels in natural Vietnamese).
 - **Stack**:
   - Frontend: Vanilla HTML, CSS, ES6 JS (**no framework, no bundler, no build step**).
@@ -22,7 +22,7 @@ admin.html                  # Admin Portal (Realtime online, Users, Vocab CRUD/b
 manifest.json / sw.js       # PWA metadata & network-first Service Worker (skips /api/*)
 vercel.json                 # Security headers, cache headers, includeFiles for Serverless Functions
 capacitor.config.json       # Native Android/iOS wrapper config
-data/vocab.json             # Canonical seed data: 2,120 words (530/band), 3 bilingual examples each
+data/vocab.json             # Canonical seed data: 2,240 words (560/band), 3 bilingual examples each
 database/schema.sql         # PostgreSQL schema (6 tables)
 database/seed.js            # CLI seed script (`npm run db:init`)
 server/index.js             # Local HTTP server + API router + static file guard
@@ -44,12 +44,18 @@ assets/
   css/style.css             # Main app styles (~7,000 lines — edit surgically, do not rewrite)
   css/pages.css             # Auth + Admin portal styles (~940 lines)
   js/app.js                 # Main app logic (~6,000 lines — edit surgically, do not rewrite)
+  js/account-modal.js       # Account profile edit, password change & JSON backup/restore modal
+  js/word-family.js         # Flashcard back-face Word Family derivation & display helper
   js/admin.js               # Admin portal logic (~1,380 lines)
   js/login.js               # Auth page logic
   js/native-bridge.js       # Capacitor native bridge (Haptics, StatusBar, LocalNotifications, Android Back)
   js/pwa-install.js         # PWA install prompt & iOS/Android/in-app browser guide
 scripts/
   build-www.js              # Builds clean static www/ bundle for Capacitor (`npm run mobile:build`)
+tests/
+  verify.test.js            # Automated verification suite (`npm test` via Node test runner)
+.github/workflows/
+  ci.yml                    # GitHub Actions CI workflow (syntax checks, vocab audit & `npm test`)
 ```
 
 ## 3. Common Commands
@@ -61,10 +67,13 @@ npm start
 # Initialize local PostgreSQL DB, tables, and seed data/vocab.json
 npm run db:init
 
+# Run automated verification tests
+npm test
+
 # Build clean static www/ bundle for Capacitor Android/iOS
 npm run mobile:build
 
-# Syntax-check changed JS files (no test runner or linter is configured yet)
+# Syntax-check changed JS files
 node --check assets/js/app.js
 node --check api/vocab.js
 
@@ -150,19 +159,18 @@ node -e "const d=require('./data/vocab.json');const s=new Set();let dup=0,bad=0;
 
 ## 7. Known Tech Debt & Priority Backlog
 
-Track these verified issues before building on top of them:
-- **Security (P0)**:
-  - `api/_db.js` has a hardcoded default admin password fallback — require env vars and rotate credentials.
-  - `api/_auth.js` uses a hardcoded dev JWT secret fallback and falls back to `DATABASE_URL` — require `AUTH_SECRET` in production.
-  - `api/leaderboard.js` trusts client-supplied `xpDelta`, `streak`, and `wordsMastered` — compute/validate server-side.
-  - Wide `Access-Control-Allow-Origin: *` on auth/sync endpoints — restrict origins or rely strictly on Bearer tokens without wildcard credential risk.
-- **Correctness Bugs (P1)**:
-  - Logout in `assets/js/app.js` only clears `AUTH_TOKEN_KEY` and `HISTORY_KEY`; other learning keys persist and can merge into the next account logged in on the same device.
-  - `pullCloudLearningState()` does additive/union merges for `starred_ids`, `skipped_ids`, `wrong_words`, and `notes`, so deletions on one device reappear after syncing from another.
-  - `api/_db.js` hardcodes `vocab_count < 2120` — deleting words in Admin triggers re-seeding on cold start.
-  - `admin.js` CSV export requests `limit=100, page=1` only, truncating exports of the 2,120-word bank.
-  - Stale copy & cache busting: `README.md` / `manifest.json` still mention `1.120+` words; `admin.html` / `login.html` / `pages.css` lack `?v=` versions synchronized with `sw.js`.
-- **Content & Architecture (P2)**:
-  - `data/vocab.json` is unbalanced by part of speech (`adv: 14`, `prep: 1`, `conj: 1`) — critical gaps for TOEIC Part 5.
-  - No automated tests, ESLint, or CI workflow yet.
-  - `assets/js/app.js` (5.4k lines) and `assets/css/style.css` (7k lines) could be gradually modularized into ES modules / split CSS sheets.
+### Resolved
+- **P0 — Admin password fallback (`api/_db.js`)**: Removed hardcoded default admin password fallback; requires `ADMIN_USERNAME` and `ADMIN_PASSWORD` env vars.
+- **P0 — Leaderboard anti-spoof (`api/leaderboard.js`)**: Server-side bounds/validation added for XP, streak, and words mastered updates.
+- **P1 — Logout state leak (`assets/js/app.js`)**: Logout now clears user-scoped local learning state so another account on the same device does not inherit it.
+- **P1 — Sync deletion resurrection (`assets/js/app.js` / `api/sync.js`)**: Deletions (unstar, wrong words, skipped words, cleared notes) are respected instead of resurfacing on union merge.
+- **P1 — Hardcoded `vocab_count < 2120` re-seed (`api/_db.js`)**: Removed hardcoded count threshold so Admin word deletions do not trigger unintended re-seeding on cold start.
+- **P1 — CSV export truncation (`assets/js/admin.js`)**: Admin CSV export now fetches the full vocabulary bank instead of only `page=1&limit=100`.
+- **P1 — Stale copy & cache-busting**: Synchronized `2,240+` word counts across `index.html`, `login.html`, `manifest.json`, `README.md`, and `AGENTS.md`, and aligned `?v=` asset versions with `sw.js`.
+- **P2 — Part 5 POS coverage (`data/vocab.json`)**: Expanded dataset to 2,240 words (560/band) with dedicated adverb, preposition, and conjunction coverage for TOEIC Part 5.
+- **P2 — Automated tests & CI**: Added `tests/verify.test.js` (`npm test`) and `.github/workflows/ci.yml`.
+
+### Remaining Open Tech Debt
+- **Security — Strict CORS allowlist**: Replace wide `Access-Control-Allow-Origin: *` on auth/sync endpoints with an explicit origin allowlist.
+- **Reliability — Distributed rate limiter**: `api/_ratelimit.js` is in-memory and resets per serverless cold start; migrate to a shared store (e.g., Upstash Redis / Postgres) if stricter global throttling is required.
+- **Architecture — Gradual modularization**: Continue splitting `assets/js/app.js` (~6k lines) and `assets/css/style.css` (~7k lines) into focused ES modules and stylesheets.

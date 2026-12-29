@@ -1,4 +1,4 @@
-const CACHE_NAME = "toeic-pwa-v29";
+const CACHE_NAME = "toeic-pwa-v30";
 const TTS_CACHE_NAME = "toeic-tts-cache-v1";
 const MAX_TTS_ENTRIES = 400;
 const ASSETS = [
@@ -6,13 +6,15 @@ const ASSETS = [
     "./index.html",
     "./login.html",
     "./admin.html",
-    "./assets/css/style.css?v=27",
-    "./assets/css/pages.css?v=27",
-    "./assets/js/native-bridge.js?v=27",
-    "./assets/js/app.js?v=27",
-    "./assets/js/login.js?v=27",
-    "./assets/js/admin.js?v=27",
-    "./assets/js/pwa-install.js?v=27",
+    "./assets/css/style.css?v=28",
+    "./assets/css/pages.css?v=28",
+    "./assets/js/native-bridge.js?v=28",
+    "./assets/js/app.js?v=28",
+    "./assets/js/word-family.js?v=28",
+    "./assets/js/account-modal.js?v=28",
+    "./assets/js/login.js?v=28",
+    "./assets/js/admin.js?v=28",
+    "./assets/js/pwa-install.js?v=28",
     "./assets/icons/icon.svg",
     "./assets/icons/icon-192.png",
     "./assets/icons/icon-512.png",

@@ -2,7 +2,7 @@
     "id": "./index.html",
     "name": "TOEIC Master 500-900",
     "short_name": "TOEIC Master",
-    "description": "Học 2.120+ từ vựng TOEIC 500–900 với Flashcard SM-2, 5 chế độ Test, Podcast US/UK và đồng bộ đám mây",
+    "description": "Học 2.240+ từ vựng TOEIC 500–900 với Flashcard SM-2, 5 chế độ Test, Podcast US/UK và đồng bộ đám mây",
     "start_url": "./index.html",
     "scope": "./",
     "display": "standalone",

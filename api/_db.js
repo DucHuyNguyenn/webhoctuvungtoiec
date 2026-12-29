@@ -94,13 +94,16 @@ async function ensureDatabaseReady() {
                 const userXpCheck = await db.query(`
                     SELECT column_name
                     FROM information_schema.columns
-                    WHERE table_name = 'users' AND column_name = 'xp'
+                    WHERE table_name = 'users' AND column_name IN ('xp', 'daily_xp', 'daily_xp_date', 'last_xp_at')
                 `);
-                if (userXpCheck.rowCount === 0) {
+                if (userXpCheck.rowCount < 4) {
                     await db.query(`
                         ALTER TABLE users ADD COLUMN IF NOT EXISTS xp INTEGER NOT NULL DEFAULT 0;
                         ALTER TABLE users ADD COLUMN IF NOT EXISTS streak INTEGER NOT NULL DEFAULT 0;
                         ALTER TABLE users ADD COLUMN IF NOT EXISTS words_mastered INTEGER NOT NULL DEFAULT 0;
+                        ALTER TABLE users ADD COLUMN IF NOT EXISTS daily_xp INTEGER NOT NULL DEFAULT 0;
+                        ALTER TABLE users ADD COLUMN IF NOT EXISTS daily_xp_date DATE DEFAULT NULL;
+                        ALTER TABLE users ADD COLUMN IF NOT EXISTS last_xp_at TIMESTAMPTZ DEFAULT NULL;
                         CREATE INDEX IF NOT EXISTS users_xp_idx ON users (xp DESC);
                     `);
                 }

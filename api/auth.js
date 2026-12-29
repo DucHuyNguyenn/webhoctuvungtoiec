@@ -162,7 +162,87 @@ module.exports = async function handler(req, res) {
                 });
             }
 
-            return res.status(400).json({ error: "Hành động không hợp lệ (dùng register, login hoặc logout)." });
+            if (action === "update_profile") {
+                const authUser = await getAuthUser(req, db);
+                if (!authUser) {
+                    return res.status(401).json({ error: "Vui lòng đăng nhập để cập nhật hồ sơ." });
+                }
+
+                const displayName = String(body.display_name || body.displayName || "").trim();
+                const emailRaw = body.email !== undefined ? String(body.email || "").trim() : authUser.email;
+                const email = emailRaw || null;
+
+                if (displayName.length < 2 || displayName.length > 100) {
+                    return res.status(400).json({ error: "Tên hiển thị phải từ 2 đến 100 ký tự." });
+                }
+                if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+                    return res.status(400).json({ error: "Email không hợp lệ." });
+                }
+
+                const upd = await db.query(
+                    `UPDATE users
+                     SET display_name = $1, email = $2
+                     WHERE id = $3
+                     RETURNING id, username, display_name, email, role, created_at, last_login_at`,
+                    [displayName, email, authUser.id]
+                );
+
+                return res.status(200).json({
+                    message: "Đã cập nhật hồ sơ thành công!",
+                    user: upd.rows[0]
+                });
+            }
+
+            if (action === "change_password") {
+                const authUser = await getAuthUser(req, db);
+                if (!authUser) {
+                    return res.status(401).json({ error: "Vui lòng đăng nhập để đổi mật khẩu." });
+                }
+                if (!checkRateLimit(req, res, {
+                    bucket: `pw:${authUser.id}`,
+                    limit: 10,
+                    windowMs: 10 * 60 * 1000
+                })) {
+                    return;
+                }
+
+                const currentPassword = String(body.current_password || body.currentPassword || "");
+                const newPassword = String(body.new_password || body.newPassword || "");
+
+                if (!currentPassword || !newPassword) {
+                    return res.status(400).json({ error: "Vui lòng nhập đầy đủ mật khẩu hiện tại và mật khẩu mới." });
+                }
+                if (newPassword.length < 6 || newPassword.length > 100) {
+                    return res.status(400).json({ error: "Mật khẩu mới phải từ 6 ký tự trở lên." });
+                }
+                if (currentPassword === newPassword) {
+                    return res.status(400).json({ error: "Mật khẩu mới phải khác mật khẩu hiện tại." });
+                }
+
+                const found = await db.query(
+                    "SELECT id, username, role, password_hash FROM users WHERE id = $1 LIMIT 1",
+                    [authUser.id]
+                );
+                const record = found.rows[0];
+                if (!record || !verifyPassword(currentPassword, record.password_hash)) {
+                    return res.status(401).json({ error: "Mật khẩu hiện tại không chính xác." });
+                }
+
+                await db.query("UPDATE users SET password_hash = $1 WHERE id = $2", [
+                    hashPassword(newPassword),
+                    authUser.id
+                ]);
+
+                const token = signToken(record);
+                setAuthCookie(res, token);
+
+                return res.status(200).json({
+                    message: "Đổi mật khẩu thành công!",
+                    token
+                });
+            }
+
+            return res.status(400).json({ error: "Hành động không hợp lệ (dùng register, login, logout, update_profile hoặc change_password)." });
         }
 
         return res.status(405).json({ error: "Method Not Allowed" });

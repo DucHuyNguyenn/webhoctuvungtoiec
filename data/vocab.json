@@ -48758,5 +48758,2765 @@
         "vi": "Từ ngày bỏ hẳn máy fax đời cũ là bàn làm việc đỡ chật hẳn ra."
       }
     ]
+  },
+  {
+    "id": 2121,
+    "word": "immediately",
+    "pos": "adv",
+    "ipa": "/ɪˈmiː.di.ət.li/",
+    "meaning": "ngay lập tức",
+    "example": "Please contact customer support immediately if your package arrives damaged.",
+    "level": "500-600",
+    "examples": [
+      {
+        "en": "Please contact customer support immediately if your package arrives damaged.",
+        "vi": "Vui lòng liên hệ bộ phận chăm sóc khách hàng ngay lập tức nếu kiện hàng bị hư hỏng."
+      },
+      {
+        "en": "The revised policy will take effect immediately after the board meeting.",
+        "vi": "Chính sách sửa đổi sẽ có hiệu lực ngay sau cuộc họp hội đồng quản trị."
+      },
+      {
+        "en": "She replied immediately to confirm the revised delivery time.",
+        "vi": "Cô ấy trả lời ngay lập tức để xác nhận lại thời gian giao hàng."
+      }
+    ]
+  },
+  {
+    "id": 2122,
+    "word": "currently",
+    "pos": "adv",
+    "ipa": "/ˈkɜːr.ənt.li/",
+    "meaning": "hiện tại, hiện nay",
+    "example": "Our engineering team is currently testing the updated mobile application.",
+    "level": "500-600",
+    "examples": [
+      {
+        "en": "Our engineering team is currently testing the updated mobile application.",
+        "vi": "Đội ngũ kỹ thuật của chúng tôi hiện đang thử nghiệm phiên bản ứng dụng di động mới."
+      },
+      {
+        "en": "The conference room is currently unavailable due to scheduled maintenance.",
+        "vi": "Phòng họp hiện không thể sử dụng do đang bảo trì theo lịch."
+      },
+      {
+        "en": "We currently employ over two hundred staff across three branches.",
+        "vi": "Hiện nay chúng tôi có hơn hai trăm nhân viên làm việc tại ba chi nhánh."
+      }
+    ]
+  },
+  {
+    "id": 2123,
+    "word": "recently",
+    "pos": "adv",
+    "ipa": "/ˈriː.sənt.li/",
+    "meaning": "gần đây, mới đây",
+    "example": "The company recently opened a regional distribution center near the port.",
+    "level": "500-600",
+    "examples": [
+      {
+        "en": "The company recently opened a regional distribution center near the port.",
+        "vi": "Công ty gần đây đã khai trương một trung tâm phân phối khu vực gần cảng."
+      },
+      {
+        "en": "Have you reviewed the sales figures that were updated recently?",
+        "vi": "Bạn đã xem qua số liệu doanh số vừa được cập nhật gần đây chưa?"
+      },
+      {
+        "en": "Several employees who joined recently will attend Friday's orientation.",
+        "vi": "Một số nhân viên mới gia nhập gần đây sẽ tham dự buổi định hướng thứ Sáu."
+      }
+    ]
+  },
+  {
+    "id": 2124,
+    "word": "directly",
+    "pos": "adv",
+    "ipa": "/dəˈrekt.li/",
+    "meaning": "trực tiếp",
+    "example": "All reimbursement requests should be sent directly to the accounting office.",
+    "level": "500-600",
+    "examples": [
+      {
+        "en": "All reimbursement requests should be sent directly to the accounting office.",
+        "vi": "Mọi yêu cầu hoàn tiền nên được gửi trực tiếp tới phòng kế toán."
+      },
+      {
+        "en": "The shuttle bus runs directly from the airport to the convention hotel.",
+        "vi": "Xe đưa đón chạy thẳng trực tiếp từ sân bay đến khách sạn hội nghị."
+      },
+      {
+        "en": "He reports directly to the vice president of operations.",
+        "vi": "Anh ấy báo cáo trực tiếp cho phó giám đốc vận hành."
+      }
+    ]
+  },
+  {
+    "id": 2125,
+    "word": "regularly",
+    "pos": "adv",
+    "ipa": "/ˈreɡ.jə.lər.li/",
+    "meaning": "thường xuyên, đều đặn",
+    "example": "All laboratory equipment must be inspected regularly to ensure safety.",
+    "level": "500-600",
+    "examples": [
+      {
+        "en": "All laboratory equipment must be inspected regularly to ensure safety.",
+        "vi": "Tất cả thiết bị phòng thí nghiệm phải được kiểm tra định kỳ để đảm bảo an toàn."
+      },
+      {
+        "en": "The marketing team meets regularly to review campaign performance.",
+        "vi": "Đội marketing họp đều đặn để đánh giá hiệu quả chiến dịch."
+      },
+      {
+        "en": "Customers who order regularly receive a ten percent loyalty discount.",
+        "vi": "Khách hàng đặt hàng thường xuyên sẽ nhận ưu đãi khách hàng thân thiết mười phần trăm."
+      }
+    ]
+  },
+  {
+    "id": 2126,
+    "word": "frequently",
+    "pos": "adv",
+    "ipa": "/ˈfriː.kwənt.li/",
+    "meaning": "thường xuyên",
+    "example": "Ms. Park travels frequently to oversee our overseas suppliers.",
+    "level": "500-600",
+    "examples": [
+      {
+        "en": "Ms. Park travels frequently to oversee our overseas suppliers.",
+        "vi": "Cô Park thường xuyên đi công tác để giám sát các nhà cung cấp nước ngoài."
+      },
+      {
+        "en": "Please check the intranet frequently for updates on office closures.",
+        "vi": "Vui lòng kiểm tra mạng nội bộ thường xuyên để cập nhật lịch đóng cửa văn phòng."
+      },
+      {
+        "en": "The help desk answers frequently asked questions on its support portal.",
+        "vi": "Bộ phận hỗ trợ giải đáp các câu hỏi thường gặp ngay trên cổng thông tin."
+      }
+    ]
+  },
+  {
+    "id": 2127,
+    "word": "briefly",
+    "pos": "adv",
+    "ipa": "/ˈbriːf.li/",
+    "meaning": "ngắn gọn, trong chốc lát",
+    "example": "The director paused briefly before answering the reporter's question.",
+    "level": "500-600",
+    "examples": [
+      {
+        "en": "The director paused briefly before answering the reporter's question.",
+        "vi": "Giám đốc dừng lại trong chốc lát trước khi trả lời câu hỏi của phóng viên."
+      },
+      {
+        "en": "Could you explain briefly how the new billing system works?",
+        "vi": "Bạn có thể giải thích ngắn gọn cách hệ thống thanh toán mới hoạt động không?"
+      },
+      {
+        "en": "Power went out briefly during the storm, so no data was lost.",
+        "vi": "Điện chỉ mất trong chốc lát giữa cơn bão nên không có dữ liệu nào bị thất thoát."
+      }
+    ]
+  },
+  {
+    "id": 2128,
+    "word": "closely",
+    "pos": "adv",
+    "ipa": "/ˈkloʊs.li/",
+    "meaning": "chặt chẽ, kỹ lưỡng",
+    "example": "Our designers work closely with clients to finalize every detail.",
+    "level": "500-600",
+    "examples": [
+      {
+        "en": "Our designers work closely with clients to finalize every detail.",
+        "vi": "Các nhà thiết kế của chúng tôi phối hợp chặt chẽ với khách hàng để chốt từng chi tiết."
+      },
+      {
+        "en": "Please monitor the shipment closely until it clears customs.",
+        "vi": "Vui lòng theo dõi sát lô hàng cho đến khi hoàn tất thông quan."
+      },
+      {
+        "en": "The committee closely examined all three contractor proposals.",
+        "vi": "Ủy ban đã xem xét kỹ lưỡng cả ba đề xuất của các nhà thầu."
+      }
+    ]
+  },
+  {
+    "id": 2129,
+    "word": "heavily",
+    "pos": "adv",
+    "ipa": "/ˈhev.ɪ.li/",
+    "meaning": "nặng nề, rất nhiều, mạnh mẽ",
+    "example": "The firm invested heavily in solar panels to reduce energy costs.",
+    "level": "500-600",
+    "examples": [
+      {
+        "en": "The firm invested heavily in solar panels to reduce energy costs.",
+        "vi": "Công ty đã đầu tư mạnh vào pin mặt trời để giảm chi phí năng lượng."
+      },
+      {
+        "en": "Local tourism relies heavily on visitors during the summer months.",
+        "vi": "Du lịch địa phương phụ thuộc rất nhiều vào du khách trong các tháng mùa hè."
+      },
+      {
+        "en": "Flights were delayed because it rained heavily throughout the morning.",
+        "vi": "Các chuyến bay bị hoãn vì trời mưa rất to suốt buổi sáng."
+      }
+    ]
+  },
+  {
+    "id": 2130,
+    "word": "highly",
+    "pos": "adv",
+    "ipa": "/ˈhaɪ.li/",
+    "meaning": "rất, ở mức độ cao",
+    "example": "Our workshop instructor is highly qualified in financial auditing.",
+    "level": "500-600",
+    "examples": [
+      {
+        "en": "Our workshop instructor is highly qualified in financial auditing.",
+        "vi": "Giảng viên hội thảo của chúng tôi có chuyên môn rất cao về kiểm toán tài chính."
+      },
+      {
+        "en": "Early registration is highly recommended since seats are limited.",
+        "vi": "Rất khuyến khích đăng ký sớm vì số lượng chỗ ngồi có hạn."
+      },
+      {
+        "en": "The new espresso machine has been highly rated by café owners.",
+        "vi": "Chiếc máy pha espresso mới được các chủ quán cà phê đánh giá rất cao."
+      }
+    ]
+  },
+  {
+    "id": 2131,
+    "word": "nearly",
+    "pos": "adv",
+    "ipa": "/ˈnɪr.li/",
+    "meaning": "gần như, suýt",
+    "example": "Nearly eighty percent of survey respondents praised the faster checkout.",
+    "level": "500-600",
+    "examples": [
+      {
+        "en": "Nearly eighty percent of survey respondents praised the faster checkout.",
+        "vi": "Gần tám mươi phần trăm người khảo sát khen ngợi quy trình thanh toán nhanh hơn."
+      },
+      {
+        "en": "Renovations to the lobby are nearly complete and will finish tomorrow.",
+        "vi": "Việc cải tạo sảnh gần như đã hoàn tất và sẽ xong vào ngày mai."
+      },
+      {
+        "en": "It took nearly two hours to resolve the network outage.",
+        "vi": "Phải mất gần hai tiếng đồng hồ để khắc phục sự cố mất mạng."
+      }
+    ]
+  },
+  {
+    "id": 2132,
+    "word": "widely",
+    "pos": "adv",
+    "ipa": "/ˈwaɪd.li/",
+    "meaning": "rộng rãi, phổ biến",
+    "example": "This accounting software is widely used by small businesses nationwide.",
+    "level": "500-600",
+    "examples": [
+      {
+        "en": "This accounting software is widely used by small businesses nationwide.",
+        "vi": "Phần mềm kế toán này được các doanh nghiệp nhỏ trên toàn quốc sử dụng rộng rãi."
+      },
+      {
+        "en": "The CEO's remarks were widely reported in international business journals.",
+        "vi": "Phát biểu của CEO đã được đưa tin rộng rãi trên các tạp chí kinh doanh quốc tế."
+      },
+      {
+        "en": "Prices for raw materials vary widely depending on the season.",
+        "vi": "Giá nguyên vật liệu biến động rất rộng tùy theo mùa."
+      }
+    ]
+  },
+  {
+    "id": 2133,
+    "word": "shortly",
+    "pos": "adv",
+    "ipa": "/ˈʃɔːrt.li/",
+    "meaning": "ngay sau đó, sắp sửa",
+    "example": "The keynote speaker will arrive shortly, so please take your seats.",
+    "level": "500-600",
+    "examples": [
+      {
+        "en": "The keynote speaker will arrive shortly, so please take your seats.",
+        "vi": "Diễn giả chính sẽ đến ngay sau đây, xin mọi người ổn định chỗ ngồi."
+      },
+      {
+        "en": "You will receive a confirmation email shortly after submitting the form.",
+        "vi": "Bạn sẽ nhận được email xác nhận ngay sau khi gửi biểu mẫu."
+      },
+      {
+        "en": "The branch relocated shortly after the lease expired in May.",
+        "vi": "Chi nhánh đã chuyển địa điểm ngay sau khi hợp đồng thuê hết hạn vào tháng Năm."
+      }
+    ]
+  },
+  {
+    "id": 2134,
+    "word": "annually",
+    "pos": "adv",
+    "ipa": "/ˈæn.ju.ə.li/",
+    "meaning": "hằng năm",
+    "example": "Employee performance evaluations are conducted annually in December.",
+    "level": "500-600",
+    "examples": [
+      {
+        "en": "Employee performance evaluations are conducted annually in December.",
+        "vi": "Đánh giá hiệu suất nhân viên được thực hiện hằng năm vào tháng Mười Hai."
+      },
+      {
+        "en": "The trade expo attracts over fifteen thousand visitors annually.",
+        "vi": "Hội chợ thương mại thu hút hơn mười lăm nghìn khách tham quan mỗi năm."
+      },
+      {
+        "en": "Membership fees are billed annually unless you choose the monthly plan.",
+        "vi": "Phí thành viên được thu hằng năm trừ khi bạn chọn gói theo tháng."
+      }
+    ]
+  },
+  {
+    "id": 2135,
+    "word": "during",
+    "pos": "prep",
+    "ipa": "/ˈdʊr.ɪŋ/",
+    "meaning": "trong suốt (khoảng thời gian)",
+    "example": "Visitors must wear safety helmets during the factory tour.",
+    "level": "500-600",
+    "examples": [
+      {
+        "en": "Visitors must wear safety helmets during the factory tour.",
+        "vi": "Khách tham quan phải đội mũ bảo hộ trong suốt chuyến tham quan nhà máy."
+      },
+      {
+        "en": "Online orders doubled during the holiday promotion last week.",
+        "vi": "Đơn hàng trực tuyến tăng gấp đôi trong đợt khuyến mãi dịp lễ tuần trước."
+      },
+      {
+        "en": "Please silence your phone during the client presentation.",
+        "vi": "Vui lòng tắt chuông điện thoại trong suốt buổi thuyết trình với khách hàng."
+      }
+    ]
+  },
+  {
+    "id": 2136,
+    "word": "until",
+    "pos": "prep",
+    "ipa": "/ənˈtɪl/",
+    "meaning": "cho đến khi",
+    "example": "The special discount remains valid until the end of this month.",
+    "level": "500-600",
+    "examples": [
+      {
+        "en": "The special discount remains valid until the end of this month.",
+        "vi": "Mức giảm giá đặc biệt có hiệu lực cho đến hết tháng này."
+      },
+      {
+        "en": "Our customer service desk stays open until seven o'clock on weekdays.",
+        "vi": "Quầy chăm sóc khách hàng mở cửa đến bảy giờ tối các ngày trong tuần."
+      },
+      {
+        "en": "Please keep your receipt until the warranty period expires.",
+        "vi": "Vui lòng giữ hóa đơn cho đến khi hết thời hạn bảo hành."
+      }
+    ]
+  },
+  {
+    "id": 2137,
+    "word": "within",
+    "pos": "prep",
+    "ipa": "/wɪˈðɪn/",
+    "meaning": "trong vòng, ở bên trong",
+    "example": "Refunds are processed within five business days of receiving the item.",
+    "level": "500-600",
+    "examples": [
+      {
+        "en": "Refunds are processed within five business days of receiving the item.",
+        "vi": "Tiền hoàn lại được xử lý trong vòng năm ngày làm việc kể từ khi nhận hàng."
+      },
+      {
+        "en": "The new hotel is located within walking distance of the train station.",
+        "vi": "Khách sạn mới nằm trong phạm vi đi bộ từ ga tàu."
+      },
+      {
+        "en": "All departments must stay within their approved quarterly budgets.",
+        "vi": "Tất cả các phòng ban phải chi tiêu trong phạm vi ngân sách quý đã duyệt."
+      }
+    ]
+  },
+  {
+    "id": 2138,
+    "word": "without",
+    "pos": "prep",
+    "ipa": "/wɪˈðaʊt/",
+    "meaning": "không có, mà không",
+    "example": "No confidential files may leave the building without written approval.",
+    "level": "500-600",
+    "examples": [
+      {
+        "en": "No confidential files may leave the building without written approval.",
+        "vi": "Không tài liệu mật nào được mang ra khỏi tòa nhà nếu không có phê duyệt bằng văn bản."
+      },
+      {
+        "en": "The system upgrade was completed without interrupting daily operations.",
+        "vi": "Việc nâng cấp hệ thống hoàn tất mà không làm gián đoạn hoạt động hằng ngày."
+      },
+      {
+        "en": "Passengers cannot board the shuttle without a valid conference badge.",
+        "vi": "Hành khách không thể lên xe đưa đón nếu không có thẻ hội nghị hợp lệ."
+      }
+    ]
+  },
+  {
+    "id": 2139,
+    "word": "regarding",
+    "pos": "prep",
+    "ipa": "/rɪˈɡɑːr.dɪŋ/",
+    "meaning": "về, liên quan đến",
+    "example": "I am writing regarding the invoice we received yesterday afternoon.",
+    "level": "500-600",
+    "examples": [
+      {
+        "en": "I am writing regarding the invoice we received yesterday afternoon.",
+        "vi": "Tôi viết thư này liên quan đến hóa đơn mà chúng tôi nhận được chiều qua."
+      },
+      {
+        "en": "Please direct any questions regarding parking permits to the security desk.",
+        "vi": "Vui lòng gửi mọi thắc mắc về thẻ gửi xe đến quầy bảo vệ."
+      },
+      {
+        "en": "An announcement regarding the office relocation will be posted soon.",
+        "vi": "Thông báo liên quan đến việc chuyển văn phòng sẽ sớm được đăng tải."
+      }
+    ]
+  },
+  {
+    "id": 2140,
+    "word": "due to",
+    "pos": "prep",
+    "ipa": "/duː tuː/",
+    "meaning": "do, bởi vì (+ danh từ)",
+    "example": "The outdoor reception was moved indoors due to severe weather.",
+    "level": "500-600",
+    "examples": [
+      {
+        "en": "The outdoor reception was moved indoors due to severe weather.",
+        "vi": "Tiệc chiêu đãi ngoài trời được chuyển vào trong nhà do thời tiết xấu."
+      },
+      {
+        "en": "Shipping times may be slightly longer due to high seasonal demand.",
+        "vi": "Thời gian giao hàng có thể lâu hơn một chút do nhu cầu cao theo mùa."
+      },
+      {
+        "en": "The bridge will remain closed until noon due to road repairs.",
+        "vi": "Cây cầu sẽ đóng đến trưa do sửa chữa mặt đường."
+      }
+    ]
+  },
+  {
+    "id": 2141,
+    "word": "according to",
+    "pos": "prep",
+    "ipa": "/əˈkɔːr.dɪŋ tuː/",
+    "meaning": "theo như",
+    "example": "According to the latest forecast, sales will rise by twelve percent.",
+    "level": "500-600",
+    "examples": [
+      {
+        "en": "According to the latest forecast, sales will rise by twelve percent.",
+        "vi": "Theo dự báo mới nhất, doanh số sẽ tăng mười hai phần trăm."
+      },
+      {
+        "en": "All packages are sorted according to destination zip code.",
+        "vi": "Tất cả kiện hàng được phân loại theo mã bưu chính nơi nhận."
+      },
+      {
+        "en": "According to company policy, overtime must be approved in advance.",
+        "vi": "Theo chính sách công ty, làm thêm giờ phải được duyệt trước."
+      }
+    ]
+  },
+  {
+    "id": 2142,
+    "word": "instead of",
+    "pos": "prep",
+    "ipa": "/ɪnˈsted əv/",
+    "meaning": "thay vì",
+    "example": "We decided to host a webinar instead of an in-person seminar.",
+    "level": "500-600",
+    "examples": [
+      {
+        "en": "We decided to host a webinar instead of an in-person seminar.",
+        "vi": "Chúng tôi quyết định tổ chức hội thảo trực tuyến thay vì hội thảo trực tiếp."
+      },
+      {
+        "en": "Please use the side entrance instead of the main lobby today.",
+        "vi": "Hôm nay vui lòng dùng lối vào bên hông thay vì sảnh chính."
+      },
+      {
+        "en": "Customers can receive digital receipts instead of printed copies.",
+        "vi": "Khách hàng có thể nhận hóa đơn điện tử thay vì bản in giấy."
+      }
+    ]
+  },
+  {
+    "id": 2143,
+    "word": "thanks to",
+    "pos": "prep",
+    "ipa": "/θæŋks tuː/",
+    "meaning": "nhờ có",
+    "example": "Thanks to the team's hard work, we launched the product ahead of schedule.",
+    "level": "500-600",
+    "examples": [
+      {
+        "en": "Thanks to the team's hard work, we launched the product ahead of schedule.",
+        "vi": "Nhờ sự nỗ lực của cả nhóm, chúng tôi đã ra mắt sản phẩm trước tiến độ."
+      },
+      {
+        "en": "Production errors dropped sharply thanks to the automated scanner.",
+        "vi": "Lỗi sản xuất giảm mạnh nhờ máy quét tự động."
+      },
+      {
+        "en": "The charity gala raised record funds thanks to generous sponsors.",
+        "vi": "Đêm tiệc từ thiện gây quỹ kỷ lục nhờ các nhà tài trợ hào phóng."
+      }
+    ]
+  },
+  {
+    "id": 2144,
+    "word": "across",
+    "pos": "prep",
+    "ipa": "/əˈkrɔːs/",
+    "meaning": "khắp, băng qua, đối diện",
+    "example": "The retailer operates more than fifty stores across the country.",
+    "level": "500-600",
+    "examples": [
+      {
+        "en": "The retailer operates more than fifty stores across the country.",
+        "vi": "Nhà bán lẻ vận hành hơn năm mươi cửa hàng trên khắp cả nước."
+      },
+      {
+        "en": "The new café is located right across the street from our office.",
+        "vi": "Quán cà phê mới nằm ngay bên kia đường đối diện văn phòng chúng tôi."
+      },
+      {
+        "en": "Consistent branding helps build trust across all regional markets.",
+        "vi": "Nhận diện thương hiệu nhất quán giúp xây dựng niềm tin trên khắp các thị trường khu vực."
+      }
+    ]
+  },
+  {
+    "id": 2145,
+    "word": "although",
+    "pos": "conj",
+    "ipa": "/ɔːlˈðoʊ/",
+    "meaning": "mặc dù (+ mệnh đề)",
+    "example": "Although the flight was delayed, Mr. Sato arrived in time for the speech.",
+    "level": "500-600",
+    "examples": [
+      {
+        "en": "Although the flight was delayed, Mr. Sato arrived in time for the speech.",
+        "vi": "Mặc dù chuyến bay bị trễ, ông Sato vẫn đến kịp giờ phát biểu."
+      },
+      {
+        "en": "The printer works well although it is more than five years old.",
+        "vi": "Chiếc máy in vẫn chạy tốt mặc dù đã hơn năm năm tuổi."
+      },
+      {
+        "en": "Although the budget was tight, the event exceeded expectations.",
+        "vi": "Mặc dù ngân sách eo hẹp, sự kiện vẫn vượt ngoài mong đợi."
+      }
+    ]
+  },
+  {
+    "id": 2146,
+    "word": "while",
+    "pos": "conj",
+    "ipa": "/waɪl/",
+    "meaning": "trong khi, mặc dù",
+    "example": "Please wait in the lounge while we prepare your rental agreement.",
+    "level": "500-600",
+    "examples": [
+      {
+        "en": "Please wait in the lounge while we prepare your rental agreement.",
+        "vi": "Vui lòng đợi ở phòng chờ trong khi chúng tôi chuẩn bị hợp đồng thuê xe."
+      },
+      {
+        "en": "Online revenue grew rapidly while store traffic stayed flat.",
+        "vi": "Doanh thu trực tuyến tăng nhanh trong khi lượng khách tại cửa hàng đi ngang."
+      },
+      {
+        "en": "Ms. Chen answered urgent emails while waiting at the departure gate.",
+        "vi": "Cô Chen trả lời các email khẩn trong lúc chờ ở cửa khởi hành."
+      }
+    ]
+  },
+  {
+    "id": 2147,
+    "word": "unless",
+    "pos": "conj",
+    "ipa": "/ənˈles/",
+    "meaning": "trừ khi, nếu không",
+    "example": "Reservations will be canceled unless confirmed by five o'clock.",
+    "level": "500-600",
+    "examples": [
+      {
+        "en": "Reservations will be canceled unless confirmed by five o'clock.",
+        "vi": "Đặt chỗ sẽ bị hủy trừ khi được xác nhận trước năm giờ."
+      },
+      {
+        "en": "Do not sign the contract unless all terms have been reviewed.",
+        "vi": "Đừng ký hợp đồng trừ khi mọi điều khoản đã được kiểm tra kỹ."
+      },
+      {
+        "en": "We cannot ship the order unless payment clears first.",
+        "vi": "Chúng tôi không thể giao đơn hàng trừ khi thanh toán được xác nhận trước."
+      }
+    ]
+  },
+  {
+    "id": 2148,
+    "word": "however",
+    "pos": "conj",
+    "ipa": "/haʊˈev.ər/",
+    "meaning": "tuy nhiên",
+    "example": "The prototype looks impressive; however, manufacturing costs remain high.",
+    "level": "500-600",
+    "examples": [
+      {
+        "en": "The prototype looks impressive; however, manufacturing costs remain high.",
+        "vi": "Bản mẫu trông rất ấn tượng; tuy nhiên, chi phí sản xuất vẫn còn cao."
+      },
+      {
+        "en": "We expected lower turnout; however, every seat in the hall was filled.",
+        "vi": "Chúng tôi dự đoán ít người đến hơn; tuy nhiên, mọi ghế trong hội trường đều kín chỗ."
+      },
+      {
+        "en": "Standard shipping is free; however, express delivery incurs an extra fee.",
+        "vi": "Giao hàng tiêu chuẩn miễn phí; tuy nhiên, giao nhanh sẽ tính thêm phụ phí."
+      }
+    ]
+  },
+  {
+    "id": 2149,
+    "word": "therefore",
+    "pos": "conj",
+    "ipa": "/ˈðer.fɔːr/",
+    "meaning": "do đó, vì vậy",
+    "example": "The supplier missed two deadlines; therefore, we hired a new vendor.",
+    "level": "500-600",
+    "examples": [
+      {
+        "en": "The supplier missed two deadlines; therefore, we hired a new vendor.",
+        "vi": "Nhà cung cấp trễ hai hạn chót; vì vậy, chúng tôi đã thuê đối tác mới."
+      },
+      {
+        "en": "Demand surged in April; therefore, the plant added an evening shift.",
+        "vi": "Nhu cầu tăng vọt trong tháng Tư; do đó, nhà máy mở thêm ca tối."
+      },
+      {
+        "en": "Our lease expires next month; therefore, we are touring larger offices.",
+        "vi": "Hợp đồng thuê hết hạn tháng sau; vì vậy, chúng tôi đang đi xem các văn phòng rộng hơn."
+      }
+    ]
+  },
+  {
+    "id": 2150,
+    "word": "as soon as",
+    "pos": "conj",
+    "ipa": "/æz suːn æz/",
+    "meaning": "ngay khi",
+    "example": "I will forward the signed invoice as soon as the manager approves it.",
+    "level": "500-600",
+    "examples": [
+      {
+        "en": "I will forward the signed invoice as soon as the manager approves it.",
+        "vi": "Tôi sẽ chuyển hóa đơn đã ký ngay khi quản lý phê duyệt."
+      },
+      {
+        "en": "Please notify IT as soon as you notice any login issues.",
+        "vi": "Vui lòng báo cho bộ phận IT ngay khi bạn phát hiện lỗi đăng nhập."
+      },
+      {
+        "en": "Construction will begin as soon as the city grants the building permit.",
+        "vi": "Việc thi công sẽ bắt đầu ngay khi thành phố cấp giấy phép xây dựng."
+      }
+    ]
+  },
+  {
+    "id": 2151,
+    "word": "thoroughly",
+    "pos": "adv",
+    "ipa": "/ˈθɜːr.oʊ.li/",
+    "meaning": "kỹ lưỡng, triệt để",
+    "example": "Inspectors thoroughly checked the ventilation system before reopening.",
+    "level": "600-700",
+    "examples": [
+      {
+        "en": "Inspectors thoroughly checked the ventilation system before reopening.",
+        "vi": "Các thanh tra đã kiểm tra kỹ lưỡng hệ thống thông gió trước khi mở cửa lại."
+      },
+      {
+        "en": "Please read the warranty booklet thoroughly before operating the machine.",
+        "vi": "Vui lòng đọc kỹ sổ bảo hành trước khi vận hành máy."
+      },
+      {
+        "en": "The legal team thoroughly reviewed every clause in the merger agreement.",
+        "vi": "Đội ngũ pháp chế đã rà soát triệt để từng điều khoản trong thỏa thuận sáp nhập."
+      }
+    ]
+  },
+  {
+    "id": 2152,
+    "word": "temporarily",
+    "pos": "adv",
+    "ipa": "/ˌtem.pəˈrer.ə.li/",
+    "meaning": "tạm thời",
+    "example": "The east parking garage will be closed temporarily for resurfacing.",
+    "level": "600-700",
+    "examples": [
+      {
+        "en": "The east parking garage will be closed temporarily for resurfacing.",
+        "vi": "Nhà xe phía đông sẽ đóng cửa tạm thời để trải lại mặt sàn."
+      },
+      {
+        "en": "Ms. Gomez is temporarily leading the sales division during the transition.",
+        "vi": "Cô Gomez đang tạm thời phụ trách bộ phận kinh doanh trong giai đoạn chuyển giao."
+      },
+      {
+        "en": "Online ordering was suspended temporarily while servers were upgraded.",
+        "vi": "Tính năng đặt hàng trực tuyến tạm ngưng trong lúc nâng cấp máy chủ."
+      }
+    ]
+  },
+  {
+    "id": 2153,
+    "word": "officially",
+    "pos": "adv",
+    "ipa": "/əˈfɪʃ.əl.i/",
+    "meaning": "chính thức",
+    "example": "The new logistics hub will officially open next Monday morning.",
+    "level": "600-700",
+    "examples": [
+      {
+        "en": "The new logistics hub will officially open next Monday morning.",
+        "vi": "Trung tâm hậu cần mới sẽ chính thức khai trương sáng thứ Hai tới."
+      },
+      {
+        "en": "Has the quarterly earnings report been officially released yet?",
+        "vi": "Báo cáo lợi nhuận quý đã được công bố chính thức chưa?"
+      },
+      {
+        "en": "Mr. Lee was officially appointed chief financial officer last week.",
+        "vi": "Ông Lee chính thức được bổ nhiệm làm giám đốc tài chính tuần trước."
+      }
+    ]
+  },
+  {
+    "id": 2154,
+    "word": "separately",
+    "pos": "adv",
+    "ipa": "/ˈsep.ər.ət.li/",
+    "meaning": "riêng biệt, tách rời",
+    "example": "Batteries and charging cables are sold separately from the camera.",
+    "level": "600-700",
+    "examples": [
+      {
+        "en": "Batteries and charging cables are sold separately from the camera.",
+        "vi": "Pin và cáp sạc được bán riêng so với máy ảnh."
+      },
+      {
+        "en": "Because the items ship from two warehouses, they may arrive separately.",
+        "vi": "Vì hàng được gửi từ hai kho khác nhau nên chúng có thể đến riêng lẻ."
+      },
+      {
+        "en": "Please package fragile glassware separately with protective wrap.",
+        "vi": "Vui lòng đóng gói đồ thủy tinh dễ vỡ riêng biệt kèm lớp bọc chống sốc."
+      }
+    ]
+  },
+  {
+    "id": 2155,
+    "word": "primarily",
+    "pos": "adv",
+    "ipa": "/praɪˈmer.ə.li/",
+    "meaning": "chủ yếu, trước hết",
+    "example": "This training seminar is designed primarily for newly hired supervisors.",
+    "level": "600-700",
+    "examples": [
+      {
+        "en": "This training seminar is designed primarily for newly hired supervisors.",
+        "vi": "Hội thảo đào tạo này được thiết kế chủ yếu cho các giám sát viên mới tuyển."
+      },
+      {
+        "en": "The delay was caused primarily by a shortage of electronic components.",
+        "vi": "Sự chậm trễ chủ yếu do thiếu hụt linh kiện điện tử."
+      },
+      {
+        "en": "Our agency focuses primarily on healthcare and technology clients.",
+        "vi": "Công ty chúng tôi tập trung chủ yếu vào khách hàng ngành y tế và công nghệ."
+      }
+    ]
+  },
+  {
+    "id": 2156,
+    "word": "strictly",
+    "pos": "adv",
+    "ipa": "/ˈstrɪkt.li/",
+    "meaning": "nghiêm ngặt, chặt chẽ",
+    "example": "Safety guidelines in the warehouse are strictly enforced at all times.",
+    "level": "600-700",
+    "examples": [
+      {
+        "en": "Safety guidelines in the warehouse are strictly enforced at all times.",
+        "vi": "Các quy định an toàn trong nhà kho được thực thi nghiêm ngặt mọi lúc."
+      },
+      {
+        "en": "Access to the server room is strictly limited to authorized engineers.",
+        "vi": "Quyền vào phòng máy chủ bị giới hạn nghiêm ngặt cho kỹ sư được ủy quyền."
+      },
+      {
+        "en": "All applicant information is kept strictly confidential by HR.",
+        "vi": "Mọi thông tin ứng viên được phòng nhân sự bảo mật tuyệt đối."
+      }
+    ]
+  },
+  {
+    "id": 2157,
+    "word": "originally",
+    "pos": "adv",
+    "ipa": "/əˈrɪdʒ.ən.əl.i/",
+    "meaning": "ban đầu, nguyên bản",
+    "example": "The conference was originally scheduled for June but moved to July.",
+    "level": "600-700",
+    "examples": [
+      {
+        "en": "The conference was originally scheduled for June but moved to July.",
+        "vi": "Hội nghị ban đầu dự kiến vào tháng Sáu nhưng đã dời sang tháng Bảy."
+      },
+      {
+        "en": "Our company was originally founded as a family-run printing shop.",
+        "vi": "Công ty chúng tôi ban đầu được thành lập như một xưởng in gia đình."
+      },
+      {
+        "en": "The project cost slightly less than we had originally estimated.",
+        "vi": "Chi phí dự án thấp hơn một chút so với ước tính ban đầu."
+      }
+    ]
+  },
+  {
+    "id": 2158,
+    "word": "eventually",
+    "pos": "adv",
+    "ipa": "/ɪˈven.tʃu.ə.li/",
+    "meaning": "cuối cùng thì, rốt cuộc",
+    "example": "After three rounds of talks, both sides eventually reached an agreement.",
+    "level": "600-700",
+    "examples": [
+      {
+        "en": "After three rounds of talks, both sides eventually reached an agreement.",
+        "vi": "Sau ba vòng đàm phán, cả hai bên cuối cùng đã đạt được thỏa thuận."
+      },
+      {
+        "en": "We plan to eventually expand our delivery network to every province.",
+        "vi": "Chúng tôi dự định cuối cùng sẽ mở rộng mạng lưới giao hàng ra mọi tỉnh thành."
+      },
+      {
+        "en": "Although sales started slowly, the product eventually became a bestseller.",
+        "vi": "Dù khởi đầu chậm, sản phẩm cuối cùng đã trở thành mặt hàng bán chạy nhất."
+      }
+    ]
+  },
+  {
+    "id": 2159,
+    "word": "gradually",
+    "pos": "adv",
+    "ipa": "/ˈɡrædʒ.u.ə.li/",
+    "meaning": "dần dần, từ từ",
+    "example": "The office is gradually replacing paper forms with digital workflows.",
+    "level": "600-700",
+    "examples": [
+      {
+        "en": "The office is gradually replacing paper forms with digital workflows.",
+        "vi": "Văn phòng đang dần thay thế biểu mẫu giấy bằng quy trình số hóa."
+      },
+      {
+        "en": "Customer satisfaction scores improved gradually over the past year.",
+        "vi": "Điểm hài lòng của khách hàng đã tăng dần trong năm vừa qua."
+      },
+      {
+        "en": "We will gradually phase out the older model over the next six months.",
+        "vi": "Chúng tôi sẽ dần ngừng sản xuất mẫu cũ trong sáu tháng tới."
+      }
+    ]
+  },
+  {
+    "id": 2160,
+    "word": "steadily",
+    "pos": "adv",
+    "ipa": "/ˈsted.ɪ.li/",
+    "meaning": "đều đặn, ổn định",
+    "example": "Subscription renewals have grown steadily for eight consecutive quarters.",
+    "level": "600-700",
+    "examples": [
+      {
+        "en": "Subscription renewals have grown steadily for eight consecutive quarters.",
+        "vi": "Lượt gia hạn gói đăng ký tăng trưởng ổn định suốt tám quý liên tiếp."
+      },
+      {
+        "en": "Demand for electric delivery vans is rising steadily across Europe.",
+        "vi": "Nhu cầu xe tải giao hàng chạy điện đang tăng đều khắp châu Âu."
+      },
+      {
+        "en": "Productivity climbed steadily after the new scheduling tool launched.",
+        "vi": "Năng suất tăng ổn định sau khi công cụ lập lịch mới ra mắt."
+      }
+    ]
+  },
+  {
+    "id": 2161,
+    "word": "specifically",
+    "pos": "adv",
+    "ipa": "/spəˈsɪf.ɪ.kəl.i/",
+    "meaning": "cụ thể, đặc biệt là",
+    "example": "This ergonomic chair was designed specifically for long office hours.",
+    "level": "600-700",
+    "examples": [
+      {
+        "en": "This ergonomic chair was designed specifically for long office hours.",
+        "vi": "Chiếc ghế công thái học này được thiết kế riêng cho giờ làm việc văn phòng kéo dài."
+      },
+      {
+        "en": "The contract specifically states that late deliveries incur a penalty.",
+        "vi": "Hợp đồng nêu cụ thể rằng giao hàng trễ sẽ bị phạt."
+      },
+      {
+        "en": "Did the client mention anything specifically about the color scheme?",
+        "vi": "Khách hàng có nhắc cụ thể điều gì về bảng màu không?"
+      }
+    ]
+  },
+  {
+    "id": 2162,
+    "word": "entirely",
+    "pos": "adv",
+    "ipa": "/ɪnˈtaɪər.li/",
+    "meaning": "hoàn toàn, toàn bộ",
+    "example": "The new packaging is made entirely from recycled cardboard.",
+    "level": "600-700",
+    "examples": [
+      {
+        "en": "The new packaging is made entirely from recycled cardboard.",
+        "vi": "Bao bì mới được làm hoàn toàn từ bìa cứng tái chế."
+      },
+      {
+        "en": "Choosing the catering vendor is entirely up to the event coordinator.",
+        "vi": "Việc chọn đơn vị tiệc hoàn toàn do điều phối viên sự kiện quyết định."
+      },
+      {
+        "en": "Our downtown branch was rebuilt entirely after last year's renovation.",
+        "vi": "Chi nhánh trung tâm của chúng tôi đã được xây mới hoàn toàn sau đợt cải tạo năm ngoái."
+      }
+    ]
+  },
+  {
+    "id": 2163,
+    "word": "partially",
+    "pos": "adv",
+    "ipa": "/ˈpɑːr.ʃəl.i/",
+    "meaning": "một phần, không hoàn toàn",
+    "example": "The research grant was partially funded by local industry partners.",
+    "level": "600-700",
+    "examples": [
+      {
+        "en": "The research grant was partially funded by local industry partners.",
+        "vi": "Khoản tài trợ nghiên cứu được tài trợ một phần bởi các đối tác doanh nghiệp địa phương."
+      },
+      {
+        "en": "The main entrance is partially blocked while crews install new glass doors.",
+        "vi": "Lối vào chính bị chắn một phần trong lúc thợ lắp cửa kính mới."
+      },
+      {
+        "en": "Customers may return partially used gift cards only where required by law.",
+        "vi": "Khách chỉ có thể trả lại thẻ quà tặng đã dùng một phần khi luật quy định."
+      }
+    ]
+  },
+  {
+    "id": 2164,
+    "word": "approximately",
+    "pos": "adv",
+    "ipa": "/əˈprɑːk.sɪ.mət.li/",
+    "meaning": "xấp xỉ, khoảng chừng",
+    "example": "The software update takes approximately fifteen minutes to install.",
+    "level": "600-700",
+    "examples": [
+      {
+        "en": "The software update takes approximately fifteen minutes to install.",
+        "vi": "Bản cập nhật phần mềm mất khoảng mười lăm phút để cài đặt."
+      },
+      {
+        "en": "Approximately three hundred guests attended the anniversary banquet.",
+        "vi": "Khoảng ba trăm khách mời đã tham dự tiệc kỷ niệm."
+      },
+      {
+        "en": "The warehouse covers approximately ten thousand square meters.",
+        "vi": "Nhà kho có diện tích xấp xỉ mười nghìn mét vuông."
+      }
+    ]
+  },
+  {
+    "id": 2165,
+    "word": "despite",
+    "pos": "prep",
+    "ipa": "/dɪˈspaɪt/",
+    "meaning": "mặc dù, bất chấp (+ danh từ)",
+    "example": "Despite heavy traffic, the courier delivered all parcels before noon.",
+    "level": "600-700",
+    "examples": [
+      {
+        "en": "Despite heavy traffic, the courier delivered all parcels before noon.",
+        "vi": "Bất chấp kẹt xe nặng, nhân viên giao hàng vẫn phát hết bưu kiện trước trưa."
+      },
+      {
+        "en": "The airline posted strong profits despite rising fuel prices.",
+        "vi": "Hãng hàng không báo lãi mạnh mặc dù giá nhiên liệu tăng cao."
+      },
+      {
+        "en": "Despite several revisions, the manual remained easy to follow.",
+        "vi": "Dù trải qua nhiều lần chỉnh sửa, tài liệu hướng dẫn vẫn rất dễ hiểu."
+      }
+    ]
+  },
+  {
+    "id": 2166,
+    "word": "throughout",
+    "pos": "prep",
+    "ipa": "/θruːˈaʊt/",
+    "meaning": "xuyên suốt, khắp nơi",
+    "example": "Free Wi-Fi is available throughout the entire exhibition center.",
+    "level": "600-700",
+    "examples": [
+      {
+        "en": "Free Wi-Fi is available throughout the entire exhibition center.",
+        "vi": "Wi-Fi miễn phí có sẵn trên khắp toàn bộ trung tâm triển lãm."
+      },
+      {
+        "en": "The store offers seasonal workshops throughout the calendar year.",
+        "vi": "Cửa hàng tổ chức các buổi hội thảo theo mùa xuyên suốt cả năm."
+      },
+      {
+        "en": "Security personnel monitor the premises throughout the night.",
+        "vi": "Nhân viên bảo vệ giám sát khuôn viên suốt cả đêm."
+      }
+    ]
+  },
+  {
+    "id": 2167,
+    "word": "beyond",
+    "pos": "prep",
+    "ipa": "/biˈɑːnd/",
+    "meaning": "vượt ra ngoài, quá",
+    "example": "The repair cost was well beyond what the department had budgeted.",
+    "level": "600-700",
+    "examples": [
+      {
+        "en": "The repair cost was well beyond what the department had budgeted.",
+        "vi": "Chi phí sửa chữa vượt xa mức ngân sách phòng ban đã dự trù."
+      },
+      {
+        "en": "The delay was caused by supply disruptions beyond our control.",
+        "vi": "Sự chậm trễ do gián đoạn nguồn cung nằm ngoài tầm kiểm soát của chúng tôi."
+      },
+      {
+        "en": "Our customer support team went beyond expectations to fix the issue.",
+        "vi": "Đội chăm sóc khách hàng đã làm vượt mong đợi để xử lý sự cố."
+      }
+    ]
+  },
+  {
+    "id": 2168,
+    "word": "concerning",
+    "pos": "prep",
+    "ipa": "/kənˈsɜːr.nɪŋ/",
+    "meaning": "về việc, liên quan đến",
+    "example": "HR sent a memo concerning the updated remote-work schedule.",
+    "level": "600-700",
+    "examples": [
+      {
+        "en": "HR sent a memo concerning the updated remote-work schedule.",
+        "vi": "Phòng nhân sự gửi bản ghi nhớ về lịch làm việc từ xa mới cập nhật."
+      },
+      {
+        "en": "We welcome feedback concerning the usability of our online portal.",
+        "vi": "Chúng tôi hoan nghênh mọi góp ý liên quan đến tính tiện dụng của cổng trực tuyến."
+      },
+      {
+        "en": "Several questions arose concerning the timeline for phase two.",
+        "vi": "Một vài câu hỏi đã nảy sinh xoay quanh tiến độ của giai đoạn hai."
+      }
+    ]
+  },
+  {
+    "id": 2169,
+    "word": "prior to",
+    "pos": "prep",
+    "ipa": "/ˈpraɪ.ər tuː/",
+    "meaning": "trước khi (+ danh từ/V-ing)",
+    "example": "All speakers must submit their slides prior to Wednesday afternoon.",
+    "level": "600-700",
+    "examples": [
+      {
+        "en": "All speakers must submit their slides prior to Wednesday afternoon.",
+        "vi": "Tất cả diễn giả phải nộp slide trước chiều thứ Tư."
+      },
+      {
+        "en": "Please back up your files prior to installing the operating system patch.",
+        "vi": "Vui lòng sao lưu tệp trước khi cài đặt bản vá hệ điều hành."
+      },
+      {
+        "en": "Guests are asked to confirm dietary requests prior to the banquet.",
+        "vi": "Khách mời được đề nghị xác nhận yêu cầu ăn uống trước buổi tiệc."
+      }
+    ]
+  },
+  {
+    "id": 2170,
+    "word": "in addition to",
+    "pos": "prep",
+    "ipa": "/ɪn əˈdɪʃ.ən tuː/",
+    "meaning": "ngoài ... ra, thêm vào",
+    "example": "In addition to salary, the company provides comprehensive health coverage.",
+    "level": "600-700",
+    "examples": [
+      {
+        "en": "In addition to salary, the company provides comprehensive health coverage.",
+        "vi": "Ngoài lương, công ty còn cung cấp gói bảo hiểm sức khỏe toàn diện."
+      },
+      {
+        "en": "In addition to Tokyo, the tour will stop in Osaka and Fukuoka.",
+        "vi": "Ngoài Tokyo, chuyến công tác sẽ dừng chân tại Osaka và Fukuoka."
+      },
+      {
+        "en": "In addition to editing articles, she manages our social media calendar.",
+        "vi": "Ngoài việc biên tập bài viết, cô ấy còn quản lý lịch truyền thông mạng xã hội."
+      }
+    ]
+  },
+  {
+    "id": 2171,
+    "word": "on behalf of",
+    "pos": "prep",
+    "ipa": "/ɑːn bɪˈhæf əv/",
+    "meaning": "thay mặt cho, đại diện cho",
+    "example": "On behalf of the management team, I thank you for your dedication.",
+    "level": "600-700",
+    "examples": [
+      {
+        "en": "On behalf of the management team, I thank you for your dedication.",
+        "vi": "Thay mặt ban giám đốc, tôi cảm ơn sự tận tâm của các bạn."
+      },
+      {
+        "en": "An attorney signed the closing documents on behalf of the buyer.",
+        "vi": "Một luật sư đã ký hồ sơ chốt giao dịch thay mặt cho bên mua."
+      },
+      {
+        "en": "She accepted the sustainability award on behalf of her entire department.",
+        "vi": "Cô ấy nhận giải thưởng phát triển bền vững đại diện cho cả phòng ban."
+      }
+    ]
+  },
+  {
+    "id": 2172,
+    "word": "except for",
+    "pos": "prep",
+    "ipa": "/ɪkˈsept fɔːr/",
+    "meaning": "ngoại trừ",
+    "example": "All conference rooms are booked today except for Room 304.",
+    "level": "600-700",
+    "examples": [
+      {
+        "en": "All conference rooms are booked today except for Room 304.",
+        "vi": "Tất cả phòng họp hôm nay đều kín lịch ngoại trừ Phòng 304."
+      },
+      {
+        "en": "The shipment arrived in perfect condition except for one dented box.",
+        "vi": "Lô hàng đến nơi trong tình trạng hoàn hảo ngoại trừ một thùng bị móp."
+      },
+      {
+        "en": "Every store stays open on holidays except for New Year's Day.",
+        "vi": "Mọi cửa hàng đều mở dịp lễ ngoại trừ ngày mùng Một Tết Dương lịch."
+      }
+    ]
+  },
+  {
+    "id": 2173,
+    "word": "apart from",
+    "pos": "prep",
+    "ipa": "/əˈpɑːrt frʌm/",
+    "meaning": "ngoài ra, ngoại trừ",
+    "example": "Apart from a minor typo, the press release is ready for publication.",
+    "level": "600-700",
+    "examples": [
+      {
+        "en": "Apart from a minor typo, the press release is ready for publication.",
+        "vi": "Ngoại trừ một lỗi chính tả nhỏ, thông cáo báo chí đã sẵn sàng phát hành."
+      },
+      {
+        "en": "Apart from English, the receptionist speaks fluent Korean and Japanese.",
+        "vi": "Ngoài tiếng Anh, nhân viên lễ tân còn nói trôi chảy tiếng Hàn và tiếng Nhật."
+      },
+      {
+        "en": "Apart from the lobby, every floor has its own break area.",
+        "vi": "Ngoại trừ tầng sảnh, mỗi tầng đều có khu vực nghỉ giải lao riêng."
+      }
+    ]
+  },
+  {
+    "id": 2174,
+    "word": "whereas",
+    "pos": "conj",
+    "ipa": "/werˈæz/",
+    "meaning": "trong khi đó (đối lập)",
+    "example": "Full-time staff receive paid leave, whereas contractors bill hourly.",
+    "level": "600-700",
+    "examples": [
+      {
+        "en": "Full-time staff receive paid leave, whereas contractors bill hourly.",
+        "vi": "Nhân viên toàn thời gian có phép hưởng lương, trong khi cộng tác viên tính theo giờ."
+      },
+      {
+        "en": "Northern branches saw a ten percent rise, whereas southern sales dipped.",
+        "vi": "Các chi nhánh phía bắc tăng mười phần trăm, trong khi doanh số phía nam giảm nhẹ."
+      },
+      {
+        "en": "The basic plan covers one user, whereas the team plan supports ten.",
+        "vi": "Gói cơ bản dùng cho một người, trong khi gói nhóm hỗ trợ mười người."
+      }
+    ]
+  },
+  {
+    "id": 2175,
+    "word": "whether",
+    "pos": "conj",
+    "ipa": "/ˈweð.ər/",
+    "meaning": "liệu có ... hay không",
+    "example": "Please let us know whether you will attend the dinner on Thursday.",
+    "level": "600-700",
+    "examples": [
+      {
+        "en": "Please let us know whether you will attend the dinner on Thursday.",
+        "vi": "Vui lòng cho chúng tôi biết liệu bạn có tham dự bữa tối thứ Năm không."
+      },
+      {
+        "en": "The board will decide whether to renew the lease or buy a building.",
+        "vi": "Hội đồng quản trị sẽ quyết định liệu nên gia hạn thuê hay mua hẳn tòa nhà."
+      },
+      {
+        "en": "All guests enjoy free shuttle service whether they stay one night or five.",
+        "vi": "Mọi khách đều được đi xe đưa đón miễn phí dù ở một đêm hay năm đêm."
+      }
+    ]
+  },
+  {
+    "id": 2176,
+    "word": "once",
+    "pos": "conj",
+    "ipa": "/wʌns/",
+    "meaning": "một khi, ngay sau khi",
+    "example": "Once the payment is verified, your digital tickets will be emailed.",
+    "level": "600-700",
+    "examples": [
+      {
+        "en": "Once the payment is verified, your digital tickets will be emailed.",
+        "vi": "Một khi thanh toán được xác minh, vé điện tử sẽ được gửi qua email."
+      },
+      {
+        "en": "The new software is intuitive once employees complete the brief tutorial.",
+        "vi": "Phần mềm mới rất trực quan một khi nhân viên xem qua hướng dẫn ngắn."
+      },
+      {
+        "en": "Once construction finishes, the clinic can serve twice as many patients.",
+        "vi": "Ngay khi xây dựng hoàn tất, phòng khám có thể phục vụ lượng bệnh nhân gấp đôi."
+      }
+    ]
+  },
+  {
+    "id": 2177,
+    "word": "whenever",
+    "pos": "conj",
+    "ipa": "/wenˈev.ər/",
+    "meaning": "bất cứ khi nào",
+    "example": "Feel free to contact our account manager whenever you need assistance.",
+    "level": "600-700",
+    "examples": [
+      {
+        "en": "Feel free to contact our account manager whenever you need assistance.",
+        "vi": "Đừng ngần ngại liên hệ quản lý tài khoản bất cứ khi nào bạn cần hỗ trợ."
+      },
+      {
+        "en": "The app automatically backs up data whenever a Wi-Fi signal is detected.",
+        "vi": "Ứng dụng tự động sao lưu dữ liệu bất cứ khi nào phát hiện kết nối Wi-Fi."
+      },
+      {
+        "en": "Employees should wear ID badges whenever they enter the research wing.",
+        "vi": "Nhân viên cần đeo thẻ bất cứ khi nào bước vào khu nghiên cứu."
+      }
+    ]
+  },
+  {
+    "id": 2178,
+    "word": "so that",
+    "pos": "conj",
+    "ipa": "/soʊ ðæt/",
+    "meaning": "để mà (chỉ mục đích)",
+    "example": "Please submit expense receipts early so that accounting can process them.",
+    "level": "600-700",
+    "examples": [
+      {
+        "en": "Please submit expense receipts early so that accounting can process them.",
+        "vi": "Vui lòng nộp hóa đơn chi phí sớm để phòng kế toán có thể xử lý."
+      },
+      {
+        "en": "We recorded the training session so that remote workers can watch later.",
+        "vi": "Chúng tôi ghi hình buổi đào tạo để nhân viên làm từ xa xem lại sau."
+      },
+      {
+        "en": "Label each carton clearly so that the warehouse crew can sort them quickly.",
+        "vi": "Dán nhãn rõ từng thùng để đội kho phân loại nhanh chóng."
+      }
+    ]
+  },
+  {
+    "id": 2179,
+    "word": "in case",
+    "pos": "conj",
+    "ipa": "/ɪn keɪs/",
+    "meaning": "phòng khi, trong trường hợp",
+    "example": "Bring extra copies of the brochure in case more investors attend.",
+    "level": "600-700",
+    "examples": [
+      {
+        "en": "Bring extra copies of the brochure in case more investors attend.",
+        "vi": "Hãy mang thêm bản in tờ rơi phòng khi có thêm nhà đầu tư tham dự."
+      },
+      {
+        "en": "Keep the support hotline handy in case the projector malfunctions.",
+        "vi": "Giữ sẵn số hotline hỗ trợ phòng khi máy chiếu gặp trục trặc."
+      },
+      {
+        "en": "We reserved an indoor hall in case it rains during the product launch.",
+        "vi": "Chúng tôi đặt sẵn sảnh trong nhà phòng trường hợp trời mưa lúc ra mắt sản phẩm."
+      }
+    ]
+  },
+  {
+    "id": 2180,
+    "word": "meanwhile",
+    "pos": "conj",
+    "ipa": "/ˈmiːn.waɪl/",
+    "meaning": "trong lúc đó, đồng thời",
+    "example": "The main server is restarting; meanwhile, please save any local drafts.",
+    "level": "600-700",
+    "examples": [
+      {
+        "en": "The main server is restarting; meanwhile, please save any local drafts.",
+        "vi": "Máy chủ chính đang khởi động lại; trong lúc đó, hãy lưu các bản nháp cục bộ."
+      },
+      {
+        "en": "Engineers are testing the new engine; meanwhile, marketing prepares ads.",
+        "vi": "Các kỹ sư đang thử nghiệm động cơ mới; đồng thời đội marketing chuẩn bị quảng cáo."
+      },
+      {
+        "en": "Our downtown store is remodeling; meanwhile, online orders ship as usual.",
+        "vi": "Cửa hàng trung tâm đang sửa sang; trong lúc đó đơn hàng online vẫn giao bình thường."
+      }
+    ]
+  },
+  {
+    "id": 2181,
+    "word": "significantly",
+    "pos": "adv",
+    "ipa": "/sɪɡˈnɪf.ɪ.kənt.li/",
+    "meaning": "một cách đáng kể",
+    "example": "Upgrading the conveyor belt significantly reduced packaging bottlenecks.",
+    "level": "700-800",
+    "examples": [
+      {
+        "en": "Upgrading the conveyor belt significantly reduced packaging bottlenecks.",
+        "vi": "Nâng cấp băng chuyền đã giảm đáng kể tình trạng nghẽn khâu đóng gói."
+      },
+      {
+        "en": "Operating expenses fell significantly after we switched to cloud hosting.",
+        "vi": "Chi phí vận hành giảm đáng kể sau khi chúng tôi chuyển sang lưu trữ đám mây."
+      },
+      {
+        "en": "Customer retention improved significantly following the loyalty redesign.",
+        "vi": "Tỷ lệ giữ chân khách hàng cải thiện rõ rệt sau khi cải tổ chương trình thành viên."
+      }
+    ]
+  },
+  {
+    "id": 2182,
+    "word": "consistently",
+    "pos": "adv",
+    "ipa": "/kənˈsɪs.tənt.li/",
+    "meaning": "nhất quán, liên tục ổn định",
+    "example": "Our customer support center consistently achieves a 98% satisfaction score.",
+    "level": "700-800",
+    "examples": [
+      {
+        "en": "Our customer support center consistently achieves a 98% satisfaction score.",
+        "vi": "Trung tâm hỗ trợ khách hàng của chúng tôi luôn đạt mức hài lòng 98%."
+      },
+      {
+        "en": "Ms. Rivera has consistently exceeded her quarterly sales targets.",
+        "vi": "Cô Rivera luôn đều đặn vượt mục tiêu doanh số hằng quý."
+      },
+      {
+        "en": "Quality audits ensure every batch consistently meets export standards.",
+        "vi": "Kiểm định chất lượng đảm bảo mọi lô hàng đều đáp ứng nhất quán tiêu chuẩn xuất khẩu."
+      }
+    ]
+  },
+  {
+    "id": 2183,
+    "word": "exclusively",
+    "pos": "adv",
+    "ipa": "/ɪkˈskluː.sɪv.li/",
+    "meaning": "độc quyền, dành riêng cho",
+    "example": "The executive lounge is reserved exclusively for platinum members.",
+    "level": "700-800",
+    "examples": [
+      {
+        "en": "The executive lounge is reserved exclusively for platinum members.",
+        "vi": "Phòng chờ hạng thương gia dành riêng cho hội viên bạch kim."
+      },
+      {
+        "en": "This organic coffee blend is sold exclusively through our flagship stores.",
+        "vi": "Dòng cà phê hữu cơ này được phân phối độc quyền qua chuỗi cửa hàng chính hãng."
+      },
+      {
+        "en": "The firm deals exclusively with commercial real estate leases.",
+        "vi": "Công ty chuyên phụ trách riêng mảng cho thuê bất động sản thương mại."
+      }
+    ]
+  },
+  {
+    "id": 2184,
+    "word": "particularly",
+    "pos": "adv",
+    "ipa": "/pərˈtɪk.jə.lər.li/",
+    "meaning": "đặc biệt là, nhất là",
+    "example": "The new commuter app is particularly useful during morning rush hour.",
+    "level": "700-800",
+    "examples": [
+      {
+        "en": "The new commuter app is particularly useful during morning rush hour.",
+        "vi": "Ứng dụng đi lại mới đặc biệt hữu ích vào giờ cao điểm buổi sáng."
+      },
+      {
+        "en": "Investors were particularly impressed by our expansion in Southeast Asia.",
+        "vi": "Các nhà đầu tư đặc biệt ấn tượng trước sự mở rộng của chúng tôi ở Đông Nam Á."
+      },
+      {
+        "en": "Demand for portable air purifiers was particularly strong this spring.",
+        "vi": "Nhu cầu máy lọc không khí di động đặc biệt mạnh trong mùa xuân này."
+      }
+    ]
+  },
+  {
+    "id": 2185,
+    "word": "relatively",
+    "pos": "adv",
+    "ipa": "/ˈrel.ə.tɪv.li/",
+    "meaning": "tương đối, khá",
+    "example": "Maintenance costs for the new electric fleet remain relatively low.",
+    "level": "700-800",
+    "examples": [
+      {
+        "en": "Maintenance costs for the new electric fleet remain relatively low.",
+        "vi": "Chi phí bảo dưỡng cho đội xe điện mới vẫn ở mức tương đối thấp."
+      },
+      {
+        "en": "The onboarding process is relatively straightforward for new hires.",
+        "vi": "Quy trình hội nhập tương đối đơn giản đối với nhân viên mới."
+      },
+      {
+        "en": "Turnover in our engineering division has stayed relatively stable.",
+        "vi": "Tỷ lệ nghỉ việc ở khối kỹ thuật duy trì ở mức tương đối ổn định."
+      }
+    ]
+  },
+  {
+    "id": 2186,
+    "word": "considerably",
+    "pos": "adv",
+    "ipa": "/kənˈsɪd.ər.ə.bli/",
+    "meaning": "đáng kể, rất nhiều",
+    "example": "Installing motion sensors lowered our electricity bill considerably.",
+    "level": "700-800",
+    "examples": [
+      {
+        "en": "Installing motion sensors lowered our electricity bill considerably.",
+        "vi": "Lắp cảm biến chuyển động giúp hóa đơn tiền điện giảm đáng kể."
+      },
+      {
+        "en": "Wait times at customs have shortened considerably since digitization.",
+        "vi": "Thời gian chờ ở hải quan đã rút ngắn đáng kể kể từ khi số hóa."
+      },
+      {
+        "en": "The final design differs considerably from the initial concept sketch.",
+        "vi": "Thiết kế cuối cùng khác biệt đáng kể so với bản phác thảo ý tưởng ban đầu."
+      }
+    ]
+  },
+  {
+    "id": 2187,
+    "word": "substantially",
+    "pos": "adv",
+    "ipa": "/səbˈstæn.ʃəl.i/",
+    "meaning": "đáng kể, về cơ bản",
+    "example": "Export revenue rose substantially after the trade tariff was lifted.",
+    "level": "700-800",
+    "examples": [
+      {
+        "en": "Export revenue rose substantially after the trade tariff was lifted.",
+        "vi": "Doanh thu xuất khẩu tăng mạnh sau khi thuế quan thương mại được gỡ bỏ."
+      },
+      {
+        "en": "The renovated warehouse can store substantially more inventory.",
+        "vi": "Nhà kho sau cải tạo có thể chứa lượng hàng tồn kho nhiều hơn đáng kể."
+      },
+      {
+        "en": "Training hours were substantially increased for all safety officers.",
+        "vi": "Số giờ đào tạo đã được tăng lên đáng kể cho toàn bộ cán bộ an toàn."
+      }
+    ]
+  },
+  {
+    "id": 2188,
+    "word": "efficiently",
+    "pos": "adv",
+    "ipa": "/ɪˈfɪʃ.ənt.li/",
+    "meaning": "hiệu quả, năng suất",
+    "example": "The automated sorting line handles parcels much more efficiently.",
+    "level": "700-800",
+    "examples": [
+      {
+        "en": "The automated sorting line handles parcels much more efficiently.",
+        "vi": "Dây chuyền phân loại tự động xử lý bưu kiện hiệu quả hơn nhiều."
+      },
+      {
+        "en": "Clear meeting agendas help teams use their time efficiently.",
+        "vi": "Chương trình họp rõ ràng giúp các nhóm sử dụng thời gian hiệu quả."
+      },
+      {
+        "en": "The redesigned HVAC unit cools large auditoriums very efficiently.",
+        "vi": "Hệ thống điều hòa thiết kế mới làm mát hội trường lớn rất tiết kiệm và hiệu quả."
+      }
+    ]
+  },
+  {
+    "id": 2189,
+    "word": "adequately",
+    "pos": "adv",
+    "ipa": "/ˈæd.ɪ.kwət.li/",
+    "meaning": "đầy đủ, thỏa đáng",
+    "example": "Make sure all temporary staff are adequately trained before the holiday rush.",
+    "level": "700-800",
+    "examples": [
+      {
+        "en": "Make sure all temporary staff are adequately trained before the holiday rush.",
+        "vi": "Đảm bảo toàn bộ nhân viên thời vụ được đào tạo đầy đủ trước mùa cao điểm lễ."
+      },
+      {
+        "en": "The storage room must be adequately ventilated to protect stored paper.",
+        "vi": "Phòng kho phải được thông gió đầy đủ để bảo vệ giấy lưu trữ."
+      },
+      {
+        "en": "Our contingency fund is adequately funded to cover unexpected repairs.",
+        "vi": "Quỹ dự phòng của chúng tôi có đủ nguồn lực để trang trải các sửa chữa phát sinh."
+      }
+    ]
+  },
+  {
+    "id": 2190,
+    "word": "accurately",
+    "pos": "adv",
+    "ipa": "/ˈæk.jər.ət.li/",
+    "meaning": "chính xác",
+    "example": "Barcode scanners track inventory levels accurately in real time.",
+    "level": "700-800",
+    "examples": [
+      {
+        "en": "Barcode scanners track inventory levels accurately in real time.",
+        "vi": "Máy quét mã vạch theo dõi mức tồn kho chính xác theo thời gian thực."
+      },
+      {
+        "en": "Please verify that your tax details are entered accurately on the form.",
+        "vi": "Vui lòng kiểm tra thông tin thuế đã được điền chính xác trên biểu mẫu chưa."
+      },
+      {
+        "en": "The analyst accurately predicted the sharp rebound in travel bookings.",
+        "vi": "Nhà phân tích đã dự đoán chính xác sự phục hồi mạnh của lượng đặt vé du lịch."
+      }
+    ]
+  },
+  {
+    "id": 2191,
+    "word": "increasingly",
+    "pos": "adv",
+    "ipa": "/ɪnˈkriː.sɪŋ.li/",
+    "meaning": "ngày càng tăng",
+    "example": "Shoppers are becoming increasingly conscious of eco-friendly packaging.",
+    "level": "700-800",
+    "examples": [
+      {
+        "en": "Shoppers are becoming increasingly conscious of eco-friendly packaging.",
+        "vi": "Người tiêu dùng ngày càng quan tâm hơn đến bao bì thân thiện môi trường."
+      },
+      {
+        "en": "Hybrid work models have grown increasingly common in tech firms.",
+        "vi": "Mô hình làm việc kết hợp ngày càng phổ biến tại các công ty công nghệ."
+      },
+      {
+        "en": "Cybersecurity audits are increasingly essential for online retailers.",
+        "vi": "Kiểm toán an ninh mạng ngày càng thiết yếu đối với các nhà bán lẻ trực tuyến."
+      }
+    ]
+  },
+  {
+    "id": 2192,
+    "word": "formerly",
+    "pos": "adv",
+    "ipa": "/ˈfɔːr.mər.li/",
+    "meaning": "trước đây, nguyên là",
+    "example": "The gallery is housed in a brick building formerly used as a textile mill.",
+    "level": "700-800",
+    "examples": [
+      {
+        "en": "The gallery is housed in a brick building formerly used as a textile mill.",
+        "vi": "Phòng trưng bày nằm trong tòa nhà gạch trước đây là xưởng dệt."
+      },
+      {
+        "en": "Ms. Tanaka, formerly head of logistics, now leads global procurement.",
+        "vi": "Cô Tanaka, nguyên trưởng phòng hậu cần, hiện phụ trách thu mua toàn cầu."
+      },
+      {
+        "en": "The airline, formerly known as Air Pacific, rebranded five years ago.",
+        "vi": "Hãng hàng không trước đây có tên Air Pacific đã đổi thương hiệu năm năm trước."
+      }
+    ]
+  },
+  {
+    "id": 2193,
+    "word": "routinely",
+    "pos": "adv",
+    "ipa": "/ruːˈtiːn.li/",
+    "meaning": "theo thông lệ, thường lệ",
+    "example": "Our IT team routinely runs security scans every Sunday night.",
+    "level": "700-800",
+    "examples": [
+      {
+        "en": "Our IT team routinely runs security scans every Sunday night.",
+        "vi": "Đội IT của chúng tôi thường lệ chạy quét bảo mật mỗi tối Chủ nhật."
+      },
+      {
+        "en": "Technicians routinely calibrate the sensors before each production run.",
+        "vi": "Kỹ thuật viên theo thông lệ hiệu chuẩn cảm biến trước mỗi ca sản xuất."
+      },
+      {
+        "en": "Branch managers routinely share weekly metrics during Monday briefings.",
+        "vi": "Các quản lý chi nhánh theo thông lệ chia sẻ chỉ số tuần vào cuộc họp thứ Hai."
+      }
+    ]
+  },
+  {
+    "id": 2194,
+    "word": "periodically",
+    "pos": "adv",
+    "ipa": "/ˌpɪr.iˈɑː.dɪ.kəl.i/",
+    "meaning": "định kỳ, thỉnh thoảng",
+    "example": "Passwords should be updated periodically to protect corporate accounts.",
+    "level": "700-800",
+    "examples": [
+      {
+        "en": "Passwords should be updated periodically to protect corporate accounts.",
+        "vi": "Mật khẩu nên được thay đổi định kỳ để bảo vệ tài khoản công ty."
+      },
+      {
+        "en": "The committee meets periodically to review vendor compliance reports.",
+        "vi": "Ủy ban họp định kỳ để xem xét báo cáo tuân thủ của nhà cung cấp."
+      },
+      {
+        "en": "Water filters in the break room are replaced periodically by maintenance.",
+        "vi": "Lõi lọc nước trong phòng nghỉ được bộ phận bảo trì thay định kỳ."
+      }
+    ]
+  },
+  {
+    "id": 2195,
+    "word": "following",
+    "pos": "prep",
+    "ipa": "/ˈfɑː.loʊ.ɪŋ/",
+    "meaning": "sau khi, tiếp theo (+ danh từ)",
+    "example": "A light lunch will be served following the morning keynote session.",
+    "level": "700-800",
+    "examples": [
+      {
+        "en": "A light lunch will be served following the morning keynote session.",
+        "vi": "Bữa trưa nhẹ sẽ được phục vụ sau phiên diễn thuyết buổi sáng."
+      },
+      {
+        "en": "Following a thorough audit, the firm received ISO quality certification.",
+        "vi": "Sau cuộc kiểm toán kỹ lưỡng, công ty đã nhận chứng chỉ chất lượng ISO."
+      },
+      {
+        "en": "Store hours will be extended following the holiday grand reopening.",
+        "vi": "Giờ mở cửa hàng sẽ được kéo dài sau lễ khai trương lại dịp lễ."
+      }
+    ]
+  },
+  {
+    "id": 2196,
+    "word": "pending",
+    "pos": "prep",
+    "ipa": "/ˈpen.dɪŋ/",
+    "meaning": "trong khi chờ đợi",
+    "example": "The merger remains on hold pending approval from regulatory authorities.",
+    "level": "700-800",
+    "examples": [
+      {
+        "en": "The merger remains on hold pending approval from regulatory authorities.",
+        "vi": "Thương vụ sáp nhập tạm dừng trong khi chờ cơ quan quản lý phê duyệt."
+      },
+      {
+        "en": "Your application is under review pending verification of your references.",
+        "vi": "Hồ sơ của bạn đang được xem xét trong lúc chờ xác minh người tham chiếu."
+      },
+      {
+        "en": "New hires receive temporary badges pending completion of orientation.",
+        "vi": "Nhân viên mới nhận thẻ tạm trong khi chờ hoàn tất buổi định hướng."
+      }
+    ]
+  },
+  {
+    "id": 2197,
+    "word": "regardless of",
+    "pos": "prep",
+    "ipa": "/rɪˈɡɑːrd.ləs əv/",
+    "meaning": "bất kể, không phân biệt",
+    "example": "All employees must complete fire safety training regardless of department.",
+    "level": "700-800",
+    "examples": [
+      {
+        "en": "All employees must complete fire safety training regardless of department.",
+        "vi": "Mọi nhân viên phải hoàn thành tập huấn phòng cháy chữa cháy bất kể phòng ban nào."
+      },
+      {
+        "en": "We guarantee 24-hour technical support regardless of your plan tier.",
+        "vi": "Chúng tôi cam kết hỗ trợ kỹ thuật 24 giờ bất kể bạn dùng gói dịch vụ nào."
+      },
+      {
+        "en": "Every order qualifies for tracking updates regardless of total value.",
+        "vi": "Mọi đơn hàng đều có mã theo dõi bất kể giá trị đơn hàng."
+      }
+    ]
+  },
+  {
+    "id": 2198,
+    "word": "in accordance with",
+    "pos": "prep",
+    "ipa": "/ɪn əˈkɔːr.dəns wɪð/",
+    "meaning": "tuân theo, phù hợp với",
+    "example": "All chemical waste is disposed of in accordance with environmental laws.",
+    "level": "700-800",
+    "examples": [
+      {
+        "en": "All chemical waste is disposed of in accordance with environmental laws.",
+        "vi": "Mọi chất thải hóa học được xử lý tuân theo đúng luật bảo vệ môi trường."
+      },
+      {
+        "en": "Bonuses are distributed in accordance with individual performance ratings.",
+        "vi": "Tiền thưởng được phân bổ phù hợp với kết quả đánh giá hiệu suất cá nhân."
+      },
+      {
+        "en": "The building was constructed in accordance with strict seismic codes.",
+        "vi": "Tòa nhà được xây dựng tuân thủ nghiêm ngặt tiêu chuẩn chống động đất."
+      }
+    ]
+  },
+  {
+    "id": 2199,
+    "word": "contrary to",
+    "pos": "prep",
+    "ipa": "/ˈkɑːn.trer.i tuː/",
+    "meaning": "trái ngược với",
+    "example": "Contrary to early forecasts, fourth-quarter revenue hit a record high.",
+    "level": "700-800",
+    "examples": [
+      {
+        "en": "Contrary to early forecasts, fourth-quarter revenue hit a record high.",
+        "vi": "Trái ngược với dự báo ban đầu, doanh thu quý bốn đạt mức cao kỷ lục."
+      },
+      {
+        "en": "Contrary to popular belief, the software requires very little memory.",
+        "vi": "Trái với suy nghĩ phổ biến, phần mềm này tiêu tốn rất ít bộ nhớ."
+      },
+      {
+        "en": "Sharing login credentials is strictly contrary to company security rules.",
+        "vi": "Chia sẻ thông tin đăng nhập hoàn toàn trái với quy định bảo mật công ty."
+      }
+    ]
+  },
+  {
+    "id": 2200,
+    "word": "alongside",
+    "pos": "prep",
+    "ipa": "/əˌlɔːŋˈsaɪd/",
+    "meaning": "cùng với, bên cạnh",
+    "example": "Interns will work alongside senior engineers on live customer projects.",
+    "level": "700-800",
+    "examples": [
+      {
+        "en": "Interns will work alongside senior engineers on live customer projects.",
+        "vi": "Thực tập sinh sẽ làm việc cùng các kỹ sư cao cấp trên dự án thật."
+      },
+      {
+        "en": "The new mobile app launched alongside an upgraded web dashboard.",
+        "vi": "Ứng dụng di động mới ra mắt song song với trang quản trị web nâng cấp."
+      },
+      {
+        "en": "A café operates alongside the bookstore on the ground floor.",
+        "vi": "Một quán cà phê hoạt động ngay bên cạnh hiệu sách ở tầng trệt."
+      }
+    ]
+  },
+  {
+    "id": 2201,
+    "word": "via",
+    "pos": "prep",
+    "ipa": "/ˈvaɪ.ə/",
+    "meaning": "thông qua, qua đường",
+    "example": "Candidates will be notified of interview times via email by Friday.",
+    "level": "700-800",
+    "examples": [
+      {
+        "en": "Candidates will be notified of interview times via email by Friday.",
+        "vi": "Ứng viên sẽ được thông báo lịch phỏng vấn qua email trước thứ Sáu."
+      },
+      {
+        "en": "The cargo ship travels from Busan to Rotterdam via the Suez Canal.",
+        "vi": "Tàu hàng đi từ Busan đến Rotterdam qua kênh đào Suez."
+      },
+      {
+        "en": "Customers can now renew their policies directly via the mobile app.",
+        "vi": "Khách hàng giờ có thể gia hạn hợp đồng trực tiếp thông qua ứng dụng di động."
+      }
+    ]
+  },
+  {
+    "id": 2202,
+    "word": "versus",
+    "pos": "prep",
+    "ipa": "/ˈvɜːr.səs/",
+    "meaning": "so với, đấu với",
+    "example": "The report compares leasing equipment versus purchasing it outright.",
+    "level": "700-800",
+    "examples": [
+      {
+        "en": "The report compares leasing equipment versus purchasing it outright.",
+        "vi": "Báo cáo so sánh giữa việc thuê thiết bị với việc mua đứt."
+      },
+      {
+        "en": "We analyzed online ad conversions versus print magazine campaigns.",
+        "vi": "Chúng tôi phân tích tỷ lệ chuyển đổi quảng cáo trực tuyến so với báo in."
+      },
+      {
+        "en": "Management weighed short-term savings versus long-term reliability.",
+        "vi": "Ban quản lý cân nhắc giữa tiết kiệm ngắn hạn so với độ bền lâu dài."
+      }
+    ]
+  },
+  {
+    "id": 2203,
+    "word": "owing to",
+    "pos": "prep",
+    "ipa": "/ˈoʊ.ɪŋ tuː/",
+    "meaning": "bởi vì, do (+ danh từ)",
+    "example": "The ferry service was canceled owing to dense fog along the coast.",
+    "level": "700-800",
+    "examples": [
+      {
+        "en": "The ferry service was canceled owing to dense fog along the coast.",
+        "vi": "Chuyến phà bị hủy do sương mù dày đặc dọc bờ biển."
+      },
+      {
+        "en": "Our hotel is fully booked this weekend owing to the international expo.",
+        "vi": "Khách sạn kín phòng cuối tuần này do hội chợ quốc tế."
+      },
+      {
+        "en": "Production slowed briefly owing to a delay in raw steel shipments.",
+        "vi": "Sản xuất chậm lại đôi chút do lô thép nguyên liệu giao trễ."
+      }
+    ]
+  },
+  {
+    "id": 2204,
+    "word": "even though",
+    "pos": "conj",
+    "ipa": "/ˈiː.vən ðoʊ/",
+    "meaning": "mặc dù, cho dù (+ mệnh đề)",
+    "example": "Even though the venue changed last minute, attendance remained strong.",
+    "level": "700-800",
+    "examples": [
+      {
+        "en": "Even though the venue changed last minute, attendance remained strong.",
+        "vi": "Mặc dù địa điểm đổi vào phút chót, lượng người tham dự vẫn rất đông."
+      },
+      {
+        "en": "He finished the financial audit on time even though two teammates were sick.",
+        "vi": "Anh ấy hoàn thành kiểm toán đúng hạn dù hai đồng nghiệp bị ốm."
+      },
+      {
+        "en": "We kept the store price unchanged even though shipping costs rose.",
+        "vi": "Chúng tôi giữ nguyên giá bán dù chi phí vận chuyển tăng lên."
+      }
+    ]
+  },
+  {
+    "id": 2205,
+    "word": "provided that",
+    "pos": "conj",
+    "ipa": "/prəˈvaɪ.dɪd ðæt/",
+    "meaning": "miễn là, với điều kiện là",
+    "example": "Employees may work remotely on Fridays provided that all tasks are met.",
+    "level": "700-800",
+    "examples": [
+      {
+        "en": "Employees may work remotely on Fridays provided that all tasks are met.",
+        "vi": "Nhân viên có thể làm việc từ xa thứ Sáu miễn là hoàn thành đủ đầu việc."
+      },
+      {
+        "en": "We offer a full refund provided that the item is returned unopened.",
+        "vi": "Chúng tôi hoàn tiền toàn bộ với điều kiện sản phẩm trả lại chưa mở hộp."
+      },
+      {
+        "en": "The loan will be approved provided that the firm submits audited statements.",
+        "vi": "Khoản vay sẽ được duyệt miễn là công ty nộp báo cáo tài chính đã kiểm toán."
+      }
+    ]
+  },
+  {
+    "id": 2206,
+    "word": "as long as",
+    "pos": "conj",
+    "ipa": "/æz lɔːŋ æz/",
+    "meaning": "miễn là, chừng nào mà",
+    "example": "You can reschedule your flight free of charge as long as you give 24 hours' notice.",
+    "level": "700-800",
+    "examples": [
+      {
+        "en": "You can reschedule your flight free of charge as long as you give 24 hours' notice.",
+        "vi": "Bạn có thể đổi lịch bay miễn phí miễn là báo trước 24 giờ."
+      },
+      {
+        "en": "Parking is complimentary as long as you validate your ticket at reception.",
+        "vi": "Gửi xe miễn phí miễn là bạn đóng dấu vé tại quầy lễ tân."
+      },
+      {
+        "en": "The equipment warranty stays active as long as original parts are used.",
+        "vi": "Bảo hành thiết bị vẫn còn hiệu lực miễn là dùng linh kiện chính hãng."
+      }
+    ]
+  },
+  {
+    "id": 2207,
+    "word": "furthermore",
+    "pos": "conj",
+    "ipa": "/ˌfɜːr.ðərˈmɔːr/",
+    "meaning": "hơn nữa, ngoài ra",
+    "example": "The new printer is faster; furthermore, it uses thirty percent less ink.",
+    "level": "700-800",
+    "examples": [
+      {
+        "en": "The new printer is faster; furthermore, it uses thirty percent less ink.",
+        "vi": "Máy in mới nhanh hơn; hơn nữa, nó tiết kiệm ba mươi phần trăm mực."
+      },
+      {
+        "en": "The candidate has strong coding skills; furthermore, she has led agile teams.",
+        "vi": "Ứng viên có kỹ năng lập trình tốt; hơn nữa, cô ấy từng dẫn dắt nhóm agile."
+      },
+      {
+        "en": "Downtown rents are rising; furthermore, parking space has become scarce.",
+        "vi": "Giá thuê trung tâm đang tăng; hơn nữa, chỗ đậu xe ngày càng khan hiếm."
+      }
+    ]
+  },
+  {
+    "id": 2208,
+    "word": "moreover",
+    "pos": "conj",
+    "ipa": "/mɔːrˈoʊ.vər/",
+    "meaning": "hơn thế nữa, vả lại",
+    "example": "The hotel sits near the subway; moreover, it offers free airport transfers.",
+    "level": "700-800",
+    "examples": [
+      {
+        "en": "The hotel sits near the subway; moreover, it offers free airport transfers.",
+        "vi": "Khách sạn nằm gần tàu điện ngầm; hơn thế nữa, còn có xe đưa đón sân bay miễn phí."
+      },
+      {
+        "en": "Solar roofing cuts utility bills; moreover, it qualifies for tax credits.",
+        "vi": "Mái năng lượng mặt trời giảm tiền điện; hơn thế nữa, còn được khấu trừ thuế."
+      },
+      {
+        "en": "The proposal stays under budget; moreover, it shortens delivery by two weeks.",
+        "vi": "Đề xuất nằm dưới ngân sách; hơn thế nữa, còn rút ngắn thời gian giao hai tuần."
+      }
+    ]
+  },
+  {
+    "id": 2209,
+    "word": "otherwise",
+    "pos": "conj",
+    "ipa": "/ˈʌð.ər.waɪz/",
+    "meaning": "nếu không thì, mặt khác",
+    "example": "Submit your travel claims by Friday; otherwise, payment waits until next month.",
+    "level": "700-800",
+    "examples": [
+      {
+        "en": "Submit your travel claims by Friday; otherwise, payment waits until next month.",
+        "vi": "Nộp giấy thanh toán công tác trước thứ Sáu; nếu không, tiền sẽ dời sang tháng sau."
+      },
+      {
+        "en": "Please back up the database first; otherwise, recent edits could be lost.",
+        "vi": "Hãy sao lưu cơ sở dữ liệu trước; nếu không, các chỉnh sửa gần đây có thể mất."
+      },
+      {
+        "en": "Confirm your attendance today; otherwise, your seat will go to the waitlist.",
+        "vi": "Xác nhận tham dự hôm nay; nếu không, chỗ của bạn sẽ nhường cho danh sách chờ."
+      }
+    ]
+  },
+  {
+    "id": 2210,
+    "word": "as well as",
+    "pos": "conj",
+    "ipa": "/æz wel æz/",
+    "meaning": "cũng như là",
+    "example": "The workshop covers budgeting basics as well as tax planning strategies.",
+    "level": "700-800",
+    "examples": [
+      {
+        "en": "The workshop covers budgeting basics as well as tax planning strategies.",
+        "vi": "Buổi hội thảo đề cập kiến thức ngân sách cơ bản cũng như chiến lược lập kế hoạch thuế."
+      },
+      {
+        "en": "The manager, as well as two senior analysts, will attend the summit.",
+        "vi": "Người quản lý, cũng như hai chuyên viên phân tích cao cấp, sẽ dự hội nghị thượng đỉnh."
+      },
+      {
+        "en": "Our clinic provides dental care as well as routine physical exams.",
+        "vi": "Phòng khám của chúng tôi cung cấp dịch vụ nha khoa cũng như khám tổng quát định kỳ."
+      }
+    ]
+  },
+  {
+    "id": 2211,
+    "word": "subsequently",
+    "pos": "adv",
+    "ipa": "/ˈsʌb.sɪ.kwənt.li/",
+    "meaning": "sau đó, kế tiếp đó",
+    "example": "The startup raised seed capital and subsequently expanded into three markets.",
+    "level": "800-900",
+    "examples": [
+      {
+        "en": "The startup raised seed capital and subsequently expanded into three markets.",
+        "vi": "Công ty khởi nghiệp gọi vốn hạt giống và sau đó mở rộng sang ba thị trường."
+      },
+      {
+        "en": "A minor flaw was found during testing and subsequently corrected before launch.",
+        "vi": "Một lỗi nhỏ được phát hiện lúc thử nghiệm và sau đó đã được sửa trước khi ra mắt."
+      },
+      {
+        "en": "She joined as an intern and was subsequently promoted to project lead.",
+        "vi": "Cô ấy vào làm thực tập sinh và sau đó được thăng chức thành trưởng dự án."
+      }
+    ]
+  },
+  {
+    "id": 2212,
+    "word": "consequently",
+    "pos": "adv",
+    "ipa": "/ˈkɑːn.sə.kwənt.li/",
+    "meaning": "do đó, hậu quả là",
+    "example": "Port congestion delayed raw materials; consequently, assembly fell behind.",
+    "level": "800-900",
+    "examples": [
+      {
+        "en": "Port congestion delayed raw materials; consequently, assembly fell behind.",
+        "vi": "Tắc nghẽn cảng làm trễ nguyên liệu; do đó, dây chuyền lắp ráp bị chậm tiến độ."
+      },
+      {
+        "en": "The firm cut unnecessary subscriptions and consequently saved $40,000 a year.",
+        "vi": "Công ty cắt giảm các gói dịch vụ thừa và kết quả là tiết kiệm 40.000 đô mỗi năm."
+      },
+      {
+        "en": "Several key engineers retired; consequently, HR accelerated campus recruiting.",
+        "vi": "Một số kỹ sư chủ chốt nghỉ hưu; do đó, phòng nhân sự đẩy mạnh tuyển dụng sinh viên."
+      }
+    ]
+  },
+  {
+    "id": 2213,
+    "word": "alternatively",
+    "pos": "adv",
+    "ipa": "/ɔːlˈtɜːr.nə.tɪv.li/",
+    "meaning": "hoặc là, như một lựa chọn khác",
+    "example": "You may pay online by card; alternatively, wire transfers are accepted.",
+    "level": "800-900",
+    "examples": [
+      {
+        "en": "You may pay online by card; alternatively, wire transfers are accepted.",
+        "vi": "Bạn có thể thanh toán trực tuyến bằng thẻ; hoặc chuyển khoản ngân hàng cũng được chấp nhận."
+      },
+      {
+        "en": "Guests can take the express train; alternatively, a private shuttle is available.",
+        "vi": "Khách có thể đi tàu tốc hành; hoặc lựa chọn khác là dùng xe đưa đón riêng."
+      },
+      {
+        "en": "Upload your resume on our portal; alternatively, email it to careers@firm.com.",
+        "vi": "Tải CV lên cổng tuyển dụng; hoặc gửi qua email tới careers@firm.com."
+      }
+    ]
+  },
+  {
+    "id": 2214,
+    "word": "notably",
+    "pos": "adv",
+    "ipa": "/ˈnoʊ.tə.bli/",
+    "meaning": "đáng chú ý là, đặc biệt là",
+    "example": "Several regions outperformed targets, most notably our Singapore office.",
+    "level": "800-900",
+    "examples": [
+      {
+        "en": "Several regions outperformed targets, most notably our Singapore office.",
+        "vi": "Nhiều khu vực vượt chỉ tiêu, đáng chú ý nhất là văn phòng Singapore."
+      },
+      {
+        "en": "Energy consumption dropped notably after the automated lighting upgrade.",
+        "vi": "Mức tiêu thụ điện giảm đáng kể sau khi nâng cấp hệ thống đèn tự động."
+      },
+      {
+        "en": "The expo attracted industry leaders, notably CEOs from major logistics firms.",
+        "vi": "Triển lãm thu hút các lãnh đạo đầu ngành, đặc biệt là CEO các hãng logistics lớn."
+      }
+    ]
+  },
+  {
+    "id": 2215,
+    "word": "exceptionally",
+    "pos": "adv",
+    "ipa": "/ɪkˈsep.ʃən.əl.i/",
+    "meaning": "đặc biệt xuất sắc, khác thường",
+    "example": "The new acoustic panels performed exceptionally well in lab tests.",
+    "level": "800-900",
+    "examples": [
+      {
+        "en": "The new acoustic panels performed exceptionally well in lab tests.",
+        "vi": "Các tấm tiêu âm mới đạt hiệu quả xuất sắc trong thử nghiệm phòng lab."
+      },
+      {
+        "en": "Ms. Cho delivered an exceptionally clear presentation to the investors.",
+        "vi": "Cô Cho đã có bài thuyết trình rõ ràng xuất sắc trước các nhà đầu tư."
+      },
+      {
+        "en": "Holiday foot traffic was exceptionally strong despite cold weather.",
+        "vi": "Lượng khách mua sắm dịp lễ đông khác thường bất chấp thời tiết lạnh."
+      }
+    ]
+  },
+  {
+    "id": 2216,
+    "word": "unanimously",
+    "pos": "adv",
+    "ipa": "/juːˈnæn.ɪ.məs.li/",
+    "meaning": "nhất trí hoàn toàn, đồng thuận 100%",
+    "example": "The board of directors unanimously approved the five-year expansion plan.",
+    "level": "800-900",
+    "examples": [
+      {
+        "en": "The board of directors unanimously approved the five-year expansion plan.",
+        "vi": "Hội đồng quản trị nhất trí hoàn toàn thông qua kế hoạch mở rộng năm năm."
+      },
+      {
+        "en": "Committee members voted unanimously to award the grant to Dr. Patel.",
+        "vi": "Các thành viên ủy ban đồng thuận 100% trao khoản tài trợ cho tiến sĩ Patel."
+      },
+      {
+        "en": "The revised safety protocol was unanimously endorsed by union leaders.",
+        "vi": "Quy trình an toàn sửa đổi được lãnh đạo công đoàn nhất trí ủng hộ."
+      }
+    ]
+  },
+  {
+    "id": 2217,
+    "word": "predominantly",
+    "pos": "adv",
+    "ipa": "/prɪˈdɑː.mɪ.nənt.li/",
+    "meaning": "chủ yếu, phần lớn",
+    "example": "Our subscriber base consists predominantly of working professionals.",
+    "level": "800-900",
+    "examples": [
+      {
+        "en": "Our subscriber base consists predominantly of working professionals.",
+        "vi": "Tệp người đăng ký của chúng tôi chủ yếu gồm người đi làm chuyên nghiệp."
+      },
+      {
+        "en": "The industrial park is predominantly occupied by biotech manufacturers.",
+        "vi": "Khu công nghiệp phần lớn là nơi đặt trụ sở của các nhà sản xuất công nghệ sinh học."
+      },
+      {
+        "en": "Early orders came predominantly from domestic wholesale distributors.",
+        "vi": "Các đơn hàng đầu tiên chủ yếu đến từ nhà phân phối sỉ trong nước."
+      }
+    ]
+  },
+  {
+    "id": 2218,
+    "word": "simultaneously",
+    "pos": "adv",
+    "ipa": "/ˌsaɪ.məlˈteɪ.ni.əs.li/",
+    "meaning": "đồng thời, cùng một lúc",
+    "example": "The flagship smartphone will launch simultaneously in twelve countries.",
+    "level": "800-900",
+    "examples": [
+      {
+        "en": "The flagship smartphone will launch simultaneously in twelve countries.",
+        "vi": "Mẫu điện thoại chủ lực sẽ ra mắt đồng thời tại mười hai quốc gia."
+      },
+      {
+        "en": "The platform allows up to fifty participants to edit files simultaneously.",
+        "vi": "Nền tảng cho phép tới năm mươi người chỉnh sửa tài liệu cùng lúc."
+      },
+      {
+        "en": "Two maintenance crews worked simultaneously to reopen the runway on time.",
+        "vi": "Hai đội bảo trì làm việc song song để mở lại đường băng đúng giờ."
+      }
+    ]
+  },
+  {
+    "id": 2219,
+    "word": "retroactively",
+    "pos": "adv",
+    "ipa": "/ˌret.roʊˈæk.tɪv.li/",
+    "meaning": "có hiệu lực hồi tố (tính ngược về trước)",
+    "example": "The salary adjustment will be applied retroactively to January 1.",
+    "level": "800-900",
+    "examples": [
+      {
+        "en": "The salary adjustment will be applied retroactively to January 1.",
+        "vi": "Mức điều chỉnh lương sẽ được áp dụng hồi tố tính từ ngày 1 tháng Giêng."
+      },
+      {
+        "en": "Discount codes cannot be applied retroactively to completed orders.",
+        "vi": "Mã giảm giá không thể áp dụng hồi tố cho các đơn hàng đã hoàn tất."
+      },
+      {
+        "en": "Overtime rates were updated retroactively following the labor agreement.",
+        "vi": "Mức lương tăng ca được cập nhật hồi tố sau thỏa thuận lao động."
+      }
+    ]
+  },
+  {
+    "id": 2220,
+    "word": "proactively",
+    "pos": "adv",
+    "ipa": "/ˌproʊˈæk.tɪv.li/",
+    "meaning": "chủ động",
+    "example": "Our account managers proactively reach out before contracts expire.",
+    "level": "800-900",
+    "examples": [
+      {
+        "en": "Our account managers proactively reach out before contracts expire.",
+        "vi": "Các quản lý tài khoản chủ động liên hệ trước khi hợp đồng hết hạn."
+      },
+      {
+        "en": "The company proactively recalled the batch before any injuries occurred.",
+        "vi": "Công ty đã chủ động thu hồi lô hàng trước khi xảy ra bất kỳ sự cố nào."
+      },
+      {
+        "en": "IT engineers proactively patch vulnerabilities every week.",
+        "vi": "Các kỹ sư IT chủ động vá lỗ hổng bảo mật hằng tuần."
+      }
+    ]
+  },
+  {
+    "id": 2221,
+    "word": "meticulously",
+    "pos": "adv",
+    "ipa": "/məˈtɪk.jə.ləs.li/",
+    "meaning": "tỉ mỉ, cẩn trọng từng chi tiết",
+    "example": "Every luxury watch is meticulously assembled and tested by hand.",
+    "level": "800-900",
+    "examples": [
+      {
+        "en": "Every luxury watch is meticulously assembled and tested by hand.",
+        "vi": "Mỗi chiếc đồng hồ cao cấp đều được lắp ráp và kiểm tra thủ công tỉ mỉ."
+      },
+      {
+        "en": "The curator meticulously cataloged over four hundred historical artifacts.",
+        "vi": "Người phụ trách bảo tàng đã lập danh mục tỉ mỉ hơn bốn trăm hiện vật lịch sử."
+      },
+      {
+        "en": "Auditors meticulously verified each invoice against shipping records.",
+        "vi": "Kiểm toán viên đối chiếu tỉ mỉ từng hóa đơn với chứng từ giao hàng."
+      }
+    ]
+  },
+  {
+    "id": 2222,
+    "word": "diligently",
+    "pos": "adv",
+    "ipa": "/ˈdɪl.ɪ.dʒənt.li/",
+    "meaning": "chăm chỉ, siêng năng, tận tụy",
+    "example": "The task force worked diligently to restore service before Monday morning.",
+    "level": "800-900",
+    "examples": [
+      {
+        "en": "The task force worked diligently to restore service before Monday morning.",
+        "vi": "Nhóm đặc nhiệm đã làm việc tận tụy để khôi phục dịch vụ trước sáng thứ Hai."
+      },
+      {
+        "en": "She diligently documented every requirement during client interviews.",
+        "vi": "Cô ấy cẩn thận ghi chép đầy đủ mọi yêu cầu trong các buổi phỏng vấn khách hàng."
+      },
+      {
+        "en": "Technicians diligently inspected the bridge cables after the earthquake.",
+        "vi": "Các kỹ thuật viên miệt mài kiểm tra dây cáp cầu sau trận động đất."
+      }
+    ]
+  },
+  {
+    "id": 2223,
+    "word": "strategically",
+    "pos": "adv",
+    "ipa": "/strəˈtiː.dʒɪ.kəl.i/",
+    "meaning": "một cách chiến lược",
+    "example": "The distribution center is strategically located near two major highways.",
+    "level": "800-900",
+    "examples": [
+      {
+        "en": "The distribution center is strategically located near two major highways.",
+        "vi": "Trung tâm phân phối nằm ở vị trí chiến lược gần hai tuyến cao tốc lớn."
+      },
+      {
+        "en": "Management strategically diversified suppliers to reduce geopolitical risk.",
+        "vi": "Ban lãnh đạo đa dạng hóa nhà cung cấp có chiến lược để giảm rủi ro."
+      },
+      {
+        "en": "Promotional kiosks were strategically placed near the subway exits.",
+        "vi": "Các quầy giới thiệu được đặt khéo léo ở vị trí chiến lược gần lối ra tàu điện."
+      }
+    ]
+  },
+  {
+    "id": 2224,
+    "word": "ultimately",
+    "pos": "adv",
+    "ipa": "/ˈʌl.tə.mət.li/",
+    "meaning": "cuối cùng, xét cho cùng",
+    "example": "Although several vendors bid, the contract ultimately went to Apex Tech.",
+    "level": "800-900",
+    "examples": [
+      {
+        "en": "Although several vendors bid, the contract ultimately went to Apex Tech.",
+        "vi": "Dù nhiều nhà cung cấp dự thầu, hợp đồng cuối cùng thuộc về Apex Tech."
+      },
+      {
+        "en": "Strong customer service is ultimately what drives repeat business.",
+        "vi": "Dịch vụ khách hàng tốt xét cho cùng là yếu tố giữ chân khách quay lại."
+      },
+      {
+        "en": "The CEO is ultimately responsible for approving the annual capital budget.",
+        "vi": "CEO là người chịu trách nhiệm cuối cùng trong việc duyệt ngân sách đầu tư hằng năm."
+      }
+    ]
+  },
+  {
+    "id": 2225,
+    "word": "amid",
+    "pos": "prep",
+    "ipa": "/əˈmɪd/",
+    "meaning": "giữa lúc, trong bối cảnh",
+    "example": "The retailer expanded online sales amid declining mall foot traffic.",
+    "level": "800-900",
+    "examples": [
+      {
+        "en": "The retailer expanded online sales amid declining mall foot traffic.",
+        "vi": "Nhà bán lẻ mở rộng bán hàng trực tuyến giữa lúc lượng khách trung tâm thương mại giảm."
+      },
+      {
+        "en": "Central banks held rates steady amid concerns over persistent inflation.",
+        "vi": "Các ngân hàng trung ương giữ nguyên lãi suất trong bối cảnh lo ngại lạm phát kéo dài."
+      },
+      {
+        "en": "The new CEO took office amid strong investor optimism.",
+        "vi": "CEO mới nhậm chức trong bầu không khí lạc quan mạnh mẽ từ nhà đầu tư."
+      }
+    ]
+  },
+  {
+    "id": 2226,
+    "word": "beneath",
+    "pos": "prep",
+    "ipa": "/bɪˈniːθ/",
+    "meaning": "ở bên dưới",
+    "example": "Additional power outlets are installed beneath every conference table.",
+    "level": "800-900",
+    "examples": [
+      {
+        "en": "Additional power outlets are installed beneath every conference table.",
+        "vi": "Các ổ cắm điện bổ sung được lắp đặt bên dưới mỗi bàn hội nghị."
+      },
+      {
+        "en": "A three-level parking structure lies directly beneath the office tower.",
+        "vi": "Một hầm gửi xe ba tầng nằm ngay bên dưới tòa tháp văn phòng."
+      },
+      {
+        "en": "Please sign your full name on the line beneath the terms of agreement.",
+        "vi": "Vui lòng ký họ tên đầy đủ vào dòng phía dưới các điều khoản thỏa thuận."
+      }
+    ]
+  },
+  {
+    "id": 2227,
+    "word": "in spite of",
+    "pos": "prep",
+    "ipa": "/ɪn spaɪt əv/",
+    "meaning": "mặc dù, bất chấp (+ danh từ)",
+    "example": "In spite of the brief power outage, the symposium concluded on schedule.",
+    "level": "800-900",
+    "examples": [
+      {
+        "en": "In spite of the brief power outage, the symposium concluded on schedule.",
+        "vi": "Bất chấp sự cố mất điện ngắn, hội thảo vẫn kết thúc đúng lịch trình."
+      },
+      {
+        "en": "The product won design awards in spite of its modest development budget.",
+        "vi": "Sản phẩm giành giải thưởng thiết kế bất chấp ngân sách phát triển khiêm tốn."
+      },
+      {
+        "en": "In spite of fierce competition, our market share climbed two percent.",
+        "vi": "Bất chấp cạnh tranh khốc liệt, thị phần của chúng tôi vẫn tăng hai phần trăm."
+      }
+    ]
+  },
+  {
+    "id": 2228,
+    "word": "by means of",
+    "pos": "prep",
+    "ipa": "/baɪ miːnz əv/",
+    "meaning": "bằng phương tiện, nhờ vào",
+    "example": "The firm improved onboarding efficiency by means of interactive modules.",
+    "level": "800-900",
+    "examples": [
+      {
+        "en": "The firm improved onboarding efficiency by means of interactive modules.",
+        "vi": "Công ty nâng cao hiệu quả đào tạo nhân viên mới bằng các học phần tương tác."
+      },
+      {
+        "en": "Goods are transported to the island by means of refrigerated barges.",
+        "vi": "Hàng hóa được vận chuyển ra đảo bằng sà lan đông lạnh."
+      },
+      {
+        "en": "Customers can verify their identity by means of a two-factor code.",
+        "vi": "Khách hàng có thể xác minh danh tính thông qua mã bảo mật hai lớp."
+      }
+    ]
+  },
+  {
+    "id": 2229,
+    "word": "in light of",
+    "pos": "prep",
+    "ipa": "/ɪn laɪt əv/",
+    "meaning": "xét đến, căn cứ vào",
+    "example": "In light of recent feedback, we have simplified the checkout process.",
+    "level": "800-900",
+    "examples": [
+      {
+        "en": "In light of recent feedback, we have simplified the checkout process.",
+        "vi": "Xét đến các phản hồi gần đây, chúng tôi đã đơn giản hóa quy trình thanh toán."
+      },
+      {
+        "en": "In light of strong pre-orders, the factory doubled its initial production run.",
+        "vi": "Căn cứ vào lượng đặt trước cao, nhà máy đã tăng gấp đôi lô sản xuất đầu tiên."
+      },
+      {
+        "en": "We revised our travel guidelines in light of updated health advisories.",
+        "vi": "Chúng tôi điều chỉnh hướng dẫn công tác xét theo khuyến cáo y tế mới."
+      }
+    ]
+  },
+  {
+    "id": 2230,
+    "word": "with respect to",
+    "pos": "prep",
+    "ipa": "/wɪð rɪˈspekt tuː/",
+    "meaning": "liên quan đến, xét về mặt",
+    "example": "The two plans are identical with respect to warranty duration and coverage.",
+    "level": "800-900",
+    "examples": [
+      {
+        "en": "The two plans are identical with respect to warranty duration and coverage.",
+        "vi": "Hai gói dịch vụ giống hệt nhau xét về thời hạn và phạm vi bảo hành."
+      },
+      {
+        "en": "Please clarify your expectations with respect to monthly reporting.",
+        "vi": "Vui lòng làm rõ kỳ vọng của bạn liên quan đến báo cáo hằng tháng."
+      },
+      {
+        "en": "Compliance rules have tightened with respect to customer data retention.",
+        "vi": "Quy định tuân thủ đã siết chặt hơn liên quan đến lưu trữ dữ liệu khách hàng."
+      }
+    ]
+  },
+  {
+    "id": 2231,
+    "word": "in terms of",
+    "pos": "prep",
+    "ipa": "/ɪn tɜːrmz əv/",
+    "meaning": "xét về phương diện, về mặt",
+    "example": "The new laptop leads the market in terms of battery life and portability.",
+    "level": "800-900",
+    "examples": [
+      {
+        "en": "The new laptop leads the market in terms of battery life and portability.",
+        "vi": "Chiếc laptop mới dẫn đầu thị trường xét về thời lượng pin và tính gọn nhẹ."
+      },
+      {
+        "en": "In terms of total revenue, Q3 was our strongest quarter since 2021.",
+        "vi": "Xét về tổng doanh thu, quý 3 là quý mạnh nhất của chúng tôi từ năm 2021."
+      },
+      {
+        "en": "The two suppliers are comparable in terms of quality, but one ships faster.",
+        "vi": "Hai nhà cung cấp tương đương nhau về chất lượng, nhưng một bên giao nhanh hơn."
+      }
+    ]
+  },
+  {
+    "id": 2232,
+    "word": "as a result of",
+    "pos": "prep",
+    "ipa": "/æz ə rɪˈzʌlt əv/",
+    "meaning": "là kết quả của, do bởi",
+    "example": "As a result of the merger, the combined company now serves 40 countries.",
+    "level": "800-900",
+    "examples": [
+      {
+        "en": "As a result of the merger, the combined company now serves 40 countries.",
+        "vi": "Kết quả của vụ sáp nhập là công ty hợp nhất hiện phục vụ 40 quốc gia."
+      },
+      {
+        "en": "Employee turnover fell sharply as a result of flexible scheduling.",
+        "vi": "Tỷ lệ nghỉ việc giảm mạnh nhờ áp dụng lịch làm việc linh hoạt."
+      },
+      {
+        "en": "As a result of higher cotton prices, garment margins narrowed slightly.",
+        "vi": "Do giá bông tăng cao, biên lợi nhuận ngành may mặc thu hẹp nhẹ."
+      }
+    ]
+  },
+  {
+    "id": 2233,
+    "word": "nonetheless",
+    "pos": "conj",
+    "ipa": "/ˌnʌn.ðəˈles/",
+    "meaning": "tuy nhiên, dù vậy",
+    "example": "The upgrade required weekend overtime; nonetheless, staff welcomed the faster tools.",
+    "level": "800-900",
+    "examples": [
+      {
+        "en": "The upgrade required weekend overtime; nonetheless, staff welcomed the faster tools.",
+        "vi": "Đợt nâng cấp cần làm cuối tuần; tuy nhiên, nhân viên vẫn hoan nghênh công cụ nhanh hơn."
+      },
+      {
+        "en": "Raw material prices were volatile; nonetheless, we kept retail prices stable.",
+        "vi": "Giá nguyên liệu biến động mạnh; dù vậy, chúng tôi vẫn giữ ổn định giá bán lẻ."
+      },
+      {
+        "en": "The agenda was ambitious; nonetheless, the committee covered every item.",
+        "vi": "Chương trình nghị sự rất dày; tuy nhiên, ủy ban vẫn giải quyết trọn mọi mục."
+      }
+    ]
+  },
+  {
+    "id": 2234,
+    "word": "nevertheless",
+    "pos": "conj",
+    "ipa": "/ˌnev.ər.ðəˈles/",
+    "meaning": "tuy thế, dẫu sao đi nữa",
+    "example": "The market entry carried high upfront costs; nevertheless, long-term ROI is strong.",
+    "level": "800-900",
+    "examples": [
+      {
+        "en": "The market entry carried high upfront costs; nevertheless, long-term ROI is strong.",
+        "vi": "Gia nhập thị trường tốn chi phí ban đầu lớn; tuy thế, tỷ suất sinh lời dài hạn rất tốt."
+      },
+      {
+        "en": "He had limited prior management experience; nevertheless, he excelled as team lead.",
+        "vi": "Anh ấy ít kinh nghiệm quản lý trước đó; dẫu vậy, anh vẫn hoàn thành xuất sắc vai trò trưởng nhóm."
+      },
+      {
+        "en": "Heavy snow slowed deliveries; nevertheless, 95% of orders arrived on time.",
+        "vi": "Tuyết dày làm chậm vận chuyển; tuy thế, 95% đơn hàng vẫn đến đúng hẹn."
+      }
+    ]
+  },
+  {
+    "id": 2235,
+    "word": "likewise",
+    "pos": "conj",
+    "ipa": "/ˈlaɪk.waɪz/",
+    "meaning": "tương tự như vậy",
+    "example": "Our Tokyo office adopted paperless billing; likewise, Seoul switched last month.",
+    "level": "800-900",
+    "examples": [
+      {
+        "en": "Our Tokyo office adopted paperless billing; likewise, Seoul switched last month.",
+        "vi": "Văn phòng Tokyo áp dụng hóa đơn không giấy; tương tự, Seoul cũng chuyển đổi tháng trước."
+      },
+      {
+        "en": "Airfares rose ahead of the holiday; hotel rates likewise increased.",
+        "vi": "Giá vé máy bay tăng trước kỳ nghỉ lễ; giá phòng khách sạn cũng tăng tương tự."
+      },
+      {
+        "en": "Full-time staff get transit passes; interns are likewise eligible after 30 days.",
+        "vi": "Nhân viên chính thức nhận thẻ đi lại; thực tập sinh tương tự cũng đủ điều kiện sau 30 ngày."
+      }
+    ]
+  },
+  {
+    "id": 2236,
+    "word": "hence",
+    "pos": "conj",
+    "ipa": "/hens/",
+    "meaning": "do đó, vì thế mà",
+    "example": "The old server reached capacity; hence, we migrated to a scalable cloud cluster.",
+    "level": "800-900",
+    "examples": [
+      {
+        "en": "The old server reached capacity; hence, we migrated to a scalable cloud cluster.",
+        "vi": "Máy chủ cũ đã đầy tải; do đó, chúng tôi chuyển sang cụm đám mây mở rộng linh hoạt."
+      },
+      {
+        "en": "Our brand emphasizes durability; hence, every appliance carries a five-year warranty.",
+        "vi": "Thương hiệu nhấn mạnh độ bền; vì thế, mọi thiết bị đều được bảo hành năm năm."
+      },
+      {
+        "en": "Downtown construction blocked delivery trucks; hence, morning restocks ran late.",
+        "vi": "Công trình trung tâm chắn đường xe tải; do đó, đợt nhập hàng sáng bị trễ."
+      }
+    ]
+  },
+  {
+    "id": 2237,
+    "word": "thus",
+    "pos": "conj",
+    "ipa": "/ðʌs/",
+    "meaning": "nhờ đó, vì vậy, như vậy",
+    "example": "We consolidated three regional warehouses, thus cutting annual rent by 25%.",
+    "level": "800-900",
+    "examples": [
+      {
+        "en": "We consolidated three regional warehouses, thus cutting annual rent by 25%.",
+        "vi": "Chúng tôi gộp ba kho khu vực, nhờ đó giảm 25% chi phí thuê hằng năm."
+      },
+      {
+        "en": "The updated manual clarifies safety steps, thus lowering workplace incidents.",
+        "vi": "Sổ tay cập nhật làm rõ các bước an toàn, vì vậy giảm thiểu tai nạn lao động."
+      },
+      {
+        "en": "Automated reminders reduced missed appointments, thus boosting clinic efficiency.",
+        "vi": "Tin nhắn nhắc tự động giảm lịch hẹn bị lỡ, nhờ đó tăng hiệu suất phòng khám."
+      }
+    ]
+  },
+  {
+    "id": 2238,
+    "word": "now that",
+    "pos": "conj",
+    "ipa": "/naʊ ðæt/",
+    "meaning": "giờ đây khi mà, vì giờ đã",
+    "example": "Now that the new bridge is open, commuting time has dropped by twenty minutes.",
+    "level": "800-900",
+    "examples": [
+      {
+        "en": "Now that the new bridge is open, commuting time has dropped by twenty minutes.",
+        "vi": "Giờ đây khi cây cầu mới thông xe, thời gian đi làm đã giảm hai mươi phút."
+      },
+      {
+        "en": "We can accept international orders now that the customs system is integrated.",
+        "vi": "Chúng tôi có thể nhận đơn quốc tế vì giờ hệ thống hải quan đã được tích hợp."
+      },
+      {
+        "en": "Now that renovations are complete, the flagship café seats eighty guests.",
+        "vi": "Giờ việc cải tạo đã xong, quán cà phê chính có thể phục vụ tám mươi khách."
+      }
+    ]
+  },
+  {
+    "id": 2239,
+    "word": "even if",
+    "pos": "conj",
+    "ipa": "/ˈiː.vən ɪf/",
+    "meaning": "ngay cả khi, cho dù",
+    "example": "The guarantee covers repairs even if the receipt was misplaced.",
+    "level": "800-900",
+    "examples": [
+      {
+        "en": "The guarantee covers repairs even if the receipt was misplaced.",
+        "vi": "Chế độ bảo hành vẫn chi trả sửa chữa ngay cả khi hóa đơn bị thất lạc."
+      },
+      {
+        "en": "We will proceed with the product demo even if the keynote runs slightly late.",
+        "vi": "Chúng tôi vẫn tiến hành phần giới thiệu sản phẩm ngay cả khi bài phát biểu kéo dài."
+      },
+      {
+        "en": "Clients receive full onboarding support even if they choose the starter tier.",
+        "vi": "Khách hàng nhận hỗ trợ triển khai đầy đủ ngay cả khi chọn gói khởi đầu."
+      }
+    ]
+  },
+  {
+    "id": 2240,
+    "word": "rather than",
+    "pos": "conj",
+    "ipa": "/ˈræð.ər ðæn/",
+    "meaning": "thay vì, hơn là",
+    "example": "We chose to upgrade existing machines rather than buy an entire new line.",
+    "level": "800-900",
+    "examples": [
+      {
+        "en": "We chose to upgrade existing machines rather than buy an entire new line.",
+        "vi": "Chúng tôi chọn nâng cấp máy hiện có thay vì mua cả dây chuyền mới."
+      },
+      {
+        "en": "Customers prefer transparent pricing rather than hidden checkout fees.",
+        "vi": "Khách hàng thích mức giá minh bạch hơn là các khoản phí ẩn lúc thanh toán."
+      },
+      {
+        "en": "Please send concise bullet points rather than lengthy paragraphs.",
+        "vi": "Vui lòng gửi các gạch đầu dòng súc tích thay vì đoạn văn dài dòng."
+      }
+    ]
   }
 ]
