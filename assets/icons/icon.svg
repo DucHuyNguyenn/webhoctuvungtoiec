@@ -1,14 +1,35 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
   <defs>
     <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#312e81"/>
+      <stop offset="52%" stop-color="#4f46e5"/>
+      <stop offset="100%" stop-color="#0ea5e9"/>
+    </linearGradient>
+    <linearGradient id="backCard" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.34"/>
+      <stop offset="100%" stop-color="#c4b5fd" stop-opacity="0.16"/>
+    </linearGradient>
+    <linearGradient id="frontCard" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="100%" stop-color="#e0f2fe"/>
+    </linearGradient>
+    <linearGradient id="tGrad" x1="0%" y1="0%" x2="100%" y2="100%">
       <stop offset="0%" stop-color="#6366f1"/>
-      <stop offset="100%" stop-color="#4338ca"/>
+      <stop offset="55%" stop-color="#3b82f6"/>
+      <stop offset="100%" stop-color="#06b6d4"/>
+    </linearGradient>
+    <linearGradient id="starGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fde047"/>
+      <stop offset="100%" stop-color="#f59e0b"/>
     </linearGradient>
   </defs>
   <rect width="512" height="512" rx="112" fill="url(#bg)"/>
-  <g fill="none" stroke="#ffffff" stroke-width="28" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M136 376V140a36 36 0 0 1 36-36h204v272H172a36 36 0 0 0 0 72h204"/>
-    <path d="M200 184h120"/>
-    <path d="M200 244h84"/>
+  <g transform="rotate(-11 215 265)">
+    <rect x="115" y="122" width="196" height="266" rx="34" fill="url(#backCard)" stroke="#ffffff" stroke-opacity="0.45" stroke-width="5"/>
   </g>
+  <g transform="rotate(9 292 268)">
+    <rect x="196" y="130" width="198" height="268" rx="34" fill="url(#frontCard)" stroke="#ffffff" stroke-width="6"/>
+    <path d="M242 206 C268 206 286 218 295 236 C304 218 322 206 348 206 C355 206 360 211 360 218 L360 232 C360 239 355 244 348 244 C326 244 313 255 313 276 L313 324 C313 331 308 336 301 336 L289 336 C282 336 277 331 277 324 L277 276 C277 255 264 244 242 244 C235 244 230 239 230 232 L230 218 C230 211 235 206 242 206 Z" fill="url(#tGrad)"/>
+  </g>
+  <path d="M388 104 L401 138 L435 151 L401 164 L388 198 L375 164 L341 151 L375 138 Z" fill="url(#starGrad)" stroke="#fef08a" stroke-width="3" stroke-linejoin="round"/>
 </svg>

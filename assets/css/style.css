@@ -197,12 +197,22 @@ a,
     width: 40px;
     height: 40px;
     border-radius: 13px;
-    background: linear-gradient(135deg, #4f46e5 0%, #6366f1 55%, #0ea5e9 100%);
+    background: linear-gradient(135deg, #312e81 0%, #4f46e5 55%, #0ea5e9 100%);
     color: #fff;
     display: grid;
     place-items: center;
-    box-shadow: 0 6px 16px rgba(79, 70, 229, 0.32);
+    box-shadow: 0 6px 16px rgba(79, 70, 229, 0.36);
     flex-shrink: 0;
+    overflow: hidden;
+    padding: 0;
+}
+
+.brand-logo-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    border-radius: inherit;
 }
 
 .brand-text h1 {
