@@ -1,12 +1,6 @@
 const { ensureDatabaseReady, getConnectionString } = require("./_db");
 const { getAuthUser } = require("./_auth");
-
-function setCors(res) {
-    res.setHeader("Access-Control-Allow-Origin", "*");
-    res.setHeader("Access-Control-Allow-Methods", "POST, OPTIONS");
-    res.setHeader("Access-Control-Allow-Headers", "Content-Type, Authorization");
-    res.setHeader("Cache-Control", "no-store");
-}
+const { applyCors } = require("./_cors");
 
 async function parseJsonBody(req) {
     if (req.body && typeof req.body === "object") return req.body;
@@ -29,11 +23,12 @@ async function parseJsonBody(req) {
 }
 
 module.exports = async function handler(req, res) {
-    setCors(res);
-
-    if (req.method === "OPTIONS") {
-        return res.status(204).end();
-    }
+    res.setHeader("Cache-Control", "no-store");
+    const cors = applyCors(req, res, {
+        methods: "POST, OPTIONS",
+        strict: false
+    });
+    if (cors.handled) return;
 
     if (req.method !== "POST") {
         return res.status(405).json({ error: "Method Not Allowed" });

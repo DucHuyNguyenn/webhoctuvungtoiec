@@ -83,12 +83,30 @@ async function ensureDatabaseReady() {
                 const colCheck = await db.query(`
                     SELECT column_name
                     FROM information_schema.columns
-                    WHERE table_name = 'vocab' AND column_name = 'examples'
+                    WHERE table_name = 'vocab' AND column_name IN ('examples', 'topic')
                 `);
-                if (colCheck.rowCount === 0) {
-                    await db.query(
-                        `ALTER TABLE vocab ADD COLUMN IF NOT EXISTS examples JSONB NOT NULL DEFAULT '[]'::jsonb`
-                    );
+                if (colCheck.rowCount < 2) {
+                    await db.query(`
+                        ALTER TABLE vocab ADD COLUMN IF NOT EXISTS examples JSONB NOT NULL DEFAULT '[]'::jsonb;
+                        ALTER TABLE vocab ADD COLUMN IF NOT EXISTS topic VARCHAR(32) NOT NULL DEFAULT 'office';
+                        CREATE INDEX IF NOT EXISTS vocab_topic_idx ON vocab (topic);
+                    `);
+                }
+
+                const ulsColCheck = await db.query(`
+                    SELECT column_name
+                    FROM information_schema.columns
+                    WHERE table_name = 'user_learning_state'
+                      AND column_name IN ('study_plan', 'daily_missions', 'badges', 'streak_freeze', 'custom_decks')
+                `);
+                if (ulsColCheck.rowCount < 5) {
+                    await db.query(`
+                        ALTER TABLE user_learning_state ADD COLUMN IF NOT EXISTS study_plan JSONB NOT NULL DEFAULT '{}'::jsonb;
+                        ALTER TABLE user_learning_state ADD COLUMN IF NOT EXISTS daily_missions JSONB NOT NULL DEFAULT '{}'::jsonb;
+                        ALTER TABLE user_learning_state ADD COLUMN IF NOT EXISTS badges JSONB NOT NULL DEFAULT '{}'::jsonb;
+                        ALTER TABLE user_learning_state ADD COLUMN IF NOT EXISTS streak_freeze JSONB NOT NULL DEFAULT '{}'::jsonb;
+                        ALTER TABLE user_learning_state ADD COLUMN IF NOT EXISTS custom_decks JSONB NOT NULL DEFAULT '{}'::jsonb;
+                    `);
                 }
 
                 const userXpCheck = await db.query(`
@@ -113,7 +131,8 @@ async function ensureDatabaseReady() {
                 SELECT
                     (SELECT COUNT(*)::int FROM vocab) AS vocab_count,
                     (SELECT COUNT(*)::int FROM users WHERE role = 'admin') AS admin_count,
-                    (SELECT value FROM app_meta WHERE key = 'vocab_seed_count' LIMIT 1) AS vocab_seed_count
+                    (SELECT value FROM app_meta WHERE key = 'vocab_seed_count' LIMIT 1) AS vocab_seed_count,
+                    (SELECT value FROM app_meta WHERE key = 'topic_backfill_v1' LIMIT 1) AS topic_backfill_v1
             `);
             const vocabCount = counts.rows[0].vocab_count || 0;
             const bundledCount = getBundledVocabCount();
@@ -129,6 +148,14 @@ async function ensureDatabaseReady() {
                         [String(bundledCount)]
                     );
                 }
+            }
+            if (counts.rows[0].topic_backfill_v1 !== "1") {
+                await backfillTopicsFromVocabJson(db);
+                await db.query(
+                    `INSERT INTO app_meta (key, value, updated_at)
+                     VALUES ('topic_backfill_v1', '1', NOW())
+                     ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value, updated_at = NOW()`
+                );
             }
             const missingRes = await db.query(`
                 SELECT COUNT(*)::int AS missing
@@ -218,7 +245,7 @@ async function seedFromVocabJson(db) {
             const chunk = missingItems.slice(i, i + chunkSize);
             const values = [];
             const placeholders = chunk.map((item, idx) => {
-                const base = idx * 8;
+                const base = idx * 9;
                 values.push(
                     item.word,
                     item.pos || "n",
@@ -227,13 +254,14 @@ async function seedFromVocabJson(db) {
                     item.example || "",
                     JSON.stringify(item.examples || []),
                     item.level,
+                    item.topic || "office",
                     item.image_url || item.imageUrl || null
                 );
-                return `($${base + 1}, $${base + 2}, $${base + 3}, $${base + 4}, $${base + 5}, $${base + 6}::jsonb, $${base + 7}, $${base + 8})`;
+                return `($${base + 1}, $${base + 2}, $${base + 3}, $${base + 4}, $${base + 5}, $${base + 6}::jsonb, $${base + 7}, $${base + 8}, $${base + 9})`;
             });
 
             await client.query(
-                `INSERT INTO vocab (word, pos, ipa, meaning, example, examples, level, image_url)
+                `INSERT INTO vocab (word, pos, ipa, meaning, example, examples, level, topic, image_url)
                  VALUES ${placeholders.join(", ")}
                  ON CONFLICT (LOWER(word), level) DO NOTHING`,
                 values
@@ -306,10 +334,56 @@ async function backfillExamplesFromVocabJson(db) {
     }
 }
 
+async function backfillTopicsFromVocabJson(db) {
+    const vocabPath = path.join(__dirname, "..", "data", "vocab.json");
+    if (!fs.existsSync(vocabPath)) return 0;
+
+    const raw = fs.readFileSync(vocabPath, "utf8");
+    const items = JSON.parse(raw);
+    if (!Array.isArray(items) || items.length === 0) return 0;
+
+    const validItems = items.filter((item) => item && item.word && item.topic);
+    if (validItems.length === 0) return 0;
+
+    const client = await db.connect();
+    let updatedTotal = 0;
+    try {
+        await client.query("BEGIN");
+        const chunkSize = 250;
+        for (let i = 0; i < validItems.length; i += chunkSize) {
+            const chunk = validItems.slice(i, i + chunkSize);
+            const values = [];
+            const placeholders = chunk.map((item, idx) => {
+                const base = idx * 2;
+                values.push(String(item.word), String(item.topic));
+                return `($${base + 1}::text, $${base + 2}::text)`;
+            });
+
+            const res = await client.query(
+                `UPDATE vocab
+                 SET topic = v.topic
+                 FROM (VALUES ${placeholders.join(", ")}) AS v(word, topic)
+                 WHERE LOWER(vocab.word) = LOWER(v.word)
+                   AND vocab.topic IS DISTINCT FROM v.topic`,
+                values
+            );
+            updatedTotal += res.rowCount || 0;
+        }
+        await client.query("COMMIT");
+        return updatedTotal;
+    } catch (err) {
+        await client.query("ROLLBACK");
+        throw err;
+    } finally {
+        client.release();
+    }
+}
+
 module.exports = {
     getPool,
     getConnectionString,
     ensureDatabaseReady,
     seedFromVocabJson,
-    backfillExamplesFromVocabJson
+    backfillExamplesFromVocabJson,
+    backfillTopicsFromVocabJson
 };

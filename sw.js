@@ -1,4 +1,4 @@
-const CACHE_NAME = "toeic-pwa-v31";
+const CACHE_NAME = "toeic-pwa-v32";
 const TTS_CACHE_NAME = "toeic-tts-cache-v1";
 const MAX_TTS_ENTRIES = 400;
 const ASSETS = [
@@ -6,10 +6,16 @@ const ASSETS = [
     "./index.html",
     "./login.html",
     "./admin.html",
-    "./assets/css/style.css?v=29",
+    "./assets/css/style.css?v=30",
     "./assets/css/pages.css?v=28",
     "./assets/js/native-bridge.js?v=28",
-    "./assets/js/app.js?v=28",
+    "./assets/js/topic-decks.js?v=30",
+    "./assets/js/part5-test.js?v=30",
+    "./assets/js/study-plan.js?v=30",
+    "./assets/js/badges.js?v=30",
+    "./assets/js/mic-shadowing.js?v=30",
+    "./assets/js/custom-decks.js?v=30",
+    "./assets/js/app.js?v=30",
     "./assets/js/word-family.js?v=28",
     "./assets/js/account-modal.js?v=28",
     "./assets/js/login.js?v=28",
@@ -20,6 +26,7 @@ const ASSETS = [
     "./assets/icons/icon-512.png",
     "./assets/icons/apple-touch-icon.png?v=29",
     "./data/vocab.json",
+    "./data/part5.json",
     "./manifest.json"
 ];
 

@@ -17,7 +17,7 @@
     <link rel="icon" type="image/svg+xml" href="assets/icons/icon.svg?v=29" />
     <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png?v=29" />
     <link rel="manifest" href="manifest.json" />
-    <link rel="stylesheet" href="assets/css/style.css?v=29" />
+    <link rel="stylesheet" href="assets/css/style.css?v=30" />
     <link rel="stylesheet" href="assets/css/pages.css?v=28" />
 </head>
 
@@ -231,6 +231,8 @@
 
             <!-- CHẾ ĐỘ HỌC FLASHCARD -->
             <section id="studyView" class="view-section">
+                <div class="study-plan-banner hidden" id="studyPlanBanner" role="region" aria-label="Lộ trình ngày thi và Nhiệm vụ hằng ngày"></div>
+                <div class="topic-decks-bar" id="topicDecksBar" role="region" aria-label="Lọc theo chủ đề TOEIC"></div>
                 <div class="srs-due-banner hidden" id="srsDueBanner" role="region" aria-label="Từ đến hạn ôn tập SRS">
                     <div class="srs-due-info">
                         <span class="srs-due-icon" aria-hidden="true">⏰</span>
@@ -277,7 +279,9 @@
                                     </button>
                                     <button class="accent-pill-btn" id="accentToggleBtn" type="button" title="Đổi giọng Anh-Mỹ (US) / Anh-Anh (UK)">🇺🇸 US</button>
                                     <button class="slow-audio-btn" id="slowAudioBtn" type="button" title="Nghe chậm tốc độ 0.75x">0.75x</button>
+                                    <button class="mic-speak-btn" id="micSpeakBtn" type="button" title="Đọc to để chấm phát âm (Mic Shadowing)" aria-label="Luyện phát âm bằng mic">🎙️</button>
                                 </div>
+                                <div class="mic-result-box hidden" id="micResultBox" aria-live="polite"></div>
                             </div>
 
                             <div class="hint">
@@ -297,6 +301,7 @@
                             <div class="card-top-row">
                                 <span class="back-word-chip" id="cardBackWord">word</span>
                                 <div class="back-top-actions">
+                                    <button class="star-card-btn" id="saveToDeckBtn" type="button" title="Lưu vào Bộ từ cá nhân" aria-label="Lưu vào Bộ từ cá nhân">📁</button>
                                     <button class="star-card-btn" id="starWordBtn" type="button" title="Gắn sao từ quan trọng" aria-label="Gắn sao từ">☆</button>
                                     <button class="note-toggle-btn" id="cardNoteToggleBtn" type="button" title="Ghi chú mẹo nhớ cá nhân" aria-label="Ghi chú">📝</button>
                                     <button class="audio-btn icon-only" id="backAudioBtn" type="button"
@@ -390,13 +395,16 @@
                     </div>
                 </div>
 
-                <div class="quiz-mode-switch is-5-modes" role="tablist" aria-label="Kiểu bài kiểm tra">
+                <div class="quiz-mode-switch is-6-modes" role="tablist" aria-label="Kiểu bài kiểm tra">
                     <button class="quiz-mode-btn active" id="quizModeMcq" type="button">Trắc nghiệm</button>
                     <button class="quiz-mode-btn" id="quizModeDictation" type="button">Nghe & Gõ</button>
                     <button class="quiz-mode-btn" id="quizModeCloze" type="button">Điền câu</button>
                     <button class="quiz-mode-btn" id="quizModeMatching" type="button">Tìm cặp</button>
                     <button class="quiz-mode-btn blitz-mode-btn" id="quizModeBlitz" type="button">⚡ 60 giây</button>
+                    <button class="quiz-mode-btn part5-mode-btn" id="quizModePart5" type="button">📝 Part 5</button>
                 </div>
+
+                <div class="part5-box hidden" id="part5Box"></div>
 
                 <div class="blitz-bar hidden" id="blitzBar">
                     <span class="blitz-timer" id="blitzTimer">⏱ 60s</span>
@@ -996,13 +1004,16 @@
                 </button>
             </div>
 
-            <div class="auth-switch-tabs is-3-tabs" role="tablist" aria-label="Chế độ tra cứu">
+            <div class="auth-switch-tabs is-4-tabs" role="tablist" aria-label="Chế độ tra cứu">
                 <button class="auth-switch-btn active" id="dictTabSearch" type="button" role="tab" aria-selected="true">Tra từ (2.240+)</button>
                 <button class="auth-switch-btn" id="dictTabSkipped" type="button" role="tab" aria-selected="false">
-                    Từ đã bỏ qua <span class="chip-count" id="skippedCountBadge">0</span>
+                    Đã bỏ qua <span class="chip-count" id="skippedCountBadge">0</span>
                 </button>
                 <button class="auth-switch-btn" id="dictTabStarred" type="button" role="tab" aria-selected="false">
                     Gắn sao ⭐ <span class="chip-count" id="starredCountBadge">0</span>
+                </button>
+                <button class="auth-switch-btn" id="dictTabDecks" type="button" role="tab" aria-selected="false">
+                    Bộ của tôi 📁
                 </button>
             </div>
 
@@ -1026,6 +1037,10 @@
                     <button class="btn-secondary btn-sm" id="testStarredBtn" type="button">Làm Test từ gắn sao</button>
                 </div>
                 <div class="quick-dict-list" id="starredWordsList"></div>
+            </div>
+
+            <div class="dict-panel hidden" id="dictPanelDecks" role="tabpanel">
+                <div class="custom-decks-panel" id="customDecksPanel"></div>
             </div>
         </div>
     </div>
@@ -1060,7 +1075,27 @@
                 <p class="lb-next-level" id="lbNextLevelText">Cần thêm 100 XP để lên cấp tiếp theo</p>
             </div>
 
+            <div class="badges-section-wrap" id="badgesSectionContainer"></div>
             <div class="leaderboard-list" id="leaderboardList"></div>
+        </div>
+    </div>
+
+    <!-- MODAL LỘ TRÌNH NGÀY THI & NHIỆM VỤ HẰNG NGÀY -->
+    <div class="modal-backdrop hidden" id="studyPlanModal" role="dialog" aria-modal="true" aria-labelledby="studyPlanModalTitle">
+        <div class="modal-card study-plan-modal-card">
+            <div class="modal-header">
+                <div>
+                    <h2 id="studyPlanModalTitle">🎯 Lộ trình ngày thi & Nhiệm vụ hôm nay</h2>
+                    <p class="modal-sub">Đặt ngày thi TOEIC để tự chia KPI mỗi ngày và nhận thưởng XP</p>
+                </div>
+                <button class="icon-btn" id="closeStudyPlanBtn" type="button" aria-label="Đóng hộp thoại">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                        stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M18 6 6 18M6 6l12 12" />
+                    </svg>
+                </button>
+            </div>
+            <div id="studyPlanModalBody"></div>
         </div>
     </div>
 
@@ -1175,7 +1210,13 @@
     <div class="toast hidden" id="toast" role="status" aria-live="polite"></div>
 
     <script src="assets/js/native-bridge.js?v=28"></script>
-    <script src="assets/js/app.js?v=28"></script>
+    <script src="assets/js/topic-decks.js?v=30"></script>
+    <script src="assets/js/part5-test.js?v=30"></script>
+    <script src="assets/js/study-plan.js?v=30"></script>
+    <script src="assets/js/badges.js?v=30"></script>
+    <script src="assets/js/mic-shadowing.js?v=30"></script>
+    <script src="assets/js/custom-decks.js?v=30"></script>
+    <script src="assets/js/app.js?v=30"></script>
     <script src="assets/js/word-family.js?v=28"></script>
     <script src="assets/js/account-modal.js?v=28"></script>
     <script src="assets/js/pwa-install.js?v=28"></script>

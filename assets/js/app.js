@@ -657,6 +657,7 @@ async function init() {
         updateSrsDueBanner();
         await loadSessionHistory();
         loadBand(currentBand);
+        initWave1Enhancements();
         startPresenceHeartbeat();
         registerSW();
     } catch (err) {
@@ -920,6 +921,12 @@ function getActiveWordsPool() {
             .map(id => vocabById.get(Number(id)))
             .filter(Boolean);
     }
+    if (practiceSource === "topic" && activeTopicSlug && window.ToeicTopics) {
+        return window.ToeicTopics.filterVocabByTopic(allVocab, activeTopicSlug, "all");
+    }
+    if (practiceSource === "custom_deck" && activeCustomDeckId && window.ToeicCustomDecks) {
+        return window.ToeicCustomDecks.getDeckWords(activeCustomDeckId);
+    }
     return currentSessionWords;
 }
 
@@ -957,6 +964,22 @@ function updateSessionBar() {
         sessionBar.classList.add("history-mode");
         sessionLabel.textContent = `Đang ôn lại: ${activeHistorySession.title} (${count} từ)`;
         exitWrongPracticeBtn.textContent = "Quay về phiên hiện tại";
+        exitWrongPracticeBtn.classList.remove("hidden");
+        newSessionBtn.classList.add("hidden");
+    } else if (practiceSource === "topic" && activeTopicSlug && window.ToeicTopics) {
+        const count = getActiveWordsPool().length;
+        const meta = window.ToeicTopics.getTopicMeta(activeTopicSlug);
+        sessionBar.classList.add("history-mode");
+        sessionLabel.textContent = `Chủ đề: ${meta.icon} ${meta.label} (${count} từ)`;
+        exitWrongPracticeBtn.textContent = "Quay về phiên 40 từ";
+        exitWrongPracticeBtn.classList.remove("hidden");
+        newSessionBtn.classList.add("hidden");
+    } else if (practiceSource === "custom_deck" && activeCustomDeckId && window.ToeicCustomDecks) {
+        const count = getActiveWordsPool().length;
+        const deck = window.ToeicCustomDecks.getDeckById(activeCustomDeckId);
+        sessionBar.classList.add("starred-mode");
+        sessionLabel.textContent = `Bộ cá nhân: 📁 ${(deck && deck.name) || "Bộ của tôi"} (${count} từ)`;
+        exitWrongPracticeBtn.textContent = "Quay về phiên 40 từ";
         exitWrongPracticeBtn.classList.remove("hidden");
         newSessionBtn.classList.add("hidden");
     } else {
@@ -1190,10 +1213,18 @@ function renderCard(animate = true) {
     updateCardStarUI(wordObj);
     updateCardNoteUI(wordObj);
     updateAllBandStats();
+    if (window.ToeicMicShadowing) {
+        window.ToeicMicShadowing.stop();
+        window.ToeicMicShadowing.clearResult(document.getElementById("micResultBox"));
+    }
+    refreshTopicBarUI();
 }
 
 function toggleFlip() {
     clearCardEnterAnimation();
+    if (window.ToeicMicShadowing) {
+        window.ToeicMicShadowing.stop();
+    }
     if (cardContainer) {
         cardContainer.style.setProperty("--tilt-x", "0deg");
         cardContainer.style.setProperty("--tilt-y", "0deg");
@@ -1215,9 +1246,12 @@ cardContainer.addEventListener("click", (e) => {
         e.target.closest(".back-top-actions") ||
         e.target.closest(".star-card-btn") ||
         e.target.closest(".note-toggle-btn") ||
+        e.target.closest(".mic-speak-btn") ||
+        e.target.closest(".mic-result-box") ||
         e.target.closest(".card-note-box") ||
         e.target.closest("#cardNoteInput") ||
         e.target.closest("#starWordBtn") ||
+        e.target.closest("#saveToDeckBtn") ||
         e.target.closest("#cardNoteToggleBtn")
     ) return;
     toggleFlip();
@@ -1902,6 +1936,21 @@ function startQuiz() {
         return;
     }
 
+    if (quizMode === "part5") {
+        if (blitzBar) blitzBar.classList.add("hidden");
+        if (quizBox) quizBox.classList.add("hidden");
+        if (quizResult) quizResult.classList.add("hidden");
+        if (matchingBox) matchingBox.classList.add("hidden");
+        const p5 = document.getElementById("part5Box");
+        if (p5) p5.classList.remove("hidden");
+        if (window.ToeicPart5) window.ToeicPart5.open();
+        return;
+    }
+
+    const p5Box = document.getElementById("part5Box");
+    if (p5Box) p5Box.classList.add("hidden");
+    if (window.ToeicPart5) window.ToeicPart5.stop();
+
     if (quizMode === "matching") {
         if (blitzBar) blitzBar.classList.add("hidden");
         if (quizBox) quizBox.classList.add("hidden");
@@ -2195,7 +2244,8 @@ const quizModeButtons = [
     { mode: "dictation", btn: quizModeDictation },
     { mode: "cloze", btn: quizModeCloze },
     { mode: "matching", btn: quizModeMatching },
-    { mode: "blitz", btn: quizModeBlitz }
+    { mode: "blitz", btn: quizModeBlitz },
+    { mode: "part5", btn: document.getElementById("quizModePart5") }
 ];
 
 function setQuizMode(mode) {
@@ -2829,10 +2879,14 @@ bandBtns.forEach(btn => {
 
 function switchTab(tabName) {
     clearTimeout(quizAutoTimer);
-    if (tabName !== "study") stopAutoPlay();
+    if (tabName !== "study") {
+        stopAutoPlay();
+        if (window.ToeicMicShadowing) window.ToeicMicShadowing.stop();
+    }
     if (tabName !== "test") {
         stopMatchingTimer();
         stopBlitzTimer();
+        if (window.ToeicPart5) window.ToeicPart5.stop();
     }
     activeTab = tabName;
 
@@ -3434,10 +3488,13 @@ function renderSkippedWordsList() {
 }
 
 function switchDictTab(tab) {
-    activeDictTab = tab === "skipped" ? "skipped" : tab === "starred" ? "starred" : "search";
+    activeDictTab = tab === "skipped" ? "skipped" : tab === "starred" ? "starred" : tab === "decks" ? "decks" : "search";
     const isSearch = activeDictTab === "search";
     const isSkipped = activeDictTab === "skipped";
     const isStarred = activeDictTab === "starred";
+    const isDecks = activeDictTab === "decks";
+    const dictTabDecks = document.getElementById("dictTabDecks");
+    const dictPanelDecks = document.getElementById("dictPanelDecks");
 
     if (dictTabSearch) {
         dictTabSearch.classList.toggle("active", isSearch);
@@ -3450,6 +3507,10 @@ function switchDictTab(tab) {
     if (dictTabStarred) {
         dictTabStarred.classList.toggle("active", isStarred);
         dictTabStarred.setAttribute("aria-selected", isStarred ? "true" : "false");
+    }
+    if (dictTabDecks) {
+        dictTabDecks.classList.toggle("active", isDecks);
+        dictTabDecks.setAttribute("aria-selected", isDecks ? "true" : "false");
     }
 
     const searchSection = dictPanelSearch || findExclusiveDictSection(quickDictList, quickDictInput, skippedWordsList);
@@ -3470,12 +3531,19 @@ function switchDictTab(tab) {
     } else if (starredWordsList) {
         starredWordsList.classList.toggle("hidden", !isStarred);
     }
+    if (dictPanelDecks) {
+        dictPanelDecks.classList.toggle("hidden", !isDecks);
+    }
 
     if (isSearch) {
         renderQuickDictSearch();
         if (quickDictInput) setTimeout(() => quickDictInput.focus(), 40);
     } else if (isSkipped) {
         renderSkippedWordsList();
+    } else if (isDecks) {
+        if (window.ToeicCustomDecks) {
+            window.ToeicCustomDecks.renderDecksPanel(document.getElementById("customDecksPanel"));
+        }
     } else {
         renderStarredWordsList();
     }
@@ -4444,6 +4512,15 @@ async function pullCloudLearningState() {
         } catch {}
 
         hasLocalDirtySync = false;
+        if (window.ToeicStudyPlan) {
+            window.ToeicStudyPlan.applyCloudState(state.study_plan, state.daily_missions);
+        }
+        if (window.ToeicBadges) {
+            window.ToeicBadges.applyCloudState(state.badges, state.streak_freeze);
+        }
+        if (window.ToeicCustomDecks) {
+            window.ToeicCustomDecks.applyCloudState(state.custom_decks);
+        }
         updateAllBandStats();
         updateWrongBadges();
         updateSkippedBadge();
@@ -4479,19 +4556,25 @@ async function pushCloudLearningState() {
     isCloudSyncing = true;
     setCloudSyncPill("syncing");
     try {
-        const res = await fetch("/api/sync", {
-            method: "PUT",
-            headers: { "Content-Type": "application/json", ...getAuthHeaders() },
-            body: JSON.stringify({
-                progress,
-                srs_schedule: srsSchedule,
-                wrong_words: wrongWords,
-                starred_ids: [...starredIds],
-                skipped_ids: [...skippedIds],
-                notes: wordNotes,
-                daily_log: dailyLog
-            })
-        });
+            const spSync = window.ToeicStudyPlan ? window.ToeicStudyPlan.getStateForSync() : null;
+            const bgSync = window.ToeicBadges ? window.ToeicBadges.getStateForSync() : null;
+            const cdSync = window.ToeicCustomDecks ? window.ToeicCustomDecks.getStateForSync() : null;
+            const res = await fetch("/api/sync", {
+                method: "PUT",
+                headers: { "Content-Type": "application/json", ...getAuthHeaders() },
+                body: JSON.stringify({
+                    progress,
+                    srs_schedule: srsSchedule,
+                    wrong_words: wrongWords,
+                    starred_ids: [...starredIds],
+                    skipped_ids: [...skippedIds],
+                    notes: wordNotes,
+                    daily_log: dailyLog,
+                    ...(spSync ? { study_plan: spSync.study_plan, daily_missions: spSync.daily_missions } : {}),
+                    ...(bgSync ? { badges: bgSync.badges, streak_freeze: bgSync.streak_freeze } : {}),
+                    ...(cdSync ? { custom_decks: cdSync } : {})
+                })
+            });
         if (res.ok) {
             const data = await res.json().catch(() => ({}));
             hasLocalDirtySync = false;
@@ -4552,6 +4635,9 @@ if (logoutBtn) {
             SYNC_OWNER_KEY,
             SYNC_TS_KEY
         ];
+        if (window.ToeicStudyPlan) window.ToeicStudyPlan.clearLocalState();
+        if (window.ToeicBadges) window.ToeicBadges.clearLocalState();
+        if (window.ToeicCustomDecks) window.ToeicCustomDecks.clearLocalState();
         userScopedKeys.forEach((k) => {
             try {
                 localStorage.removeItem(k);
@@ -4788,6 +4874,10 @@ async function openLeaderboardModal() {
     stopAutoPlay();
     leaderboardModal.classList.remove("hidden");
     updateLeaderboardMySummary(null);
+    if (window.ToeicBadges) {
+        window.ToeicBadges.checkAndNotify();
+        window.ToeicBadges.renderBadgesSection(document.getElementById("badgesSectionContainer"));
+    }
 
     if (leaderboardList) {
         leaderboardList.textContent = "";
@@ -6064,4 +6154,262 @@ if (importBackupBtn && importBackupInput) {
             showToast("Không đọc được file sao lưu JSON.");
         }
     });
+}
+
+// =========================================================
+// WAVE 1 INTEGRATION GLUE: TOPICS, PART 5, STUDY PLAN,
+// BADGES + STREAK FREEZE, MIC SHADOWING & CUSTOM DECKS
+// =========================================================
+let activeTopicSlug = null;
+let activeCustomDeckId = null;
+
+function refreshTopicBarUI() {
+    const bar = document.getElementById("topicDecksBar");
+    if (!bar || !window.ToeicTopics || !Array.isArray(allVocab) || allVocab.length === 0) return;
+    window.ToeicTopics.renderTopicBar(bar, {
+        allVocab,
+        progress,
+        activeTopic: practiceSource === "topic" ? activeTopicSlug : "all",
+        onSelect: (slug) => {
+            if (!slug || slug === "all") {
+                activeTopicSlug = null;
+                if (practiceSource === "topic") {
+                    practiceSource = "session";
+                    studyQueue = buildStudyQueue(currentSessionWords);
+                    currentIndex = 0;
+                    updateSessionBar();
+                    renderCard(false);
+                }
+                refreshTopicBarUI();
+                return;
+            }
+            const words = window.ToeicTopics.filterVocabByTopic(allVocab, slug, "all");
+            if (words.length === 0) {
+                showToast("Chủ đề này chưa có từ vựng!");
+                return;
+            }
+            stopAutoPlay();
+            activeTopicSlug = slug;
+            activeCustomDeckId = null;
+            practiceSource = "topic";
+            studyQueue = buildStudyQueue(words);
+            currentIndex = 0;
+            updateSessionBar();
+            renderCard(false);
+            refreshTopicBarUI();
+            const meta = window.ToeicTopics.getTopicMeta(slug);
+            showToast(`Đang học chủ đề ${meta.icon} ${meta.label} (${words.length} từ)`);
+        }
+    });
+}
+
+function getBadgeMetricsSnapshot() {
+    const studiedCount = Object.keys(progress).length;
+    const masteredCountVal = allVocab.filter(w => progress[w.id] === "easy").length;
+    const bandClear = ["500-600", "600-700", "700-800", "800-900"].some(b => {
+        const bw = allVocab.filter(w => w.level === b);
+        if (bw.length === 0) return false;
+        const m = bw.filter(w => progress[w.id] === "easy").length;
+        return m / bw.length >= 0.8;
+    });
+    const wrongCount = Object.keys(wrongWords).length;
+    const hour = new Date().getHours();
+    return {
+        studiedCount,
+        masteredCount: masteredCountVal,
+        streak: Number(streakData.streak) || 0,
+        bandClear,
+        blitzBest: Number(blitzBest) || 0,
+        wrongCount,
+        hadWrongWords: wrongCount > 0 || studiedCount >= 10,
+        currentHour: hour
+    };
+}
+
+function initWave1Enhancements() {
+    // 1. Topic Decks bar
+    refreshTopicBarUI();
+
+    // 2. Part 5 Mini-Test
+    if (window.ToeicPart5) {
+        window.ToeicPart5.init({
+            containerEl: document.getElementById("part5Box"),
+            getCurrentBand: () => currentBand,
+            getAllVocab: () => allVocab,
+            onAddXp: (delta) => addXp(delta),
+            onAddWrongWord: (wordId) => addWrongWord(wordId),
+            onRecordDaily: () => {
+                recordDailyActivity();
+                if (window.ToeicStudyPlan) window.ToeicStudyPlan.trackEvent("quiz_complete", 1);
+            },
+            onLaunchConfetti: (n) => launchConfetti(n),
+            onToast: (msg) => showToast(msg)
+        });
+    }
+
+    // 3. Exam Study Plan & Daily Missions
+    const spBanner = document.getElementById("studyPlanBanner");
+    const spModal = document.getElementById("studyPlanModal");
+    const spBody = document.getElementById("studyPlanModalBody");
+    const closeSpBtn = document.getElementById("closeStudyPlanBtn");
+
+    function openStudyPlanModal() {
+        if (!spModal) return;
+        spModal.classList.remove("hidden");
+        if (window.ToeicStudyPlan) window.ToeicStudyPlan.renderModal(spBody);
+    }
+    function closeStudyPlanModal() {
+        if (spModal) spModal.classList.add("hidden");
+    }
+    if (closeSpBtn) closeSpBtn.addEventListener("click", closeStudyPlanModal);
+    if (spModal) {
+        spModal.addEventListener("click", (e) => {
+            if (e.target === spModal) closeStudyPlanModal();
+        });
+    }
+    if (spBanner) {
+        spBanner.addEventListener("click", () => openStudyPlanModal());
+    }
+
+    if (window.ToeicStudyPlan) {
+        window.ToeicStudyPlan.init({
+            getAllVocab: () => allVocab,
+            getProgress: () => progress,
+            getDueSrsCount: () => getDueSrsWords().length,
+            onAddXp: (delta) => addXp(delta),
+            onScheduleSync: () => scheduleCloudSync(),
+            onLaunchConfetti: (n) => launchConfetti(n),
+            onToast: (msg) => showToast(msg),
+            bannerEl: spBanner,
+            modalBodyEl: spBody
+        });
+        if (spBanner) spBanner.classList.remove("hidden");
+    }
+
+    // 4. Achievement Badges & Streak Freeze
+    if (window.ToeicBadges) {
+        window.ToeicBadges.init({
+            getMetrics: getBadgeMetricsSnapshot,
+            onLaunchConfetti: (n) => launchConfetti(n),
+            onToast: (msg) => showToast(msg),
+            onScheduleSync: () => scheduleCloudSync(),
+            containerEl: document.getElementById("badgesSectionContainer")
+        });
+        const freezeRes = window.ToeicBadges.processStreakFreeze(streakData, getLocalDateStr());
+        if (freezeRes && freezeRes.usedFreeze && freezeRes.streakData) {
+            streakData = freezeRes.streakData;
+            try { localStorage.setItem(STREAK_KEY, JSON.stringify(streakData)); } catch {}
+            updateStreakBadge();
+        }
+        window.ToeicBadges.checkAndNotify();
+    }
+
+    // 5. Mic Shadowing on Flashcard
+    const micBtn = document.getElementById("micSpeakBtn");
+    const micRes = document.getElementById("micResultBox");
+    if (window.ToeicMicShadowing) {
+        window.ToeicMicShadowing.init({
+            getAccent: () => currentAccent,
+            onStopTts: () => {
+                if (typeof ttsAudio !== "undefined" && ttsAudio) {
+                    try { ttsAudio.pause(); } catch {}
+                }
+                if ("speechSynthesis" in window) {
+                    try { window.speechSynthesis.cancel(); } catch {}
+                }
+            },
+            onAddXp: (delta) => addXp(delta),
+            onSparkle: (el) => spawnSparkleBurst(el || micBtn, "easy"),
+            onToast: (msg) => showToast(msg)
+        });
+        if (micBtn) {
+            micBtn.addEventListener("click", (e) => {
+                e.stopPropagation();
+                const currentWord = studyQueue[currentIndex];
+                if (!currentWord) return;
+                window.ToeicMicShadowing.startPractice({
+                    expectedText: currentWord.word,
+                    wordId: currentWord.id,
+                    buttonEl: micBtn,
+                    resultEl: micRes
+                });
+            });
+        }
+    }
+
+    // 6. Personal Custom Decks
+    const dictTabDecks = document.getElementById("dictTabDecks");
+    const saveToDeckBtn = document.getElementById("saveToDeckBtn");
+    if (dictTabDecks) {
+        dictTabDecks.addEventListener("click", () => switchDictTab("decks"));
+    }
+    if (window.ToeicCustomDecks) {
+        window.ToeicCustomDecks.init({
+            getAllVocab: () => allVocab,
+            getVocabById: () => vocabById,
+            onStartDeckStudy: (deckId) => {
+                const words = window.ToeicCustomDecks.getDeckWords(deckId);
+                if (!words || words.length === 0) {
+                    showToast("Bộ thẻ này chưa có từ nào!");
+                    return;
+                }
+                closeQuickDictModal();
+                activeCustomDeckId = deckId;
+                activeTopicSlug = null;
+                practiceSource = "custom_deck";
+                studyQueue = [...words];
+                currentIndex = 0;
+                switchTab("study");
+                updateSessionBar();
+                renderCard(false);
+            },
+            onStartDeckQuiz: (deckId) => {
+                const words = window.ToeicCustomDecks.getDeckWords(deckId);
+                if (!words || words.length === 0) {
+                    showToast("Bộ thẻ này chưa có từ nào!");
+                    return;
+                }
+                closeQuickDictModal();
+                activeCustomDeckId = deckId;
+                activeTopicSlug = null;
+                practiceSource = "custom_deck";
+                if (quizMode === "part5") quizMode = "mcq";
+                switchTab("test");
+                updateSessionBar();
+            },
+            onScheduleSync: () => scheduleCloudSync(),
+            onToast: (msg) => showToast(msg),
+            containerEl: document.getElementById("customDecksPanel")
+        });
+    }
+    if (saveToDeckBtn) {
+        saveToDeckBtn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            const currentWord = studyQueue[currentIndex];
+            if (currentWord && window.ToeicCustomDecks) {
+                window.ToeicCustomDecks.openQuickSavePopover(currentWord);
+            }
+        });
+    }
+
+    // Track events for Study Plan Missions + Badges cleanly via delegated hooks
+    document.querySelectorAll(".btn-srs").forEach((btn) => {
+        btn.addEventListener("click", () => {
+            if (window.ToeicStudyPlan) {
+                window.ToeicStudyPlan.trackEvent("card", 1);
+                if (practiceSource === "srs_due" || practiceSource === "wrong") {
+                    window.ToeicStudyPlan.trackEvent("srs_review", 1);
+                }
+            }
+            if (window.ToeicBadges) {
+                setTimeout(() => window.ToeicBadges.checkAndNotify(), 280);
+            }
+        });
+    });
+    const audioTrigger = document.getElementById("audioBtn");
+    if (audioTrigger) {
+        audioTrigger.addEventListener("click", () => {
+            if (window.ToeicStudyPlan) window.ToeicStudyPlan.trackEvent("audio", 1);
+        });
+    }
 }

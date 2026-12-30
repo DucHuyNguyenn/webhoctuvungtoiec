@@ -1,15 +1,9 @@
 const { ensureDatabaseReady, getConnectionString } = require("./_db");
 const { getAuthUser } = require("./_auth");
+const { applyCors } = require("./_cors");
 
 const MAX_BODY_BYTES = 512 * 1024;
 const MAX_PG_INT = 2147483647;
-
-function setCors(res) {
-    res.setHeader("Access-Control-Allow-Origin", "*");
-    res.setHeader("Access-Control-Allow-Methods", "GET, POST, PUT, OPTIONS");
-    res.setHeader("Access-Control-Allow-Headers", "Content-Type, Authorization");
-    res.setHeader("Cache-Control", "no-store");
-}
 
 function createHttpError(status, message) {
     const err = new Error(message);
@@ -106,16 +100,22 @@ function emptyLearningState() {
         skipped_ids: [],
         notes: {},
         daily_log: {},
+        study_plan: {},
+        daily_missions: {},
+        badges: {},
+        streak_freeze: {},
+        custom_decks: {},
         updated_at: null
     };
 }
 
 module.exports = async function handler(req, res) {
-    setCors(res);
-
-    if (req.method === "OPTIONS") {
-        return res.status(204).end();
-    }
+    res.setHeader("Cache-Control", "no-store");
+    const cors = applyCors(req, res, {
+        methods: "GET, POST, PUT, OPTIONS",
+        strict: true
+    });
+    if (cors.handled) return;
 
     if (!getConnectionString()) {
         return res.status(503).json({
@@ -136,7 +136,8 @@ module.exports = async function handler(req, res) {
 
         if (req.method === "GET") {
             const result = await db.query(
-                `SELECT progress, srs_schedule, wrong_words, starred_ids, skipped_ids, notes, daily_log, updated_at
+                `SELECT progress, srs_schedule, wrong_words, starred_ids, skipped_ids, notes, daily_log,
+                        study_plan, daily_missions, badges, streak_freeze, custom_decks, updated_at
                  FROM user_learning_state
                  WHERE user_id = $1
                  LIMIT 1`,
@@ -161,6 +162,11 @@ module.exports = async function handler(req, res) {
                     skipped_ids: sanitizePositiveIntArray(row.skipped_ids),
                     notes: sanitizePlainObject(row.notes),
                     daily_log: sanitizePlainObject(row.daily_log),
+                    study_plan: sanitizePlainObject(row.study_plan),
+                    daily_missions: sanitizePlainObject(row.daily_missions),
+                    badges: sanitizePlainObject(row.badges),
+                    streak_freeze: sanitizePlainObject(row.streak_freeze),
+                    custom_decks: sanitizePlainObject(row.custom_decks),
                     updated_at: row.updated_at || null
                 }
             });
@@ -179,12 +185,24 @@ module.exports = async function handler(req, res) {
             const skippedIds = sanitizePositiveIntArray(body.skipped_ids);
             const notes = sanitizePlainObject(body.notes);
             const dailyLog = sanitizePlainObject(body.daily_log);
+            const hasStudyPlan = body.study_plan !== undefined;
+            const hasDailyMissions = body.daily_missions !== undefined;
+            const hasBadges = body.badges !== undefined;
+            const hasStreakFreeze = body.streak_freeze !== undefined;
+            const hasCustomDecks = body.custom_decks !== undefined;
+            const studyPlan = sanitizePlainObject(body.study_plan);
+            const dailyMissions = sanitizePlainObject(body.daily_missions);
+            const badges = sanitizePlainObject(body.badges);
+            const streakFreeze = sanitizePlainObject(body.streak_freeze);
+            const customDecks = sanitizePlainObject(body.custom_decks);
 
             const upsertRes = await db.query(
                 `INSERT INTO user_learning_state (
-                    user_id, progress, srs_schedule, wrong_words, starred_ids, skipped_ids, notes, daily_log, updated_at
+                    user_id, progress, srs_schedule, wrong_words, starred_ids, skipped_ids, notes, daily_log,
+                    study_plan, daily_missions, badges, streak_freeze, custom_decks, updated_at
                  )
-                 VALUES ($1, $2::jsonb, $3::jsonb, $4::jsonb, $5::int[], $6::int[], $7::jsonb, $8::jsonb, NOW())
+                 VALUES ($1, $2::jsonb, $3::jsonb, $4::jsonb, $5::int[], $6::int[], $7::jsonb, $8::jsonb,
+                         $9::jsonb, $10::jsonb, $11::jsonb, $12::jsonb, $13::jsonb, NOW())
                  ON CONFLICT (user_id) DO UPDATE SET
                     progress = EXCLUDED.progress,
                     srs_schedule = EXCLUDED.srs_schedule,
@@ -193,6 +211,11 @@ module.exports = async function handler(req, res) {
                     skipped_ids = EXCLUDED.skipped_ids,
                     notes = EXCLUDED.notes,
                     daily_log = EXCLUDED.daily_log,
+                    study_plan = CASE WHEN $14::boolean THEN EXCLUDED.study_plan ELSE user_learning_state.study_plan END,
+                    daily_missions = CASE WHEN $15::boolean THEN EXCLUDED.daily_missions ELSE user_learning_state.daily_missions END,
+                    badges = CASE WHEN $16::boolean THEN EXCLUDED.badges ELSE user_learning_state.badges END,
+                    streak_freeze = CASE WHEN $17::boolean THEN EXCLUDED.streak_freeze ELSE user_learning_state.streak_freeze END,
+                    custom_decks = CASE WHEN $18::boolean THEN EXCLUDED.custom_decks ELSE user_learning_state.custom_decks END,
                     updated_at = NOW()
                  RETURNING updated_at`,
                 [
@@ -203,7 +226,17 @@ module.exports = async function handler(req, res) {
                     starredIds,
                     skippedIds,
                     JSON.stringify(notes),
-                    JSON.stringify(dailyLog)
+                    JSON.stringify(dailyLog),
+                    JSON.stringify(studyPlan),
+                    JSON.stringify(dailyMissions),
+                    JSON.stringify(badges),
+                    JSON.stringify(streakFreeze),
+                    JSON.stringify(customDecks),
+                    hasStudyPlan,
+                    hasDailyMissions,
+                    hasBadges,
+                    hasStreakFreeze,
+                    hasCustomDecks
                 ]
             );
 

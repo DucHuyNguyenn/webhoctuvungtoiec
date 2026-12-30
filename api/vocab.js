@@ -1,8 +1,18 @@
 const { ensureDatabaseReady, getConnectionString } = require("./_db");
 const { getAuthUser } = require("./_auth");
+const { applyCors } = require("./_cors");
 
 const VALID_LEVELS = new Set(["500-600", "600-700", "700-800", "800-900"]);
+const VALID_TOPICS = new Set([
+    "office", "hr", "finance", "marketing", "contracts", "logistics",
+    "travel", "dining", "tech", "manufacturing", "corporate", "grammar"
+]);
 const MAX_IMAGE_LENGTH = 500 * 1024; // ~500KB base64 hoặc URL
+
+function normalizeTopic(rawTopic) {
+    const slug = String(rawTopic || "").trim().toLowerCase();
+    return VALID_TOPICS.has(slug) ? slug : "office";
+}
 
 function normalizeExamples(rawExamples, fallbackExample) {
     if (Array.isArray(rawExamples)) {
@@ -22,13 +32,6 @@ function normalizeExamples(rawExamples, fallbackExample) {
         if (cleaned.length > 0) return cleaned;
     }
     return fallbackExample ? [{ en: fallbackExample, vi: "" }] : [];
-}
-
-function setCors(res) {
-    res.setHeader("Access-Control-Allow-Origin", "*");
-    res.setHeader("Access-Control-Allow-Methods", "GET, POST, PUT, PATCH, DELETE, OPTIONS");
-    res.setHeader("Access-Control-Allow-Headers", "Content-Type, Authorization");
-    res.setHeader("Cache-Control", "no-store");
 }
 
 function isValidImageUrl(url) {
@@ -66,11 +69,13 @@ async function parseJsonBody(req) {
 }
 
 module.exports = async function handler(req, res) {
-    setCors(res);
-
-    if (req.method === "OPTIONS") {
-        return res.status(204).end();
-    }
+    res.setHeader("Cache-Control", "no-store");
+    const isMutating = ["POST", "PUT", "PATCH", "DELETE"].includes(String(req.method || "").toUpperCase());
+    const cors = applyCors(req, res, {
+        methods: "GET, POST, PUT, PATCH, DELETE, OPTIONS",
+        strict: isMutating
+    });
+    if (cors.handled) return;
 
     if (!getConnectionString()) {
         return res.status(503).json({
@@ -84,22 +89,25 @@ module.exports = async function handler(req, res) {
 
         if (req.method === "GET") {
             const level = req.query && req.query.level ? String(req.query.level) : null;
-            let result;
+            const topic = req.query && req.query.topic ? String(req.query.topic).trim().toLowerCase() : null;
+            const conditions = [];
+            const params = [];
             if (level && VALID_LEVELS.has(level)) {
-                result = await db.query(
-                    `SELECT id, word, pos, ipa, meaning, example, examples, level, image_url, created_at
-                     FROM vocab
-                     WHERE level = $1
-                     ORDER BY id ASC`,
-                    [level]
-                );
-            } else {
-                result = await db.query(
-                    `SELECT id, word, pos, ipa, meaning, example, examples, level, image_url, created_at
-                     FROM vocab
-                     ORDER BY id ASC`
-                );
+                params.push(level);
+                conditions.push(`level = $${params.length}`);
             }
+            if (topic && VALID_TOPICS.has(topic)) {
+                params.push(topic);
+                conditions.push(`topic = $${params.length}`);
+            }
+            const whereClause = conditions.length > 0 ? `WHERE ${conditions.join(" AND ")}` : "";
+            const result = await db.query(
+                `SELECT id, word, pos, ipa, meaning, example, examples, level, topic, image_url, created_at
+                 FROM vocab
+                 ${whereClause}
+                 ORDER BY id ASC`,
+                params
+            );
 
             return res.status(200).json({
                 source: "postgresql",
@@ -141,10 +149,11 @@ module.exports = async function handler(req, res) {
                     const lv = VALID_LEVELS.has(String(item.level || "").trim())
                         ? String(item.level).trim()
                         : "500-600";
+                    const tp = normalizeTopic(item.topic);
                     const key = w.toLowerCase();
                     if (w && m && w.length <= 120 && !seenInBatch.has(key)) {
                         seenInBatch.add(key);
-                        cleanItems.push({ word: w, pos: p, ipa: ip, meaning: m, example: ex, examples, level: lv });
+                        cleanItems.push({ word: w, pos: p, ipa: ip, meaning: m, example: ex, examples, level: lv, topic: tp });
                     }
                 }
 
@@ -164,11 +173,11 @@ module.exports = async function handler(req, res) {
                         if (dupCheck.rowCount > 0) continue;
 
                         const r = await client.query(
-                            `INSERT INTO vocab (word, pos, ipa, meaning, example, examples, level, image_url, created_by)
-                             VALUES ($1, $2, $3, $4, $5, $6::jsonb, $7, NULL, $8)
+                            `INSERT INTO vocab (word, pos, ipa, meaning, example, examples, level, topic, image_url, created_by)
+                             VALUES ($1, $2, $3, $4, $5, $6::jsonb, $7, $8, NULL, $9)
                              ON CONFLICT (LOWER(word), level) DO NOTHING
                              RETURNING id`,
-                            [it.word, it.pos, it.ipa, it.meaning, it.example, JSON.stringify(it.examples), it.level, authUser.id]
+                            [it.word, it.pos, it.ipa, it.meaning, it.example, JSON.stringify(it.examples), it.level, it.topic, authUser.id]
                         );
                         if (r.rowCount > 0) insertedCount++;
                     }
@@ -195,6 +204,7 @@ module.exports = async function handler(req, res) {
             const examples = normalizeExamples(body.examples, exampleRaw);
             const example = exampleRaw || (examples[0] ? examples[0].en : "");
             const level = String(body.level || "500-600").trim();
+            const topic = normalizeTopic(body.topic);
             const imageUrlRaw = body.image_url !== undefined ? body.image_url : body.imageUrl;
             const image_url = imageUrlRaw ? String(imageUrlRaw).trim() : null;
 
@@ -233,10 +243,10 @@ module.exports = async function handler(req, res) {
             }
 
             const insertRes = await db.query(
-                `INSERT INTO vocab (word, pos, ipa, meaning, example, examples, level, image_url, created_by)
-                 VALUES ($1, $2, $3, $4, $5, $6::jsonb, $7, $8, $9)
-                 RETURNING id, word, pos, ipa, meaning, example, examples, level, image_url, created_by, created_at`,
-                [word, pos, ipa, meaning, example, JSON.stringify(examples), level, image_url, authUser.id]
+                `INSERT INTO vocab (word, pos, ipa, meaning, example, examples, level, topic, image_url, created_by)
+                 VALUES ($1, $2, $3, $4, $5, $6::jsonb, $7, $8, $9, $10)
+                 RETURNING id, word, pos, ipa, meaning, example, examples, level, topic, image_url, created_by, created_at`,
+                [word, pos, ipa, meaning, example, JSON.stringify(examples), level, topic, image_url, authUser.id]
             );
 
             return res.status(201).json({
@@ -268,6 +278,7 @@ module.exports = async function handler(req, res) {
             const examples = normalizeExamples(body.examples, exampleRaw);
             const example = exampleRaw || (examples[0] ? examples[0].en : "");
             const level = String(body.level || "500-600").trim();
+            const topic = normalizeTopic(body.topic);
             const imageUrlRaw = body.image_url !== undefined ? body.image_url : body.imageUrl;
             const image_url = imageUrlRaw ? String(imageUrlRaw).trim() : null;
 
@@ -297,10 +308,10 @@ module.exports = async function handler(req, res) {
 
             const updRes = await db.query(
                 `UPDATE vocab
-                 SET word = $1, pos = $2, ipa = $3, meaning = $4, example = $5, examples = $6::jsonb, level = $7, image_url = $8
-                 WHERE id = $9
-                 RETURNING id, word, pos, ipa, meaning, example, examples, level, image_url, created_by, created_at`,
-                [word, pos, ipa, meaning, example, JSON.stringify(examples), level, image_url, id]
+                 SET word = $1, pos = $2, ipa = $3, meaning = $4, example = $5, examples = $6::jsonb, level = $7, topic = $8, image_url = $9
+                 WHERE id = $10
+                 RETURNING id, word, pos, ipa, meaning, example, examples, level, topic, image_url, created_by, created_at`,
+                [word, pos, ipa, meaning, example, JSON.stringify(examples), level, normalizeTopic(body.topic), image_url, id]
             );
             if (updRes.rowCount === 0) {
                 return res.status(404).json({ error: "Không tìm thấy từ vựng cần sửa." });

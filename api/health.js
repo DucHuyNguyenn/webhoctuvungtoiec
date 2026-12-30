@@ -1,8 +1,13 @@
 const { ensureDatabaseReady, getConnectionString } = require("./_db");
+const { applyCors } = require("./_cors");
 
 module.exports = async function handler(req, res) {
-    res.setHeader("Access-Control-Allow-Origin", "*");
     res.setHeader("Cache-Control", "no-store");
+    const cors = applyCors(req, res, {
+        methods: "GET, OPTIONS",
+        strict: false
+    });
+    if (cors.handled) return;
 
     if (!getConnectionString()) {
         return res.status(200).json({

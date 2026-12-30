@@ -1,13 +1,13 @@
 // Audio pronunciation proxy (US / UK MP3) giúp phát âm hoạt động ổn định trên mọi điện thoại (iOS, Android, Zalo/FB WebView)
 const { checkRateLimit } = require("./_ratelimit");
+const { applyCors } = require("./_cors");
 
 module.exports = async function handler(req, res) {
-    res.setHeader("Access-Control-Allow-Origin", "*");
-    res.setHeader("Access-Control-Allow-Methods", "GET, OPTIONS");
-
-    if (req.method === "OPTIONS") {
-        return res.status(204).end();
-    }
+    const cors = applyCors(req, res, {
+        methods: "GET, OPTIONS",
+        strict: false
+    });
+    if (cors.handled) return;
     if (req.method !== "GET") {
         return res.status(405).json({ error: "Method Not Allowed" });
     }

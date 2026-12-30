@@ -514,3 +514,190 @@ describe("7. Unit tests for api/leaderboard.js _helpers", () => {
         assert.equal(helpers.computeStreakFromDailyLog(null, now), 0);
     });
 });
+
+describe("8. Unit tests for api/_cors.js & async rate limiter", () => {
+    const cors = require("../api/_cors");
+    const rl = require("../api/_ratelimit");
+
+    function createMockRes() {
+        const headers = {};
+        let statusCode = null;
+        let jsonBody = null;
+        let ended = false;
+        return {
+            setHeader(k, v) { headers[k] = v; },
+            status(code) { statusCode = code; return this; },
+            json(body) { jsonBody = body; ended = true; return this; },
+            end() { ended = true; return this; },
+            get result() { return { headers, statusCode, jsonBody, ended }; }
+        };
+    }
+
+    it("allows configured production & Capacitor origins and rejects evil origins in strict mode", () => {
+        assert.equal(cors.isOriginAllowed("https://webhoctuvungtoiecchomeomeo.vercel.app"), true);
+        assert.equal(cors.isOriginAllowed("capacitor://localhost"), true);
+        assert.equal(cors.isOriginAllowed("https://localhost"), true);
+        assert.equal(cors.isOriginAllowed("https://evil.example.com"), false);
+
+        const resOk = createMockRes();
+        const r1 = cors.applyCors(
+            { method: "POST", headers: { origin: "https://webhoctuvungtoiecchomeomeo.vercel.app" } },
+            resOk,
+            { strict: true }
+        );
+        assert.equal(r1.allowed, true);
+        assert.equal(r1.handled, false);
+        assert.equal(resOk.result.headers["Access-Control-Allow-Origin"], "https://webhoctuvungtoiecchomeomeo.vercel.app");
+
+        const resEvil = createMockRes();
+        const r2 = cors.applyCors(
+            { method: "POST", headers: { origin: "https://evil.example.com" } },
+            resEvil,
+            { strict: true }
+        );
+        assert.equal(r2.allowed, false);
+        assert.equal(r2.handled, true);
+        assert.equal(resEvil.result.statusCode, 403);
+        assert.equal(resEvil.result.headers["Access-Control-Allow-Origin"], undefined);
+    });
+
+    it("supports checkRateLimitAsync with in-memory fallback when Upstash is not configured", async () => {
+        const bucket = `async_test_${Date.now()}`;
+        const req = { headers: { "x-forwarded-for": "10.0.0.77" }, socket: { remoteAddress: "10.0.0.77" } };
+        const res1 = createMockRes();
+        assert.equal(await rl.checkRateLimitAsync(req, res1, { bucket, limit: 2, windowMs: 60000 }), true);
+        assert.equal(await rl.checkRateLimitAsync(req, res1, { bucket, limit: 2, windowMs: 60000 }), true);
+        const res3 = createMockRes();
+        assert.equal(await rl.checkRateLimitAsync(req, res3, { bucket, limit: 2, windowMs: 60000 }), false);
+        assert.equal(res3.result.statusCode, 429);
+    });
+});
+
+describe("9. Topic Decks (data/vocab.json topics & topic-decks.js)", () => {
+    const topics = require("../assets/js/topic-decks");
+
+    it("tags every word in data/vocab.json with one of the 12 valid TOEIC topic slugs", () => {
+        const vocab = JSON.parse(fs.readFileSync(path.join(ROOT_DIR, "data", "vocab.json"), "utf8"));
+        const stats = topics.getTopicStats(vocab, {});
+        assert.equal(topics.TOPIC_CATALOG.length, 12);
+        let missing = 0;
+        for (const w of vocab) {
+            if (!topics.VALID_TOPIC_SLUGS.has(w.topic)) missing++;
+        }
+        assert.equal(missing, 0, "Every vocab item must have a valid topic slug");
+        for (const item of topics.TOPIC_CATALOG) {
+            assert.ok(stats[item.slug] && stats[item.slug].total > 0, `Topic ${item.slug} should have words`);
+        }
+    });
+});
+
+describe("10. Part 5 Mini-Test (data/part5.json & part5-test.js)", () => {
+    const part5 = require("../assets/js/part5-test");
+
+    it("validates 120 ETS-style questions balanced across 4 bands and 4 categories", () => {
+        const bank = JSON.parse(fs.readFileSync(path.join(ROOT_DIR, "data", "part5.json"), "utf8"));
+        assert.equal(bank.length, 120);
+        const bands = {};
+        const cats = {};
+        const ids = new Set();
+        for (const q of bank) {
+            assert.ok(!ids.has(q.id));
+            ids.add(q.id);
+            assert.ok(q.question.includes("-------"));
+            assert.equal(Array.isArray(q.options) && q.options.length, 4);
+            assert.ok(Number.isInteger(q.answerIndex) && q.answerIndex >= 0 && q.answerIndex <= 3);
+            assert.ok(typeof q.explanation === "string" && q.explanation.trim().length > 10);
+            bands[q.band] = (bands[q.band] || 0) + 1;
+            cats[q.category] = (cats[q.category] || 0) + 1;
+        }
+        assert.deepEqual(bands, { "500-600": 30, "600-700": 30, "700-800": 30, "800-900": 30 });
+        assert.deepEqual(cats, { word_form: 30, vocab: 30, prep_conj: 30, verb_tense: 30 });
+
+        const sample = bank.slice(0, 4);
+        const scored = part5.scorePart5Submission(sample, [sample[0].answerIndex, (sample[1].answerIndex + 1) % 4, sample[2].answerIndex, null]);
+        assert.equal(scored.correct, 2);
+        assert.equal(scored.total, 4);
+    });
+});
+
+describe("11. Study Plan, Daily Missions, Badges & Streak Freeze", () => {
+    const studyPlan = require("../assets/js/study-plan");
+    const badges = require("../assets/js/badges");
+
+    it("calculates exam study KPI and prevents double-claiming daily mission rewards", () => {
+        const plan = studyPlan.calculateStudyPlan({
+            examDate: "2027-01-30",
+            targetScore: 700,
+            allVocab: Array.from({ length: 100 }, (_, i) => ({ id: i + 1, level: "500-600" })),
+            progress: { 1: "easy", 2: "easy" },
+            dueSrsCount: 15,
+            todayStr: "2027-01-01"
+        });
+        assert.ok(plan.dailyNewWords >= 10 && plan.dailyNewWords <= 60);
+        assert.ok(plan.daysLeft >= 1);
+
+        const missions = studyPlan.createDailyMissions("2027-01-01", plan, 15);
+        assert.equal(missions.quests.length, 3);
+        missions.quests[0].progress = missions.quests[0].target;
+
+        const firstClaim = studyPlan.claimMissionReward(missions, missions.quests[0].id);
+        assert.equal(firstClaim.claimed, true);
+        assert.ok(firstClaim.rewardXp > 0);
+
+        const secondClaim = studyPlan.claimMissionReward(firstClaim.nextState, missions.quests[0].id);
+        assert.equal(secondClaim.claimed, false);
+        assert.equal(secondClaim.rewardXp, 0);
+    });
+
+    it("evaluates 12 badges without duplicate unlocks and applies Streak Freeze for 1-day miss only", () => {
+        assert.equal(badges.BADGE_CATALOG.length, 12);
+        const eval1 = badges.evaluateBadges({ studiedCount: 1, masteredCount: 55, streak: 7, blitzBest: 25 }, {});
+        assert.ok(eval1.newlyUnlocked.some(b => b.id === "streak_7"));
+        assert.ok(eval1.newlyUnlocked.some(b => b.id === "master_50"));
+
+        const eval2 = badges.evaluateBadges({ studiedCount: 1, masteredCount: 55, streak: 7, blitzBest: 25 }, eval1.unlocked);
+        assert.equal(eval2.newlyUnlocked.length, 0);
+
+        const saved = badges.applyStreakFreeze(
+            { streak: 8, lastDate: "2026-12-28", todayCount: 0 },
+            { count: 1, usedDates: [], lastGrantStreak: 7 },
+            "2026-12-30"
+        );
+        assert.equal(saved.usedFreeze, true);
+        assert.equal(saved.streakData.streak, 8);
+        assert.equal(saved.freezeState.count, 0);
+
+        const broken = badges.applyStreakFreeze(
+            { streak: 8, lastDate: "2026-12-26", todayCount: 0 },
+            { count: 1, usedDates: [], lastGrantStreak: 7 },
+            "2026-12-30"
+        );
+        assert.equal(broken.usedFreeze, false);
+        assert.equal(broken.streakData.streak, 0);
+    });
+});
+
+describe("12. Mic Shadowing & Custom Decks", () => {
+    const mic = require("../assets/js/mic-shadowing");
+    const decks = require("../assets/js/custom-decks");
+
+    it("scores pronunciation accurately including contractions and partial word matches", () => {
+        const perfect = mic.scorePronunciation("We're scheduling a meeting", ["we are scheduling a meeting"]);
+        assert.equal(perfect.score, 100);
+        assert.equal(perfect.level, "great");
+
+        const partial = mic.scorePronunciation("schedule", ["skedule"]);
+        assert.ok(partial.score >= 60);
+    });
+
+    it("parses quick-paste lines and round-trips CSV cleanly", () => {
+        const vocabMap = new Map([["schedule", { id: 1, word: "schedule", pos: "n/v", ipa: "/ˈskedʒ.uːl/", meaning: "lịch trình" }]]);
+        const parsed = decks.parseQuickPasteLines("schedule\nreimburse - hoàn tiền\nreimburse - trùng\nprovisional | adj | tạm thời | A provisional plan.", vocabMap);
+        assert.deepEqual(parsed.matchedWordIds, [1]);
+        assert.equal(parsed.customItems.length, 2);
+        assert.equal(parsed.duplicatesSkipped, 1);
+
+        const csv = decks.exportDeckToCsv({ name: "Test", wordIds: [1], customItems: parsed.customItems }, new Map([[1, vocabMap.get("schedule")]]));
+        assert.ok(csv.includes("schedule") && csv.includes("reimburse"));
+    });
+});

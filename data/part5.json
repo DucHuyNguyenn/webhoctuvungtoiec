@@ -1,0 +1,1802 @@
+[
+  {
+    "id": 1,
+    "band": "500-600",
+    "category": "prep_conj",
+    "question": "All employees must submit their expense reports ------- Friday afternoon.",
+    "options": [
+      "before",
+      "between",
+      "among",
+      "during"
+    ],
+    "answerIndex": 0,
+    "explanation": "Trước mốc thời gian cụ thể 'Friday afternoon' dùng giới từ 'before' (trước khi). 'during' đi với khoảng thời gian, còn 'between/among' chỉ vị trí hoặc số lượng.",
+    "relatedWord": "submit"
+  },
+  {
+    "id": 2,
+    "band": "500-600",
+    "category": "word_form",
+    "question": "Please review the updated ------- before confirming your travel plans.",
+    "options": [
+      "scheduler",
+      "schedule",
+      "scheduled",
+      "scheduling"
+    ],
+    "answerIndex": 1,
+    "explanation": "Sau mạo từ 'the' và tính từ 'updated' cần danh từ chỉ lịch trình là 'schedule'. 'scheduler' chỉ người/phần mềm lập lịch nên không hợp nghĩa.",
+    "relatedWord": "schedule"
+  },
+  {
+    "id": 3,
+    "band": "500-600",
+    "category": "vocab",
+    "question": "Every new ------- will receive an identification badge on the first day of orientation.",
+    "options": [
+      "furniture",
+      "building",
+      "employee",
+      "machine"
+    ],
+    "answerIndex": 2,
+    "explanation": "Danh từ 'employee' (nhân viên) phù hợp ngữ cảnh nhận thẻ nhân viên trong ngày định hướng.",
+    "relatedWord": "employee"
+  },
+  {
+    "id": 4,
+    "band": "500-600",
+    "category": "verb_tense",
+    "question": "The accounting department ------- the monthly payroll report every last Thursday.",
+    "options": [
+      "preparing",
+      "prepare",
+      "prepared",
+      "prepares"
+    ],
+    "answerIndex": 3,
+    "explanation": "Cụm từ 'every last Thursday' chỉ thói quen định kỳ nên chia thì hiện tại đơn; chủ ngữ số ít 'The accounting department' đi với 'prepares'.",
+    "relatedWord": "department"
+  },
+  {
+    "id": 5,
+    "band": "500-600",
+    "category": "word_form",
+    "question": "Customers will receive an email ------- immediately after placing an online order.",
+    "options": [
+      "confirming",
+      "confirm",
+      "confirmation",
+      "confirmed"
+    ],
+    "answerIndex": 2,
+    "explanation": "Cụm danh từ 'an email confirmation' (email xác nhận) cần danh từ 'confirmation' sau danh từ bổ nghĩa 'email'.",
+    "relatedWord": "confirm"
+  },
+  {
+    "id": 6,
+    "band": "500-600",
+    "category": "word_form",
+    "question": "Conference Room B is currently ------- for the afternoon team briefing.",
+    "options": [
+      "available",
+      "availability",
+      "availably",
+      "avail"
+    ],
+    "answerIndex": 0,
+    "explanation": "Sau động từ to-be 'is' và trạng từ 'currently' cần tính từ 'available' (còn trống, sẵn sàng).",
+    "relatedWord": "available"
+  },
+  {
+    "id": 7,
+    "band": "500-600",
+    "category": "vocab",
+    "question": "Ms. Tran met with a major ------- from Singapore to discuss the new software package.",
+    "options": [
+      "window",
+      "ticket",
+      "drawer",
+      "client"
+    ],
+    "answerIndex": 3,
+    "explanation": "'client' (khách hàng doanh nghiệp) là danh từ duy nhất chỉ người có thể gặp gỡ để thảo luận gói phần mềm.",
+    "relatedWord": "client"
+  },
+  {
+    "id": 8,
+    "band": "500-600",
+    "category": "prep_conj",
+    "question": "Members receive a twenty percent discount ------- all office supplies purchased this week.",
+    "options": [
+      "into",
+      "on",
+      "at",
+      "to"
+    ],
+    "answerIndex": 1,
+    "explanation": "Cấu trúc cố định 'a discount on + danh từ' mang nghĩa giảm giá đối với mặt hàng nào đó.",
+    "relatedWord": "discount"
+  },
+  {
+    "id": 9,
+    "band": "500-600",
+    "category": "verb_tense",
+    "question": "Our billing office ------- the corrected invoice to your company yesterday morning.",
+    "options": [
+      "sends",
+      "sent",
+      "will send",
+      "has sent"
+    ],
+    "answerIndex": 1,
+    "explanation": "Trạng ngữ chỉ thời điểm quá khứ xác định 'yesterday morning' bắt buộc dùng thì quá khứ đơn 'sent'.",
+    "relatedWord": "invoice"
+  },
+  {
+    "id": 10,
+    "band": "500-600",
+    "category": "word_form",
+    "question": "The courier promised prompt ------- of the fragile laboratory samples.",
+    "options": [
+      "delivered",
+      "deliverable",
+      "deliver",
+      "delivery"
+    ],
+    "answerIndex": 3,
+    "explanation": "Sau tính từ 'prompt' cần một danh từ; 'delivery' (việc giao hàng) là đáp án đúng.",
+    "relatedWord": "deliver"
+  },
+  {
+    "id": 11,
+    "band": "500-600",
+    "category": "vocab",
+    "question": "Both parties signed the two-year ------- after agreeing on the service terms.",
+    "options": [
+      "contract",
+      "lunch",
+      "weather",
+      "elevator"
+    ],
+    "answerIndex": 0,
+    "explanation": "Động từ 'signed' (ký kết) và 'service terms' (điều khoản dịch vụ) đi với danh từ 'contract' (hợp đồng).",
+    "relatedWord": "contract"
+  },
+  {
+    "id": 12,
+    "band": "500-600",
+    "category": "prep_conj",
+    "question": "We must work overtime today ------- we can meet the project deadline.",
+    "options": [
+      "because of",
+      "despite",
+      "so that",
+      "during"
+    ],
+    "answerIndex": 2,
+    "explanation": "Sau chỗ trống là một mệnh đề chỉ mục đích 'we can meet...', nên dùng liên từ 'so that' (để mà). Các đáp án khác là giới từ đi với cụm danh từ.",
+    "relatedWord": "deadline"
+  },
+  {
+    "id": 13,
+    "band": "500-600",
+    "category": "verb_tense",
+    "question": "The regional directors ------- a strategy meeting in the main auditorium right now.",
+    "options": [
+      "held",
+      "will hold",
+      "hold",
+      "are holding"
+    ],
+    "answerIndex": 3,
+    "explanation": "Dấu hiệu 'right now' diễn tả hành động đang xảy ra tại thời điểm nói nên dùng thì hiện tại tiếp diễn 'are holding'.",
+    "relatedWord": "meeting"
+  },
+  {
+    "id": 14,
+    "band": "500-600",
+    "category": "vocab",
+    "question": "The company offers a competitive starting ------- along with comprehensive health insurance.",
+    "options": [
+      "printer",
+      "hallway",
+      "salary",
+      "luggage"
+    ],
+    "answerIndex": 2,
+    "explanation": "Cụm 'competitive starting salary' (mức lương khởi điểm cạnh tranh) là cách diễn đạt quen thuộc trong tin tuyển dụng TOEIC.",
+    "relatedWord": "salary"
+  },
+  {
+    "id": 15,
+    "band": "500-600",
+    "category": "word_form",
+    "question": "Mr. Sato has extensive experience in hotel ------- and guest relations.",
+    "options": [
+      "manage",
+      "management",
+      "managed",
+      "manageable"
+    ],
+    "answerIndex": 1,
+    "explanation": "Sau giới từ 'in' và song song với danh từ 'guest relations' cần danh từ 'management' (quản lý).",
+    "relatedWord": "manager"
+  },
+  {
+    "id": 16,
+    "band": "500-600",
+    "category": "prep_conj",
+    "question": "Please keep your original receipt ------- you need to exchange the item later.",
+    "options": [
+      "in case",
+      "instead of",
+      "except for",
+      "due to"
+    ],
+    "answerIndex": 0,
+    "explanation": "Trước mệnh đề 'you need to exchange...' cần liên từ 'in case' (phòng trường hợp). Ba đáp án còn lại đều là cụm giới từ.",
+    "relatedWord": "receipt"
+  },
+  {
+    "id": 17,
+    "band": "500-600",
+    "category": "vocab",
+    "question": "Shoppers may request a full ------- within fourteen days if the product is unopened.",
+    "options": [
+      "refund",
+      "ceiling",
+      "carpet",
+      "parking"
+    ],
+    "answerIndex": 0,
+    "explanation": "'a full refund' (hoàn tiền toàn bộ) hợp ngữ cảnh chính sách đổi trả trong 14 ngày.",
+    "relatedWord": "refund"
+  },
+  {
+    "id": 18,
+    "band": "500-600",
+    "category": "verb_tense",
+    "question": "Because of the heavy snowstorm, all morning flights to Chicago -------.",
+    "options": [
+      "have canceled",
+      "were canceled",
+      "canceling",
+      "cancels"
+    ],
+    "answerIndex": 1,
+    "explanation": "Chủ ngữ 'all morning flights' là vật chịu tác động (bị hủy) nên phải dùng thể bị động 'were canceled'.",
+    "relatedWord": "cancel"
+  },
+  {
+    "id": 19,
+    "band": "500-600",
+    "category": "word_form",
+    "question": "Over two hundred people confirmed their ------- at the annual charity dinner.",
+    "options": [
+      "attending",
+      "attentive",
+      "attendance",
+      "attend"
+    ],
+    "answerIndex": 2,
+    "explanation": "Sau tính từ sở hữu 'their' cần một danh từ; 'attendance' (sự tham dự) khớp nghĩa câu.",
+    "relatedWord": "attend"
+  },
+  {
+    "id": 20,
+    "band": "500-600",
+    "category": "verb_tense",
+    "question": "Our travel coordinator ------- airport transportation for the keynote speakers next week.",
+    "options": [
+      "has arranged",
+      "arranged",
+      "arranging",
+      "will arrange"
+    ],
+    "answerIndex": 3,
+    "explanation": "Cụm từ 'next week' chỉ tương lai nên chọn thì tương lai đơn 'will arrange'.",
+    "relatedWord": "arrange"
+  },
+  {
+    "id": 21,
+    "band": "500-600",
+    "category": "prep_conj",
+    "question": "The marketing team stayed ------- budget despite rising advertising costs.",
+    "options": [
+      "between",
+      "through",
+      "within",
+      "across"
+    ],
+    "answerIndex": 2,
+    "explanation": "Cụm cố định 'within budget' nghĩa là nằm trong giới hạn ngân sách.",
+    "relatedWord": "budget"
+  },
+  {
+    "id": 22,
+    "band": "500-600",
+    "category": "vocab",
+    "question": "First National Bank plans to open a new ------- near the central train station.",
+    "options": [
+      "branch",
+      "recipe",
+      "pillow",
+      "sleeve"
+    ],
+    "answerIndex": 0,
+    "explanation": "Ngân hàng mở 'a new branch' (chi nhánh mới) gần ga tàu trung tâm.",
+    "relatedWord": "branch"
+  },
+  {
+    "id": 23,
+    "band": "500-600",
+    "category": "word_form",
+    "question": "Applicants must attach all ------- documents to their online registration form.",
+    "options": [
+      "requirement",
+      "require",
+      "requiring",
+      "required"
+    ],
+    "answerIndex": 3,
+    "explanation": "Trước danh từ 'documents' cần phân từ mang nghĩa bị động 'required' (được yêu cầu, bắt buộc).",
+    "relatedWord": "document"
+  },
+  {
+    "id": 24,
+    "band": "500-600",
+    "category": "vocab",
+    "question": "Technicians inspect all safety ------- in the warehouse at the start of each month.",
+    "options": [
+      "opinion",
+      "equipment",
+      "holiday",
+      "journal"
+    ],
+    "answerIndex": 1,
+    "explanation": "'safety equipment' (thiết bị an toàn) phù hợp với hành động kiểm tra trong kho của kỹ thuật viên.",
+    "relatedWord": "equipment"
+  },
+  {
+    "id": 25,
+    "band": "500-600",
+    "category": "prep_conj",
+    "question": "The fitness facility is open daily ------- 6:00 A.M. to 10:00 P.M.",
+    "options": [
+      "until",
+      "from",
+      "by",
+      "since"
+    ],
+    "answerIndex": 1,
+    "explanation": "Cặp giới từ 'from ... to ...' dùng để diễn tả khoảng thời gian mở cửa từ giờ này đến giờ kia.",
+    "relatedWord": "facility"
+  },
+  {
+    "id": 26,
+    "band": "500-600",
+    "category": "word_form",
+    "question": "Early ------- for the autumn business workshop ends on September 15.",
+    "options": [
+      "registering",
+      "register",
+      "registered",
+      "registration"
+    ],
+    "answerIndex": 3,
+    "explanation": "Sau tính từ 'Early' và làm chủ ngữ cho động từ 'ends' cần danh từ 'registration' (việc đăng ký).",
+    "relatedWord": "register"
+  },
+  {
+    "id": 27,
+    "band": "500-600",
+    "category": "verb_tense",
+    "question": "Maintenance staff ------- the broken air conditioner in the lobby before the guests arrived.",
+    "options": [
+      "had replaced",
+      "replace",
+      "replaces",
+      "will replace"
+    ],
+    "answerIndex": 0,
+    "explanation": "Hành động thay điều hòa xảy ra trước một mốc quá khứ khác ('before the guests arrived') nên dùng quá khứ hoàn thành 'had replaced'.",
+    "relatedWord": "replace"
+  },
+  {
+    "id": 28,
+    "band": "500-600",
+    "category": "prep_conj",
+    "question": "Please submit your vacation request ------- your supervisor can approve the shift schedule.",
+    "options": [
+      "although",
+      "unless",
+      "so that",
+      "because of"
+    ],
+    "answerIndex": 2,
+    "explanation": "Liên từ 'so that' (để mà) nối mệnh đề chỉ mục đích 'your supervisor can approve...'. 'although' và 'unless' sai nghĩa; 'because of' không đi với mệnh đề.",
+    "relatedWord": "request"
+  },
+  {
+    "id": 29,
+    "band": "500-600",
+    "category": "verb_tense",
+    "question": "State regulations ------- all restaurants to display their health inspection certificates.",
+    "options": [
+      "required",
+      "requires",
+      "requiring",
+      "require"
+    ],
+    "answerIndex": 3,
+    "explanation": "Diễn tả quy định hiện hành dùng hiện tại đơn; chủ ngữ số nhiều 'State regulations' đi với động từ nguyên mẫu 'require'.",
+    "relatedWord": "require"
+  },
+  {
+    "id": 30,
+    "band": "500-600",
+    "category": "vocab",
+    "question": "We switched to a local ------- in order to reduce shipping times for raw materials.",
+    "options": [
+      "audience",
+      "calendar",
+      "supplier",
+      "umbrella"
+    ],
+    "answerIndex": 2,
+    "explanation": "'supplier' (nhà cung cấp) hợp nghĩa với việc giảm thời gian vận chuyển nguyên vật liệu.",
+    "relatedWord": "supplier"
+  },
+  {
+    "id": 31,
+    "band": "600-700",
+    "category": "word_form",
+    "question": "After three days of intense -------, the two firms reached a mutually beneficial deal.",
+    "options": [
+      "negotiated",
+      "negotiation",
+      "negotiable",
+      "negotiate"
+    ],
+    "answerIndex": 1,
+    "explanation": "Sau giới từ 'of' và tính từ 'intense' cần danh từ 'negotiation' (cuộc đàm phán).",
+    "relatedWord": "negotiate"
+  },
+  {
+    "id": 32,
+    "band": "600-700",
+    "category": "vocab",
+    "question": "The committee secretary distributed the meeting ------- two days ahead of time.",
+    "options": [
+      "agenda",
+      "artifact",
+      "altitude",
+      "appliance"
+    ],
+    "answerIndex": 0,
+    "explanation": "'meeting agenda' (chương trình nghị sự cuộc họp) là cụm từ chuyên dụng trong môi trường công sở.",
+    "relatedWord": "agenda"
+  },
+  {
+    "id": 33,
+    "band": "600-700",
+    "category": "verb_tense",
+    "question": "The outdoor product launch ------- until next Friday due to severe weather warnings.",
+    "options": [
+      "has been postponed",
+      "postponed",
+      "postponing",
+      "will postpone"
+    ],
+    "answerIndex": 0,
+    "explanation": "Chủ ngữ 'The outdoor product launch' không tự hoãn được nên dùng bị động hiện tại hoàn thành 'has been postponed'.",
+    "relatedWord": "postpone"
+  },
+  {
+    "id": 34,
+    "band": "600-700",
+    "category": "vocab",
+    "question": "Quarterly ------- grew by twelve percent following the expansion into European markets.",
+    "options": [
+      "meadow",
+      "revenue",
+      "helmet",
+      "curtain"
+    ],
+    "answerIndex": 1,
+    "explanation": "'Quarterly revenue' (doanh thu hàng quý) tăng 12% là ngữ cảnh tài chính điển hình trong TOEIC.",
+    "relatedWord": "revenue"
+  },
+  {
+    "id": 35,
+    "band": "600-700",
+    "category": "prep_conj",
+    "question": "Every espresso machine sold by Deluca Appliances is covered ------- a two-year warranty.",
+    "options": [
+      "toward",
+      "along",
+      "under",
+      "beside"
+    ],
+    "answerIndex": 2,
+    "explanation": "Cụm cố định 'covered under a warranty' nghĩa là được áp dụng chế độ bảo hành.",
+    "relatedWord": "warranty"
+  },
+  {
+    "id": 36,
+    "band": "600-700",
+    "category": "vocab",
+    "question": "Next month, the technology firm will move its global ------- from Seattle to Austin.",
+    "options": [
+      "ingredients",
+      "passengers",
+      "ornaments",
+      "headquarters"
+    ],
+    "answerIndex": 3,
+    "explanation": "'global headquarters' (trụ sở chính toàn cầu) là danh từ phù hợp với việc di dời công ty giữa hai thành phố.",
+    "relatedWord": "headquarters"
+  },
+  {
+    "id": 37,
+    "band": "600-700",
+    "category": "word_form",
+    "question": "Store managers check stock levels ------- to prevent shortages during peak season.",
+    "options": [
+      "careful",
+      "carefulness",
+      "carefully",
+      "care"
+    ],
+    "answerIndex": 2,
+    "explanation": "Cần trạng từ 'carefully' để bổ nghĩa cho động từ 'check' (kiểm tra một cách cẩn thận).",
+    "relatedWord": "inventory"
+  },
+  {
+    "id": 38,
+    "band": "600-700",
+    "category": "word_form",
+    "question": "The human resources division launched a campus ------- campaign to attract engineering graduates.",
+    "options": [
+      "recruitment",
+      "recruiter",
+      "recruit",
+      "recruited"
+    ],
+    "answerIndex": 0,
+    "explanation": "Cụm danh từ 'a campus recruitment campaign' (chiến dịch tuyển dụng tại trường đại học) cần danh từ chỉ hoạt động 'recruitment'.",
+    "relatedWord": "recruit"
+  },
+  {
+    "id": 39,
+    "band": "600-700",
+    "category": "verb_tense",
+    "question": "Supervisors are required ------- each team member's performance before the end of December.",
+    "options": [
+      "evaluate",
+      "evaluating",
+      "evaluated",
+      "to evaluate"
+    ],
+    "answerIndex": 3,
+    "explanation": "Cấu trúc bị động 'be required + to V' (được yêu cầu làm gì), do đó chọn 'to evaluate'.",
+    "relatedWord": "evaluate"
+  },
+  {
+    "id": 40,
+    "band": "600-700",
+    "category": "vocab",
+    "question": "Hotel guests staying in executive suites enjoy ------- breakfast in the rooftop lounge.",
+    "options": [
+      "obedient",
+      "complimentary",
+      "crowded",
+      "fragile"
+    ],
+    "answerIndex": 1,
+    "explanation": "'complimentary' trong TOEIC mang nghĩa miễn phí (dành tặng khách hàng), rất hay đi với breakfast, shuttle, parking.",
+    "relatedWord": "complimentary"
+  },
+  {
+    "id": 41,
+    "band": "600-700",
+    "category": "word_form",
+    "question": "The board announced the ------- of a smaller logistics provider to strengthen regional delivery.",
+    "options": [
+      "acquiring",
+      "acquisition",
+      "acquire",
+      "acquired"
+    ],
+    "answerIndex": 1,
+    "explanation": "Sau mạo từ 'the' và trước giới từ 'of' cần danh từ 'acquisition' (thương vụ mua lại).",
+    "relatedWord": "acquire"
+  },
+  {
+    "id": 42,
+    "band": "600-700",
+    "category": "prep_conj",
+    "question": "No purchase order above five thousand dollars can be processed ------- written approval from finance.",
+    "options": [
+      "unless",
+      "although",
+      "whereas",
+      "without"
+    ],
+    "answerIndex": 3,
+    "explanation": "Sau chỗ trống là cụm danh từ 'written approval' nên dùng giới từ 'without' (mà không có). Ba đáp án kia là liên từ cần mệnh đề.",
+    "relatedWord": "approve"
+  },
+  {
+    "id": 43,
+    "band": "600-700",
+    "category": "verb_tense",
+    "question": "Ms. Rivera ------- to lead the mobile banking redesign after her previous project succeeded.",
+    "options": [
+      "was assigned",
+      "assigning",
+      "has assigned",
+      "assigned"
+    ],
+    "answerIndex": 0,
+    "explanation": "Cấu trúc 'be assigned to V' (được phân công làm gì) ở quá khứ đơn phù hợp với vế sau 'succeeded'.",
+    "relatedWord": "assign"
+  },
+  {
+    "id": 44,
+    "band": "600-700",
+    "category": "vocab",
+    "question": "The hiring panel interviewed six qualified ------- for the senior accountant opening.",
+    "options": [
+      "branches",
+      "packages",
+      "candidates",
+      "receipts"
+    ],
+    "answerIndex": 2,
+    "explanation": "'qualified candidates' (các ứng viên đủ tiêu chuẩn) là đối tượng được hội đồng tuyển dụng phỏng vấn.",
+    "relatedWord": "candidate"
+  },
+  {
+    "id": 45,
+    "band": "600-700",
+    "category": "word_form",
+    "question": "Close ------- between designers and engineers shortened the product development cycle.",
+    "options": [
+      "collaborate",
+      "collaborative",
+      "collaboratively",
+      "collaboration"
+    ],
+    "answerIndex": 3,
+    "explanation": "Sau tính từ 'Close' và làm chủ ngữ câu cần danh từ 'collaboration' (sự hợp tác).",
+    "relatedWord": "collaborate"
+  },
+  {
+    "id": 46,
+    "band": "600-700",
+    "category": "prep_conj",
+    "question": "------- the new subway line opened, many downtown workers have shortened their daily commute.",
+    "options": [
+      "Until",
+      "Despite",
+      "Since",
+      "During"
+    ],
+    "answerIndex": 2,
+    "explanation": "Mệnh đề chính dùng hiện tại hoàn thành 'have shortened', mệnh đề phụ dùng quá khứ đơn 'opened' => dùng liên từ 'Since' (kể từ khi).",
+    "relatedWord": "commute"
+  },
+  {
+    "id": 47,
+    "band": "600-700",
+    "category": "word_form",
+    "question": "The airline offered travel vouchers as ------- for the six-hour flight delay.",
+    "options": [
+      "compensating",
+      "compensation",
+      "compensate",
+      "compensated"
+    ],
+    "answerIndex": 1,
+    "explanation": "Sau giới từ 'as' cần danh từ 'compensation' (khoản bồi thường).",
+    "relatedWord": "compensate"
+  },
+  {
+    "id": 48,
+    "band": "600-700",
+    "category": "prep_conj",
+    "question": "Registration fees for the industry conference will rise ------- April 1.",
+    "options": [
+      "after",
+      "while",
+      "because",
+      "unless"
+    ],
+    "answerIndex": 0,
+    "explanation": "Trước cụm danh từ chỉ mốc thời gian 'April 1' cần giới từ 'after' (sau ngày 1/4). Ba đáp án kia là liên từ.",
+    "relatedWord": "conference"
+  },
+  {
+    "id": 49,
+    "band": "600-700",
+    "category": "verb_tense",
+    "question": "Before signing the commercial lease, the owners decided ------- a real estate attorney.",
+    "options": [
+      "to consult",
+      "consulting",
+      "consulted",
+      "consult"
+    ],
+    "answerIndex": 0,
+    "explanation": "Động từ 'decide' luôn theo sau bởi động từ nguyên mẫu có 'to' ('decide to V').",
+    "relatedWord": "consult"
+  },
+  {
+    "id": 50,
+    "band": "600-700",
+    "category": "vocab",
+    "question": "Any ------- electronic component will be replaced free of charge by our service center.",
+    "options": [
+      "scenic",
+      "defective",
+      "ambitious",
+      "punctual"
+    ],
+    "answerIndex": 1,
+    "explanation": "'defective' (bị lỗi, hư hỏng) hợp nghĩa với việc được trung tâm dịch vụ thay thế miễn phí.",
+    "relatedWord": "defective"
+  },
+  {
+    "id": 51,
+    "band": "600-700",
+    "category": "word_form",
+    "question": "Efficient ------- networks allow the grocery chain to keep produce fresh nationwide.",
+    "options": [
+      "distribute",
+      "distributed",
+      "distribution",
+      "distributing"
+    ],
+    "answerIndex": 2,
+    "explanation": "Danh từ ghép 'distribution networks' (mạng lưới phân phối) dùng danh từ 'distribution' làm bổ nghĩa.",
+    "relatedWord": "distribute"
+  },
+  {
+    "id": 52,
+    "band": "600-700",
+    "category": "prep_conj",
+    "question": "Full-time staff who have completed six months of service are eligible ------- tuition assistance.",
+    "options": [
+      "with",
+      "into",
+      "at",
+      "for"
+    ],
+    "answerIndex": 3,
+    "explanation": "Cấu trúc cố định 'be eligible for + danh từ' nghĩa là đủ điều kiện nhận quyền lợi gì.",
+    "relatedWord": "eligible"
+  },
+  {
+    "id": 53,
+    "band": "600-700",
+    "category": "vocab",
+    "question": "The contractor provided a detailed cost ------- before beginning the lobby renovation.",
+    "options": [
+      "beverage",
+      "souvenir",
+      "estimate",
+      "brochure"
+    ],
+    "answerIndex": 2,
+    "explanation": "'cost estimate' (bảng ước tính chi phí) phù hợp với ngữ cảnh nhà thầu báo giá trước khi cải tạo.",
+    "relatedWord": "estimate"
+  },
+  {
+    "id": 54,
+    "band": "600-700",
+    "category": "verb_tense",
+    "question": "Over the past five years, Helios Solar ------- its operations into twelve Asian countries.",
+    "options": [
+      "has expanded",
+      "expands",
+      "expanded",
+      "expanding"
+    ],
+    "answerIndex": 0,
+    "explanation": "Cụm thời gian 'Over the past five years' (trong suốt 5 năm qua) là dấu hiệu chuẩn của thì hiện tại hoàn thành 'has expanded'.",
+    "relatedWord": "expand"
+  },
+  {
+    "id": 55,
+    "band": "600-700",
+    "category": "prep_conj",
+    "question": "Please renew your membership card ------- it expires at the end of the month.",
+    "options": [
+      "because of",
+      "except",
+      "despite",
+      "before"
+    ],
+    "answerIndex": 3,
+    "explanation": "Trước mệnh đề 'it expires...' cần liên từ chỉ thời gian 'before' (trước khi). Các đáp án còn lại là giới từ.",
+    "relatedWord": "expire"
+  },
+  {
+    "id": 56,
+    "band": "600-700",
+    "category": "word_form",
+    "question": "Quality control officers conduct a thorough ------- of every shipment prior to export.",
+    "options": [
+      "inspector",
+      "inspection",
+      "inspect",
+      "inspected"
+    ],
+    "answerIndex": 1,
+    "explanation": "Sau mạo từ 'a' và tính từ 'thorough' cần danh từ chỉ hoạt động 'inspection' (cuộc kiểm tra).",
+    "relatedWord": "inspect"
+  },
+  {
+    "id": 57,
+    "band": "600-700",
+    "category": "vocab",
+    "question": "Seasonal ------- displayed near the store entrance attracted significantly more foot traffic.",
+    "options": [
+      "attendance",
+      "merchandise",
+      "permission",
+      "correspondence"
+    ],
+    "answerIndex": 1,
+    "explanation": "'merchandise' (hàng hóa bày bán) khớp với động từ 'displayed near the store entrance'.",
+    "relatedWord": "merchandise"
+  },
+  {
+    "id": 58,
+    "band": "600-700",
+    "category": "verb_tense",
+    "question": "Customers ------- automatically by text message once their prescription is ready for pickup.",
+    "options": [
+      "have notified",
+      "notifying",
+      "notify",
+      "will be notified"
+    ],
+    "answerIndex": 3,
+    "explanation": "Khách hàng 'được thông báo' (thể bị động) khi đơn thuốc sẵn sàng (mệnh đề 'once' chia hiện tại đơn -> mệnh đề chính chia tương lai 'will be notified').",
+    "relatedWord": "notify"
+  },
+  {
+    "id": 59,
+    "band": "600-700",
+    "category": "prep_conj",
+    "question": "------- strong competition in the retail sector, our flagship store exceeded its annual target.",
+    "options": [
+      "Despite",
+      "While",
+      "Although",
+      "Even though"
+    ],
+    "answerIndex": 0,
+    "explanation": "Sau chỗ trống là cụm danh từ 'strong competition...' (không có động từ chia thì) nên dùng giới từ 'Despite' (mặc dù).",
+    "relatedWord": "promote"
+  },
+  {
+    "id": 60,
+    "band": "600-700",
+    "category": "verb_tense",
+    "question": "If the company ------- its manufacturing plant to Da Nang, shipping costs will drop sharply.",
+    "options": [
+      "relocated",
+      "will relocate",
+      "relocates",
+      "relocating"
+    ],
+    "answerIndex": 2,
+    "explanation": "Câu điều kiện loại 1 (vế chính dùng 'will drop') nên mệnh đề 'If' chia thì hiện tại đơn 'relocates'.",
+    "relatedWord": "relocate"
+  },
+  {
+    "id": 61,
+    "band": "700-800",
+    "category": "word_form",
+    "question": "Receipts must be attached to the form to ensure timely ------- of business travel expenses.",
+    "options": [
+      "reimbursed",
+      "reimbursing",
+      "reimburse",
+      "reimbursement"
+    ],
+    "answerIndex": 3,
+    "explanation": "Sau tính từ 'timely' (kịp thời — chú ý đuôi -ly nhưng là tính từ) cần danh từ 'reimbursement' (khoản hoàn trả chi phí).",
+    "relatedWord": "reimburse"
+  },
+  {
+    "id": 62,
+    "band": "700-800",
+    "category": "vocab",
+    "question": "Attendance at the cybersecurity compliance seminar is ------- for all employees handling client data.",
+    "options": [
+      "vacant",
+      "optional",
+      "mandatory",
+      "casual"
+    ],
+    "answerIndex": 2,
+    "explanation": "'mandatory' (bắt buộc) phù hợp ngữ cảnh tuân thủ an ninh mạng cho nhân viên xử lý dữ liệu khách hàng.",
+    "relatedWord": "mandatory"
+  },
+  {
+    "id": 63,
+    "band": "700-800",
+    "category": "verb_tense",
+    "question": "Crude oil prices ------- considerably over the last quarter due to shifting global demand.",
+    "options": [
+      "fluctuate",
+      "have fluctuated",
+      "will fluctuate",
+      "fluctuating"
+    ],
+    "answerIndex": 1,
+    "explanation": "Cụm 'over the last quarter' (trong suốt quý vừa qua) đi với thì hiện tại hoàn thành 'have fluctuated'.",
+    "relatedWord": "fluctuate"
+  },
+  {
+    "id": 64,
+    "band": "700-800",
+    "category": "vocab",
+    "question": "The finance committee voted to ------- additional funds to the renewable energy division.",
+    "options": [
+      "allocate",
+      "hesitate",
+      "evacuate",
+      "imitate"
+    ],
+    "answerIndex": 0,
+    "explanation": "Cấu trúc 'allocate funds to...' nghĩa là phân bổ ngân sách/vốn cho bộ phận nào đó.",
+    "relatedWord": "allocate"
+  },
+  {
+    "id": 65,
+    "band": "700-800",
+    "category": "prep_conj",
+    "question": "Auditors paused the review ------- a minor discrepancy in the third-quarter ledger was resolved.",
+    "options": [
+      "until",
+      "among",
+      "during",
+      "despite"
+    ],
+    "answerIndex": 0,
+    "explanation": "Sau chỗ trống là một mệnh đề hoàn chỉnh 'a minor discrepancy... was resolved', nên cần liên từ 'until' (cho đến khi).",
+    "relatedWord": "discrepancy"
+  },
+  {
+    "id": 66,
+    "band": "700-800",
+    "category": "word_form",
+    "question": "Successful ------- of the new enterprise software requires two weeks of staff training.",
+    "options": [
+      "implement",
+      "implementation",
+      "implemented",
+      "implementing"
+    ],
+    "answerIndex": 1,
+    "explanation": "Sau tính từ 'Successful' và trước giới từ 'of' cần danh từ 'implementation' (việc triển khai).",
+    "relatedWord": "implement"
+  },
+  {
+    "id": 67,
+    "band": "700-800",
+    "category": "vocab",
+    "question": "The executive assistant emailed the revised travel ------- containing updated flight numbers and hotel addresses.",
+    "options": [
+      "cemetery",
+      "monastery",
+      "itinerary",
+      "inventory"
+    ],
+    "answerIndex": 2,
+    "explanation": "'travel itinerary' (lịch trình chuyến đi chi tiết gồm số hiệu chuyến bay, địa chỉ khách sạn).",
+    "relatedWord": "itinerary"
+  },
+  {
+    "id": 68,
+    "band": "700-800",
+    "category": "prep_conj",
+    "question": "The merger created a lucrative partnership; -------, several overlapping roles had to be consolidated.",
+    "options": [
+      "unless",
+      "because",
+      "although",
+      "however"
+    ],
+    "answerIndex": 3,
+    "explanation": "Đứng sau dấu chấm phẩy (;) và trước dấu phẩy (,) để nối hai mệnh đề tương phản cần trạng từ liên kết 'however' (tuy nhiên).",
+    "relatedWord": "lucrative"
+  },
+  {
+    "id": 69,
+    "band": "700-800",
+    "category": "verb_tense",
+    "question": "By automating invoice verification, the company hopes ------- its monthly accounting workflow.",
+    "options": [
+      "streamline",
+      "streamlining",
+      "to streamline",
+      "streamlined"
+    ],
+    "answerIndex": 2,
+    "explanation": "Động từ 'hope' theo sau bởi 'to V' ('hopes to streamline' - hy vọng tinh giản quy trình).",
+    "relatedWord": "streamline"
+  },
+  {
+    "id": 70,
+    "band": "700-800",
+    "category": "vocab",
+    "question": "The engineering team shared ------- test results while waiting for final laboratory certification.",
+    "options": [
+      "preliminary",
+      "redundant",
+      "hostile",
+      "permanent"
+    ],
+    "answerIndex": 0,
+    "explanation": "'preliminary test results' (kết quả thử nghiệm sơ bộ/ban đầu) tương phản hợp lý với 'final laboratory certification'.",
+    "relatedWord": "preliminary"
+  },
+  {
+    "id": 71,
+    "band": "700-800",
+    "category": "verb_tense",
+    "question": "The newly renovated convention center can ------- up to three thousand delegates comfortably.",
+    "options": [
+      "accommodated",
+      "accommodates",
+      "accommodating",
+      "accommodate"
+    ],
+    "answerIndex": 3,
+    "explanation": "Sau động từ khuyết thiếu 'can' luôn dùng động từ nguyên mẫu không 'to': 'accommodate' (chứa được).",
+    "relatedWord": "accommodate"
+  },
+  {
+    "id": 72,
+    "band": "700-800",
+    "category": "word_form",
+    "question": "Legal counsel drafted a formal ------- to clarify the delivery penalties in the contract.",
+    "options": [
+      "amend",
+      "amendment",
+      "amended",
+      "amending"
+    ],
+    "answerIndex": 1,
+    "explanation": "Sau mạo từ 'a' và tính từ 'formal' cần danh từ 'amendment' (bản sửa đổi bổ sung).",
+    "relatedWord": "amend"
+  },
+  {
+    "id": 73,
+    "band": "700-800",
+    "category": "verb_tense",
+    "question": "Market analysts ------- steady growth in electric vehicle sales throughout the coming decade.",
+    "options": [
+      "anticipated",
+      "anticipate",
+      "anticipating",
+      "anticipates"
+    ],
+    "answerIndex": 1,
+    "explanation": "Chủ ngữ số nhiều 'Market analysts' nêu nhận định hiện tại về xu hướng tương lai nên dùng hiện tại đơn 'anticipate'.",
+    "relatedWord": "anticipate"
+  },
+  {
+    "id": 74,
+    "band": "700-800",
+    "category": "word_form",
+    "question": "Only ------- personnel are permitted to enter the server room on the fourth floor.",
+    "options": [
+      "authorizing",
+      "authorize",
+      "authorization",
+      "authorized"
+    ],
+    "answerIndex": 3,
+    "explanation": "Trước danh từ 'personnel' cần phân từ bị động 'authorized' (được ủy quyền, có thẩm quyền).",
+    "relatedWord": "authorize"
+  },
+  {
+    "id": 75,
+    "band": "700-800",
+    "category": "prep_conj",
+    "question": "All food processing facilities must strictly comply ------- national hygiene standards.",
+    "options": [
+      "with",
+      "to",
+      "for",
+      "about"
+    ],
+    "answerIndex": 0,
+    "explanation": "Cụm động từ cố định 'comply with' (tuân thủ quy định/tiêu chuẩn). Dễ nhầm với 'adhere to'.",
+    "relatedWord": "comply"
+  },
+  {
+    "id": 76,
+    "band": "700-800",
+    "category": "word_form",
+    "question": "All medical records stored in our database are treated with strict -------.",
+    "options": [
+      "confidential",
+      "confidentially",
+      "confidentiality",
+      "confide"
+    ],
+    "answerIndex": 2,
+    "explanation": "Sau giới từ 'with' và tính từ 'strict' cần danh từ 'confidentiality' (tính bảo mật).",
+    "relatedWord": "confidential"
+  },
+  {
+    "id": 77,
+    "band": "700-800",
+    "category": "prep_conj",
+    "question": "------- consolidating three regional warehouses, the retailer reduced overhead costs by eighteen percent.",
+    "options": [
+      "Unless",
+      "While",
+      "Because",
+      "By"
+    ],
+    "answerIndex": 3,
+    "explanation": "Cấu trúc 'By + V-ing' diễn tả phương thức/cách thức đạt được kết quả (bằng cách hợp nhất ba nhà kho).",
+    "relatedWord": "consolidate"
+  },
+  {
+    "id": 78,
+    "band": "700-800",
+    "category": "verb_tense",
+    "question": "Effective managers know when ------- routine administrative tasks to junior associates.",
+    "options": [
+      "delegate",
+      "delegating",
+      "to delegate",
+      "delegated"
+    ],
+    "answerIndex": 2,
+    "explanation": "Cấu trúc 'know + từ để hỏi (when/how/what) + to V' => chọn 'to delegate' (biết khi nào nên giao phó).",
+    "relatedWord": "delegate"
+  },
+  {
+    "id": 79,
+    "band": "700-800",
+    "category": "vocab",
+    "question": "Several prominent economists publicly ------- the central bank's decision to stabilize interest rates.",
+    "options": [
+      "expired",
+      "endorsed",
+      "eroded",
+      "evaded"
+    ],
+    "answerIndex": 1,
+    "explanation": "'endorsed' (tán thành, ủng hộ công khai) phù hợp ngữ cảnh các nhà kinh tế ủng hộ quyết định của ngân hàng trung ương.",
+    "relatedWord": "endorse"
+  },
+  {
+    "id": 80,
+    "band": "700-800",
+    "category": "prep_conj",
+    "question": "We paid an additional courier fee ------- expedite customs clearance for the urgent shipment.",
+    "options": [
+      "in order to",
+      "in spite of",
+      "so that",
+      "because of"
+    ],
+    "answerIndex": 0,
+    "explanation": "Trước động từ nguyên mẫu 'expedite' cần cụm liên từ chỉ mục đích 'in order to' (để mà). 'so that' phải đi với mệnh đề.",
+    "relatedWord": "expedite"
+  },
+  {
+    "id": 81,
+    "band": "700-800",
+    "category": "word_form",
+    "question": "Consultants completed a ------- study to determine whether the coastal bridge could be funded.",
+    "options": [
+      "feasibility",
+      "feasible",
+      "feasibly",
+      "unfeasible"
+    ],
+    "answerIndex": 0,
+    "explanation": "Cụm danh từ chuyên ngành 'a feasibility study' (nghiên cứu tính khả thi) dùng danh từ 'feasibility'.",
+    "relatedWord": "feasible"
+  },
+  {
+    "id": 82,
+    "band": "700-800",
+    "category": "vocab",
+    "question": "The city council introduced tax ------- to attract clean-energy startups to the industrial park.",
+    "options": [
+      "ingredients",
+      "incentives",
+      "intervals",
+      "incidents"
+    ],
+    "answerIndex": 1,
+    "explanation": "'tax incentives' (ưu đãi thuế) là cụm cố định dùng để thu hút doanh nghiệp đầu tư.",
+    "relatedWord": "incentive"
+  },
+  {
+    "id": 83,
+    "band": "700-800",
+    "category": "verb_tense",
+    "question": "Borrowers who miss the payment grace period will ------- a five percent late fee.",
+    "options": [
+      "incurring",
+      "incurs",
+      "incur",
+      "incurred"
+    ],
+    "answerIndex": 2,
+    "explanation": "Sau trợ động từ tương lai 'will' cần động từ nguyên mẫu 'incur' (phải chịu phí/tổn thất).",
+    "relatedWord": "incur"
+  },
+  {
+    "id": 84,
+    "band": "700-800",
+    "category": "verb_tense",
+    "question": "Having ------- a thorough internal audit, the CFO presented a transparent cost-cutting plan.",
+    "options": [
+      "initiate",
+      "initiating",
+      "initiation",
+      "initiated"
+    ],
+    "answerIndex": 3,
+    "explanation": "Cấu trúc phân từ hoàn thành 'Having + V3/ed' (Sau khi đã khởi xướng...) => chọn 'initiated'.",
+    "relatedWord": "initiate"
+  },
+  {
+    "id": 85,
+    "band": "700-800",
+    "category": "prep_conj",
+    "question": "The contractor carries comprehensive liability insurance ------- accidental damage occurs on site.",
+    "options": [
+      "despite",
+      "owing to",
+      "in the event that",
+      "should"
+    ],
+    "answerIndex": 2,
+    "explanation": "'in the event that' (trong trường hợp mà) nối với mệnh đề hiện tại đơn 'accidental damage occurs'. ('should' đứng sau chủ ngữ hoặc đảo ngữ đầu câu, không đặt giữa mệnh đề như vậy).",
+    "relatedWord": "liability"
+  },
+  {
+    "id": 86,
+    "band": "700-800",
+    "category": "prep_conj",
+    "question": "Shareholders approved the proposed merger ------- concerns raised by two minor investors.",
+    "options": [
+      "notwithstanding",
+      "unless",
+      "although",
+      "whereas"
+    ],
+    "answerIndex": 0,
+    "explanation": "Sau chỗ trống là cụm danh từ 'concerns raised by...' nên cần giới từ nhượng bộ 'notwithstanding' (bất chấp). Ba đáp án kia là liên từ.",
+    "relatedWord": "merger"
+  },
+  {
+    "id": 87,
+    "band": "700-800",
+    "category": "verb_tense",
+    "question": "Rather than ------- customer support overseas, BrightTel decided to expand its local call center.",
+    "options": [
+      "outsource",
+      "outsourced",
+      "outsources",
+      "outsourcing"
+    ],
+    "answerIndex": 3,
+    "explanation": "Ở vị trí đầu câu trước dấu phẩy, 'Rather than + V-ing' (Thay vì thuê ngoài...) là cấu trúc tự nhiên và chuẩn ngữ pháp nhất trong câu này.",
+    "relatedWord": "outsource"
+  },
+  {
+    "id": 88,
+    "band": "700-800",
+    "category": "word_form",
+    "question": "Applicants for the bilingual editor role must demonstrate ------- in both English and Japanese.",
+    "options": [
+      "proficiently",
+      "proficiency",
+      "proficiencies",
+      "proficient"
+    ],
+    "answerIndex": 1,
+    "explanation": "Sau ngoại động từ 'demonstrate' cần danh từ không đếm được 'proficiency' (sự thông thạo).",
+    "relatedWord": "proficient"
+  },
+  {
+    "id": 89,
+    "band": "700-800",
+    "category": "vocab",
+    "question": "Building security reserves the right to ------- access cards that are shared with unauthorized visitors.",
+    "options": [
+      "reside",
+      "revoke",
+      "revolve",
+      "rehearse"
+    ],
+    "answerIndex": 1,
+    "explanation": "'revoke access cards' (thu hồi thẻ ra vào) là collocation chuẩn về an ninh tòa nhà.",
+    "relatedWord": "revoke"
+  },
+  {
+    "id": 90,
+    "band": "700-800",
+    "category": "prep_conj",
+    "question": "The European subsidiary outperformed expectations, ------- the domestic branch experienced slower sales.",
+    "options": [
+      "despite",
+      "due to",
+      "except for",
+      "whereas"
+    ],
+    "answerIndex": 3,
+    "explanation": "Cần liên từ chỉ sự tương phản giữa hai mệnh đề hoàn chỉnh => chọn 'whereas' (trong khi đó).",
+    "relatedWord": "subsidiary"
+  },
+  {
+    "id": 91,
+    "band": "800-900",
+    "category": "word_form",
+    "question": "The board of directors ------- endorsed the restructuring proposal during yesterday's closed session.",
+    "options": [
+      "unanimously",
+      "unanimity",
+      "unanimities",
+      "unanimous"
+    ],
+    "answerIndex": 0,
+    "explanation": "Bổ nghĩa cho động từ 'endorsed' (tán thành) cần trạng từ 'unanimously' (một cách nhất trí hoàn toàn).",
+    "relatedWord": "unanimous"
+  },
+  {
+    "id": 92,
+    "band": "800-900",
+    "category": "vocab",
+    "question": "Pharmaceutical manufacturers must adhere to ------- safety protocols before clinical trials can proceed.",
+    "options": [
+      "fragile",
+      "lenient",
+      "stringent",
+      "trivial"
+    ],
+    "answerIndex": 2,
+    "explanation": "'stringent safety protocols' (quy trình an toàn nghiêm ngặt) hợp ngữ cảnh ngành dược phẩm.",
+    "relatedWord": "stringent"
+  },
+  {
+    "id": 93,
+    "band": "800-900",
+    "category": "verb_tense",
+    "question": "Diversifying our supplier base is essential ------- potential disruptions in international shipping.",
+    "options": [
+      "mitigate",
+      "mitigated",
+      "mitigates",
+      "to mitigate"
+    ],
+    "answerIndex": 3,
+    "explanation": "Cấu trúc 'be essential + to V' (thiết yếu để làm gì) => 'to mitigate' (để giảm thiểu).",
+    "relatedWord": "mitigate"
+  },
+  {
+    "id": 94,
+    "band": "800-900",
+    "category": "prep_conj",
+    "question": "Final release of the grant funding is contingent ------- the university's submission of audited accounts.",
+    "options": [
+      "into",
+      "across",
+      "upon",
+      "with"
+    ],
+    "answerIndex": 2,
+    "explanation": "Cấu trúc cố định trình độ cao 'be contingent upon/on' nghĩa là phụ thuộc vào điều kiện gì.",
+    "relatedWord": "contingent"
+  },
+  {
+    "id": 95,
+    "band": "800-900",
+    "category": "vocab",
+    "question": "Rapid advances in cloud computing have rendered many legacy storage systems virtually -------.",
+    "options": [
+      "cordial",
+      "obsolete",
+      "lucrative",
+      "candid"
+    ],
+    "answerIndex": 1,
+    "explanation": "Cấu trúc 'render something obsolete' (làm cho cái gì trở nên lỗi thời) rất phổ biến ở band 800-900.",
+    "relatedWord": "obsolete"
+  },
+  {
+    "id": 96,
+    "band": "800-900",
+    "category": "verb_tense",
+    "question": "The licensing agreement explicitly ------- that all software updates be delivered within thirty days.",
+    "options": [
+      "stipulates",
+      "stipulate",
+      "stipulating",
+      "stipulation"
+    ],
+    "answerIndex": 0,
+    "explanation": "Chủ ngữ số ít 'The licensing agreement' chia hiện tại đơn 'stipulates' (quy định rõ; lưu ý mệnh đề 'that... be delivered' dùng thể giả định).",
+    "relatedWord": "stipulate"
+  },
+  {
+    "id": 97,
+    "band": "800-900",
+    "category": "verb_tense",
+    "question": "Had the port strike lasted another week, supply bottlenecks ------- regional inflation.",
+    "options": [
+      "would have exacerbated",
+      "exacerbated",
+      "will exacerbate",
+      "would exacerbate"
+    ],
+    "answerIndex": 0,
+    "explanation": "Đảo ngữ câu điều kiện loại 3 ('Had + S + V3/ed') => mệnh đề chính phải dùng 'would have + V3/ed' ('would have exacerbated').",
+    "relatedWord": "exacerbate"
+  },
+  {
+    "id": 98,
+    "band": "800-900",
+    "category": "word_form",
+    "question": "Because the renovation estimates proved ------- expensive, the council opted for a phased upgrade.",
+    "options": [
+      "prohibition",
+      "prohibitively",
+      "prohibit",
+      "prohibitive"
+    ],
+    "answerIndex": 1,
+    "explanation": "Trước tính từ 'expensive' cần trạng từ 'prohibitively' ('prohibitively expensive' = đắt đỏ đến mức không thể chi trả).",
+    "relatedWord": "prohibitive"
+  },
+  {
+    "id": 99,
+    "band": "800-900",
+    "category": "verb_tense",
+    "question": "Every line item in the acquisition budget ------- closely by external auditors prior to the vote.",
+    "options": [
+      "scrutinized",
+      "scrutinizing",
+      "was scrutinized",
+      "has scrutinized"
+    ],
+    "answerIndex": 2,
+    "explanation": "Chủ ngữ 'Every line item' chịu tác động (được kiểm tra kỹ lưỡng bởi kiểm toán viên ngoài) nên dùng bị động 'was scrutinized'.",
+    "relatedWord": "scrutinize"
+  },
+  {
+    "id": 100,
+    "band": "800-900",
+    "category": "word_form",
+    "question": "Venture capitalists questioned the long-term commercial ------- of the subscription hardware model.",
+    "options": [
+      "viably",
+      "viabilities",
+      "viable",
+      "viability"
+    ],
+    "answerIndex": 3,
+    "explanation": "Sau tính từ 'commercial' và trước giới từ 'of' cần danh từ 'viability' (tính khả thi về mặt thương mại).",
+    "relatedWord": "viable"
+  },
+  {
+    "id": 101,
+    "band": "800-900",
+    "category": "vocab",
+    "question": "Flexible remote-work policies helped ------- commuter congestion across the metropolitan corridor.",
+    "options": [
+      "arbitrate",
+      "aggravate",
+      "alleviate",
+      "allocate"
+    ],
+    "answerIndex": 2,
+    "explanation": "'alleviate congestion' (giảm nhẹ tình trạng tắc nghẽn). 'aggravate' mang nghĩa trái ngược (làm trầm trọng thêm).",
+    "relatedWord": "alleviate"
+  },
+  {
+    "id": 102,
+    "band": "800-900",
+    "category": "word_form",
+    "question": "To avoid contractual disputes, legal drafters removed every trace of ------- from Clause 9.",
+    "options": [
+      "ambiguity",
+      "ambiguous",
+      "ambiguously",
+      "ambivalent"
+    ],
+    "answerIndex": 0,
+    "explanation": "Sau giới từ 'of' cần danh từ 'ambiguity' (sự mơ hồ, nhập nhằng).",
+    "relatedWord": "ambiguous"
+  },
+  {
+    "id": 103,
+    "band": "800-900",
+    "category": "prep_conj",
+    "question": "Strong third-quarter exports bolstered investor confidence, ------- weaker domestic retail figures.",
+    "options": [
+      "whereas",
+      "unless",
+      "although",
+      "even amidst"
+    ],
+    "answerIndex": 3,
+    "explanation": "Sau chỗ trống là cụm danh từ 'weaker domestic retail figures' nên cần cụm giới từ 'even amidst' (ngay cả giữa bối cảnh). Các đáp án khác là liên từ.",
+    "relatedWord": "bolster"
+  },
+  {
+    "id": 104,
+    "band": "800-900",
+    "category": "vocab",
+    "question": "New encryption controls were deployed to prevent unauthorized users from trying to ------- payment verification.",
+    "options": [
+      "cultivate",
+      "circumvent",
+      "correspond",
+      "commemorate"
+    ],
+    "answerIndex": 1,
+    "explanation": "'circumvent' (lách qua, né tránh quy trình kiểm soát) hợp ngữ cảnh bảo mật thanh toán.",
+    "relatedWord": "circumvent"
+  },
+  {
+    "id": 105,
+    "band": "800-900",
+    "category": "verb_tense",
+    "question": "Independent laboratory tests ------- the manufacturer's claim regarding battery longevity.",
+    "options": [
+      "corroborates",
+      "corroborate",
+      "corroborating",
+      "corroboration"
+    ],
+    "answerIndex": 1,
+    "explanation": "Chủ ngữ số nhiều 'Independent laboratory tests' cần động từ chính chia hiện tại đơn 'corroborate' (xác thực, củng cố bằng chứng).",
+    "relatedWord": "corroborate"
+  },
+  {
+    "id": 106,
+    "band": "800-900",
+    "category": "prep_conj",
+    "question": "Prolonged delays in regulatory approval can prove detrimental ------- a biotech firm's cash flow.",
+    "options": [
+      "of",
+      "by",
+      "with",
+      "to"
+    ],
+    "answerIndex": 3,
+    "explanation": "Tính từ 'detrimental' luôn đi với giới từ 'to' ('detrimental to' = gây bất lợi/tổn hại cho).",
+    "relatedWord": "detrimental"
+  },
+  {
+    "id": 107,
+    "band": "800-900",
+    "category": "word_form",
+    "question": "The communications office oversees the timely ------- of policy updates to all global subsidiaries.",
+    "options": [
+      "dissemination",
+      "disseminating",
+      "disseminate",
+      "disseminated"
+    ],
+    "answerIndex": 0,
+    "explanation": "Sau 'the timely' và trước 'of' cần danh từ 'dissemination' (sự phổ biến/phát tán thông tin).",
+    "relatedWord": "disseminate"
+  },
+  {
+    "id": 108,
+    "band": "800-900",
+    "category": "verb_tense",
+    "question": "Transitioning to automated warehousing ------- significant upfront capital investment before savings materialize.",
+    "options": [
+      "entail",
+      "entailing",
+      "entails",
+      "entailed"
+    ],
+    "answerIndex": 2,
+    "explanation": "Chủ ngữ danh động từ 'Transitioning to automated warehousing' là số ít, diễn tả sự thật chung nên chia hiện tại đơn 'entails' (đòi hỏi, kéo theo).",
+    "relatedWord": "entail"
+  },
+  {
+    "id": 109,
+    "band": "800-900",
+    "category": "verb_tense",
+    "question": "It is imperative that every regional director ------- the revised compliance charter by Friday.",
+    "options": [
+      "signed",
+      "signing",
+      "signs",
+      "sign"
+    ],
+    "answerIndex": 3,
+    "explanation": "Cấu trúc giả định thức (subjunctive): 'It is imperative that + S + V(nguyên mẫu)' => chọn 'sign' (không chia 'signs').",
+    "relatedWord": "imperative"
+  },
+  {
+    "id": 110,
+    "band": "800-900",
+    "category": "prep_conj",
+    "question": "Rising energy tariffs served as the primary impetus ------- modernizing the factory's heating system.",
+    "options": [
+      "against",
+      "at",
+      "for",
+      "from"
+    ],
+    "answerIndex": 2,
+    "explanation": "Cụm danh từ cố định 'impetus for + V-ing/N' nghĩa là động lực thúc đẩy việc gì.",
+    "relatedWord": "impetus"
+  },
+  {
+    "id": 111,
+    "band": "800-900",
+    "category": "word_form",
+    "question": "An intern ------- omitted the appendix when uploading the quarterly investor briefing.",
+    "options": [
+      "inadvertent",
+      "inadvertently",
+      "inadvertence",
+      "advertent"
+    ],
+    "answerIndex": 1,
+    "explanation": "Bổ nghĩa cho động từ 'omitted' cần trạng từ 'inadvertently' (vô tình, sơ suất).",
+    "relatedWord": "inadvertently"
+  },
+  {
+    "id": 112,
+    "band": "800-900",
+    "category": "prep_conj",
+    "question": "It is incumbent ------- department heads to verify that overtime hours comply with labor laws.",
+    "options": [
+      "upon",
+      "for",
+      "into",
+      "with"
+    ],
+    "answerIndex": 0,
+    "explanation": "Cấu trúc cố định nâng cao 'It is incumbent upon/on someone to V' (ai đó có trách nhiệm/bổn phận làm gì).",
+    "relatedWord": "incumbent"
+  },
+  {
+    "id": 113,
+    "band": "800-900",
+    "category": "vocab",
+    "question": "Real-time inventory analytics have become ------- for retailers managing multi-channel fulfillment.",
+    "options": [
+      "indispensable",
+      "intermittent",
+      "disposable",
+      "negligible"
+    ],
+    "answerIndex": 0,
+    "explanation": "'indispensable' (không thể thiếu) phù hợp vai trò của phân tích tồn kho thời gian thực trong bán lẻ đa kênh.",
+    "relatedWord": "indispensable"
+  },
+  {
+    "id": 114,
+    "band": "800-900",
+    "category": "vocab",
+    "question": "Because the currency fluctuation had a ------- effect on quarterly margins, guidance remained unchanged.",
+    "options": [
+      "catastrophic",
+      "negligible",
+      "monumental",
+      "contentious"
+    ],
+    "answerIndex": 1,
+    "explanation": "Vì dự báo lợi nhuận không đổi ('guidance remained unchanged'), tác động của biến động tỷ giá là 'negligible' (không đáng kể).",
+    "relatedWord": "negligible"
+  },
+  {
+    "id": 115,
+    "band": "800-900",
+    "category": "prep_conj",
+    "question": "Data privacy remains of paramount importance, ------- the speed at which new AI tools are adopted.",
+    "options": [
+      "provided that",
+      "inasmuch as",
+      "regardless of",
+      "even though"
+    ],
+    "answerIndex": 2,
+    "explanation": "Trước cụm danh từ 'the speed at which...' cần cụm giới từ 'regardless of' (bất kể). Ba lựa chọn còn lại là liên từ.",
+    "relatedWord": "paramount"
+  },
+  {
+    "id": 116,
+    "band": "800-900",
+    "category": "vocab",
+    "question": "The arbitration panel's ruling could set a significant legal ------- for future cross-border licensing disputes.",
+    "options": [
+      "premise",
+      "predicate",
+      "prejudice",
+      "precedent"
+    ],
+    "answerIndex": 3,
+    "explanation": "Cụm từ pháp lý chuẩn 'set a legal precedent' (tạo tiền lệ pháp lý).",
+    "relatedWord": "precedent"
+  },
+  {
+    "id": 117,
+    "band": "800-900",
+    "category": "prep_conj",
+    "question": "Management weighed the financial ramifications carefully ------- finalizing the early-retirement package.",
+    "options": [
+      "until that",
+      "because",
+      "prior to",
+      "whereas"
+    ],
+    "answerIndex": 2,
+    "explanation": "Trước danh động từ 'finalizing' cần cụm giới từ 'prior to' (trước khi). Các đáp án khác không hợp cú pháp.",
+    "relatedWord": "ramification"
+  },
+  {
+    "id": 118,
+    "band": "800-900",
+    "category": "word_form",
+    "question": "Monthly bank ------- helps detect duplicate wire transfers before the books are closed.",
+    "options": [
+      "reconciliation",
+      "reconciled",
+      "reconciling",
+      "reconcile"
+    ],
+    "answerIndex": 0,
+    "explanation": "Cụm danh từ kế toán 'bank reconciliation' (đối chiếu sổ sách ngân hàng) cần danh từ 'reconciliation' làm chủ ngữ cho 'helps'.",
+    "relatedWord": "reconcile"
+  },
+  {
+    "id": 119,
+    "band": "800-900",
+    "category": "prep_conj",
+    "question": "------- the report contained several superfluous appendices, its executive summary was remarkably concise.",
+    "options": [
+      "Notwithstanding",
+      "Albeit",
+      "Despite",
+      "Whereas"
+    ],
+    "answerIndex": 3,
+    "explanation": "Mở đầu mệnh đề đầy đủ có chủ ngữ + động từ ('the report contained...'), 'Whereas' (Trong khi / Mặc dù) là liên từ chuẩn. 'Albeit' không đứng trước mệnh đề đầy đủ, còn 'Despite/Notwithstanding' là giới từ.",
+    "relatedWord": "superfluous"
+  },
+  {
+    "id": 120,
+    "band": "800-900",
+    "category": "verb_tense",
+    "question": "Contactless payment terminals, once considered a luxury, ------- ubiquitous across urban transit systems.",
+    "options": [
+      "has become",
+      "have become",
+      "becoming",
+      "becomes"
+    ],
+    "answerIndex": 1,
+    "explanation": "Chủ ngữ chính là danh từ số nhiều 'Contactless payment terminals' (cụm 'once considered a luxury' chỉ là mệnh đề rút gọn xen giữa) nên động từ chia số nhiều 'have become'.",
+    "relatedWord": "ubiquitous"
+  }
+]

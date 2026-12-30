@@ -1,16 +1,10 @@
 const { ensureDatabaseReady, getConnectionString } = require("./_db");
 const { getAuthUser } = require("./_auth");
 const { checkRateLimit } = require("./_ratelimit");
+const { applyCors } = require("./_cors");
 
 const MAX_XP_DELTA = 80;
 const MAX_DAILY_XP = 2500;
-
-function setCors(res) {
-    res.setHeader("Access-Control-Allow-Origin", "*");
-    res.setHeader("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
-    res.setHeader("Access-Control-Allow-Headers", "Content-Type, Authorization");
-    res.setHeader("Cache-Control", "no-store");
-}
 
 async function parseJsonBody(req) {
     if (req.body && typeof req.body === "object") return req.body;
@@ -108,11 +102,12 @@ async function getRankedUserById(db, userId) {
 }
 
 async function handler(req, res) {
-    setCors(res);
-
-    if (req.method === "OPTIONS") {
-        return res.status(204).end();
-    }
+    res.setHeader("Cache-Control", "no-store");
+    const cors = applyCors(req, res, {
+        methods: "GET, POST, OPTIONS",
+        strict: true
+    });
+    if (cors.handled) return;
 
     if (!getConnectionString()) {
         return res.status(503).json({

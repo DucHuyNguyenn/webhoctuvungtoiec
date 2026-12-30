@@ -1,14 +1,8 @@
 const { ensureDatabaseReady, getConnectionString } = require("./_db");
 const { getAuthUser } = require("./_auth");
+const { applyCors } = require("./_cors");
 
 const VALID_LEVELS = new Set(["500-600", "600-700", "700-800", "800-900"]);
-
-function setCors(res) {
-    res.setHeader("Access-Control-Allow-Origin", "*");
-    res.setHeader("Access-Control-Allow-Methods", "GET, PATCH, DELETE, OPTIONS");
-    res.setHeader("Access-Control-Allow-Headers", "Content-Type, Authorization");
-    res.setHeader("Cache-Control", "no-store");
-}
 
 async function parseJsonBody(req) {
     if (req.body && typeof req.body === "object") return req.body;
@@ -31,11 +25,12 @@ async function parseJsonBody(req) {
 }
 
 module.exports = async function handler(req, res) {
-    setCors(res);
-
-    if (req.method === "OPTIONS") {
-        return res.status(204).end();
-    }
+    res.setHeader("Cache-Control", "no-store");
+    const cors = applyCors(req, res, {
+        methods: "GET, PATCH, DELETE, OPTIONS",
+        strict: true
+    });
+    if (cors.handled) return;
 
     if (!getConnectionString()) {
         return res.status(503).json({

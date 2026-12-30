@@ -42,6 +42,7 @@ CREATE TABLE IF NOT EXISTS vocab (
     example TEXT NOT NULL DEFAULT '',
     examples JSONB NOT NULL DEFAULT '[]'::jsonb,
     level VARCHAR(20) NOT NULL CHECK (level IN ('500-600', '600-700', '700-800', '800-900')),
+    topic VARCHAR(32) NOT NULL DEFAULT 'office',
     image_url TEXT DEFAULT NULL,
     created_by INTEGER REFERENCES users(id) ON DELETE SET NULL,
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
@@ -49,12 +50,14 @@ CREATE TABLE IF NOT EXISTS vocab (
 
 ALTER TABLE vocab ADD COLUMN IF NOT EXISTS created_by INTEGER REFERENCES users(id) ON DELETE SET NULL;
 ALTER TABLE vocab ADD COLUMN IF NOT EXISTS examples JSONB NOT NULL DEFAULT '[]'::jsonb;
+ALTER TABLE vocab ADD COLUMN IF NOT EXISTS topic VARCHAR(32) NOT NULL DEFAULT 'office';
 
 -- Tránh trùng từ trong cùng mốc điểm (không phân biệt hoa/thường)
 CREATE UNIQUE INDEX IF NOT EXISTS vocab_word_level_unique_idx
     ON vocab (LOWER(word), level);
 
 CREATE INDEX IF NOT EXISTS vocab_level_idx ON vocab (level);
+CREATE INDEX IF NOT EXISTS vocab_topic_idx ON vocab (topic);
 
 -- Bảng lưu lịch sử các phiên học 40 từ để ôn lại và tránh trùng lặp
 CREATE TABLE IF NOT EXISTS study_sessions (
@@ -118,8 +121,19 @@ CREATE TABLE IF NOT EXISTS user_learning_state (
     skipped_ids INTEGER[] NOT NULL DEFAULT '{}',
     notes JSONB NOT NULL DEFAULT '{}'::jsonb,
     daily_log JSONB NOT NULL DEFAULT '{}'::jsonb,
+    study_plan JSONB NOT NULL DEFAULT '{}'::jsonb,
+    daily_missions JSONB NOT NULL DEFAULT '{}'::jsonb,
+    badges JSONB NOT NULL DEFAULT '{}'::jsonb,
+    streak_freeze JSONB NOT NULL DEFAULT '{}'::jsonb,
+    custom_decks JSONB NOT NULL DEFAULT '{}'::jsonb,
     updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+
+ALTER TABLE user_learning_state ADD COLUMN IF NOT EXISTS study_plan JSONB NOT NULL DEFAULT '{}'::jsonb;
+ALTER TABLE user_learning_state ADD COLUMN IF NOT EXISTS daily_missions JSONB NOT NULL DEFAULT '{}'::jsonb;
+ALTER TABLE user_learning_state ADD COLUMN IF NOT EXISTS badges JSONB NOT NULL DEFAULT '{}'::jsonb;
+ALTER TABLE user_learning_state ADD COLUMN IF NOT EXISTS streak_freeze JSONB NOT NULL DEFAULT '{}'::jsonb;
+ALTER TABLE user_learning_state ADD COLUMN IF NOT EXISTS custom_decks JSONB NOT NULL DEFAULT '{}'::jsonb;
 
 -- Metadata hệ thống (ví dụ: theo dõi số lượng từ seed để không tự seed lại khi Admin xóa từ)
 CREATE TABLE IF NOT EXISTS app_meta (
